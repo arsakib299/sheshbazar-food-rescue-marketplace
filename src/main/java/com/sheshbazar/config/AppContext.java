@@ -8,6 +8,7 @@ import com.sheshbazar.repository.ListingRepository;
 import com.sheshbazar.repository.NotificationRepository;
 import com.sheshbazar.repository.OrderRepository;
 import com.sheshbazar.repository.ProductRepository;
+import com.sheshbazar.repository.SavedLocationRepository;
 import com.sheshbazar.repository.ShopRepository;
 import com.sheshbazar.repository.UserRepository;
 import com.sheshbazar.repository.ZoneRepository;
@@ -19,6 +20,7 @@ import com.sheshbazar.repository.jdbc.JdbcListingRepository;
 import com.sheshbazar.repository.jdbc.JdbcNotificationRepository;
 import com.sheshbazar.repository.jdbc.JdbcOrderRepository;
 import com.sheshbazar.repository.jdbc.JdbcProductRepository;
+import com.sheshbazar.repository.jdbc.JdbcSavedLocationRepository;
 import com.sheshbazar.repository.jdbc.JdbcSettingsRepository;
 import com.sheshbazar.repository.jdbc.JdbcShopRepository;
 import com.sheshbazar.repository.jdbc.JdbcUserRepository;
@@ -26,16 +28,22 @@ import com.sheshbazar.repository.jdbc.JdbcZoneRepository;
 import com.sheshbazar.scheduler.BackgroundJobs;
 import com.sheshbazar.service.AlertService;
 import com.sheshbazar.service.AuthService;
+import com.sheshbazar.service.CartService;
 import com.sheshbazar.service.CatalogService;
+import com.sheshbazar.service.CustomerAccountService;
 import com.sheshbazar.service.DiscountService;
 import com.sheshbazar.service.ExpiryScanService;
 import com.sheshbazar.service.ListingService;
 import com.sheshbazar.service.LocationService;
+import com.sheshbazar.service.MarketplaceService;
+import com.sheshbazar.service.OrderService;
 import com.sheshbazar.service.OtpService;
 import com.sheshbazar.service.SellerAdminService;
 import com.sheshbazar.service.SellerDashboardService;
+import com.sheshbazar.service.SellabilityChecker;
 import com.sheshbazar.service.SettingsService;
 import com.sheshbazar.service.ShopService;
+import com.sheshbazar.service.StockReserver;
 import com.sheshbazar.service.event.ExpiryAlertNotifier;
 import com.sheshbazar.service.event.ExpiryEventPublisher;
 import com.sheshbazar.service.event.ListingHider;
@@ -77,6 +85,10 @@ public final class AppContext implements AutoCloseable {
     private final ListingService listingService;
     private final DiscountService discountService;
     private final SellerDashboardService sellerDashboardService;
+    private final MarketplaceService marketplaceService;
+    private final CartService cartService;
+    private final OrderService orderService;
+    private final CustomerAccountService customerAccountService;
 
     public AppContext(AppConfig config) {
         this.config = config;
@@ -96,6 +108,7 @@ public final class AppContext implements AutoCloseable {
         AlertLogRepository alertLog = new JdbcAlertLogRepository(tx);
         OrderRepository orders = new JdbcOrderRepository(tx);
         DiscountRuleRepository discountRules = new JdbcDiscountRuleRepository(tx);
+        SavedLocationRepository savedLocations = new JdbcSavedLocationRepository(tx);
         this.notifications = new JdbcNotificationRepository(tx);
 
         Notifier notifier = new InAppNotifier(notifications, clock);
@@ -107,7 +120,7 @@ public final class AppContext implements AutoCloseable {
 
         this.authService = new AuthService(users, shops, zones, notifier, tx, clock);
         this.otpService = new OtpService(notifier, clock, config.devMode());
-        this.locationService = new LocationService(zones);
+        this.locationService = new LocationService(zones, savedLocations);
         this.sellerAdminService = new SellerAdminService(users, shops, audit, notifier, tx, clock);
         this.shopService = new ShopService(users, shops, zones, notifier, tx, clock);
         this.catalogService = new CatalogService(products, batches, listings, shopService, tx, clock);
@@ -118,10 +131,18 @@ public final class AppContext implements AutoCloseable {
         this.sellerDashboardService = new SellerDashboardService(shopService, listings, batches, orders, discountRules,
                 discountService, engine, clock);
 
+        SellabilityChecker sellability = new SellabilityChecker(settingsService);
+        this.marketplaceService = new MarketplaceService(listings, shops, sellability, settingsService, clock);
+        this.cartService = new CartService(listings, sellability, clock);
+        this.orderService = new OrderService(listings, orders, users, shopService, new StockReserver(batches, listings),
+                sellability, settingsService, notifier, tx, clock);
+        this.customerAccountService = new CustomerAccountService(orderService, locationService);
+
         AlertService alertService = new AlertService(alertLog, expiryEvents);
         ExpiryScanService expiryScan = new ExpiryScanService(batches, listings, alertService, expiryEvents, tx, clock);
         this.jobs = new BackgroundJobs(List.of(
-                new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan)));
+                new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
+                new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds)));
     }
 
     private static Duration initialClockOffset(SettingsService settings) {
@@ -215,6 +236,22 @@ public final class AppContext implements AutoCloseable {
 
     public SellerDashboardService sellerDashboardService() {
         return sellerDashboardService;
+    }
+
+    public MarketplaceService marketplaceService() {
+        return marketplaceService;
+    }
+
+    public CartService cartService() {
+        return cartService;
+    }
+
+    public OrderService orderService() {
+        return orderService;
+    }
+
+    public CustomerAccountService customerAccountService() {
+        return customerAccountService;
     }
 
     @Override

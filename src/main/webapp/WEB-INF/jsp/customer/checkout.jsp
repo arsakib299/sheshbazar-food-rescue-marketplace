@@ -1,0 +1,46 @@
+<t:page title="checkout.title" active="cart">
+    <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+    <h1 class="mt-2"><fmt:message key="checkout.heading"/></h1>
+    <c:choose>
+        <c:when test="${not view.checkoutReady}">
+            <t:empty icon="bag" title="cart.emptyTitle" text="cart.emptyText" href="/deals" action="cart.browse"/>
+        </c:when>
+        <c:otherwise>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <c:forEach items="${view.groups}" var="group">
+                        <c:set var="first" value="${group[0].listing}"/>
+                        <section class="sb-card sb-card-body mb-3">
+                            <h2 class="h5 mb-1"><i class="bi bi-shop text-brand" aria-hidden="true"></i> <c:out value="${first.shop.name}"/></h2>
+                            <p class="small text-muted mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> <c:out value="${first.shop.address}"/></p>
+                            <ul class="list-unstyled small mb-2">
+                                <c:forEach items="${group}" var="line">
+                                    <li class="d-flex justify-content-between py-1 border-bottom"><span>${line.quantity} × <c:out value="${line.listing.title}"/></span><span>${line.lineTotal}</span></li>
+                                </c:forEach>
+                            </ul>
+                            <p class="small mb-0"><i class="bi bi-clock" aria-hidden="true"></i> <fmt:message key="listingPage.pickup"/>:
+                                <c:forEach items="${group}" var="line" varStatus="st"><c:if test="${st.first}">${sb:dateTime(line.listing.pickupWindow.start)} – ${sb:time(line.listing.pickupWindow.end)}</c:if></c:forEach></p>
+                        </section>
+                    </c:forEach>
+                </div>
+                <div class="col-lg-5">
+                    <aside class="sb-card sb-card-body next-panel">
+                        <h2 class="h5"><fmt:message key="checkout.howItWorks"/></h2>
+                        <ol class="small ps-3">
+                            <li><fmt:message key="checkout.step1"><fmt:param value="${holdMinutes}"/></fmt:message></li>
+                            <li><fmt:message key="checkout.step2"/></li>
+                            <li><fmt:message key="checkout.step3"/></li>
+                        </ol>
+                        <p class="small text-muted"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <fmt:message key="listingPage.cancellationText"/></p>
+                        <dl class="d-flex justify-content-between mb-1 text-accent"><dt class="fw-normal"><fmt:message key="cart.youSave"/></dt><dd class="mb-0 fw-semibold">${view.savings}</dd></dl>
+                        <dl class="d-flex justify-content-between fs-5"><dt><fmt:message key="common.total"/></dt><dd class="mb-0 fw-bold">${view.total}</dd></dl>
+                        <form method="post" action="${ctx}/checkout" class="sticky-action">
+                            <t:csrf/>
+                            <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-lock" aria-hidden="true"></i><fmt:message key="checkout.reserve"><fmt:param value="${holdMinutes}"/></fmt:message></button>
+                        </form>
+                    </aside>
+                </div>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</t:page>

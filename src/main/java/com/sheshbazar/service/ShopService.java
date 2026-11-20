@@ -52,6 +52,10 @@ public class ShopService {
         return shops.findBySellerId(sellerId).orElseThrow(NotFoundException::new);
     }
 
+    public Shop shopById(long shopId) {
+        return shops.findById(shopId).orElseThrow(NotFoundException::new);
+    }
+
     public List<Zone> zones() {
         return zones.findAll();
     }

@@ -5,6 +5,10 @@ import com.sheshbazar.exception.BusinessException;
 import com.sheshbazar.exception.NotFoundException;
 import com.sheshbazar.exception.ValidationException;
 import com.sheshbazar.filter.CsrfFilter;
+import com.sheshbazar.filter.ViewContextFilter;
+import com.sheshbazar.model.Cart;
+import com.sheshbazar.model.GeoPoint;
+import com.sheshbazar.model.LocationContext;
 import com.sheshbazar.model.SessionUser;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -24,6 +28,7 @@ import java.util.Optional;
 public abstract class BaseServlet extends HttpServlet {
     public static final String SESSION_USER = "sessionUser";
     public static final String FLASH = "flash";
+    public static final String LOCATION = "location";
 
     protected AppContext app() {
         return AppContext.get(getServletContext());
@@ -59,6 +64,28 @@ public abstract class BaseServlet extends HttpServlet {
             return fallback;
         }
         return next;
+    }
+
+    /** The customer's browsing location from the session (may be null). */
+    protected LocationContext location(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        return session == null ? null : (LocationContext) session.getAttribute(LOCATION);
+    }
+
+    protected GeoPoint origin(HttpServletRequest req) {
+        LocationContext loc = location(req);
+        return loc == null ? null : loc.point();
+    }
+
+    /** The session cart, created on first use. */
+    protected Cart cart(HttpServletRequest req) {
+        HttpSession session = req.getSession();
+        Cart cart = (Cart) session.getAttribute(ViewContextFilter.CART);
+        if (cart == null) {
+            cart = new Cart();
+            session.setAttribute(ViewContextFilter.CART, cart);
+        }
+        return cart;
     }
 
     protected void render(HttpServletRequest req, HttpServletResponse resp, String view)

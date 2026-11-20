@@ -3,6 +3,7 @@ package com.sheshbazar.filter;
 import com.sheshbazar.config.AppContext;
 import com.sheshbazar.controller.BaseServlet;
 import com.sheshbazar.model.Cart;
+import com.sheshbazar.model.LocationContext;
 import com.sheshbazar.model.SessionUser;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -66,6 +67,9 @@ public class ViewContextFilter extends HttpFilter {
                 // A badge count must never break the page (e.g. while the database restarts).
                 req.setAttribute("unreadCount", 0);
             }
+        }
+        if (session.getAttribute(BaseServlet.LOCATION) instanceof LocationContext loc) {
+            req.setAttribute("loc", loc);
         }
         if (session.getAttribute(CART) instanceof Cart cart) {
             req.setAttribute("cartCount", cart.getCount());

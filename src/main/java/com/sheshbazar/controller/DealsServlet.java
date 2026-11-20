@@ -1,0 +1,38 @@
+package com.sheshbazar.controller;
+
+import com.sheshbazar.model.ListingType;
+import com.sheshbazar.model.ProductCategory;
+import com.sheshbazar.model.SearchCriteria;
+import com.sheshbazar.model.SortOption;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+/** Search, filter (category, type, radius) and sort (nearest, highest discount, expiring soonest). */
+@WebServlet("/deals")
+public class DealsServlet extends BaseServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String q = req.getParameter("q");
+        if (q != null) {
+            q = q.trim();
+            if (q.length() > 60) {
+                q = q.substring(0, 60);
+            }
+        }
+        int radius = intParam(req, "radius", 0);
+        SearchCriteria criteria = new SearchCriteria(q, enumParam(req, "category", ProductCategory.class),
+                enumParam(req, "type", ListingType.class), radius == 0 ? null : radius,
+                enumParam(req, "sort", SortOption.class), origin(req), null, 60);
+        req.setAttribute("criteria", criteria);
+        req.setAttribute("results", app().marketplaceService().search(criteria));
+        req.setAttribute("categories", ProductCategory.values());
+        req.setAttribute("sorts", SortOption.values());
+        req.setAttribute("radii", SearchCriteria.RADIUS_OPTIONS);
+        render(req, resp, "customer/deals");
+    }
+}

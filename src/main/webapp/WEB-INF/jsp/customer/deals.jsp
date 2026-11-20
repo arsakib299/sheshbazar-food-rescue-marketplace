@@ -1,0 +1,72 @@
+<t:page title="deals.title" active="deals">
+    <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+    <div class="page-head">
+        <h1><fmt:message key="deals.heading"/></h1>
+        <a class="btn btn-sm btn-soft" href="${ctx}/location?back=/deals">
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            <c:choose><c:when test="${empty loc}"><fmt:message key="home.setLocation"/></c:when><c:otherwise><c:out value="${loc.displayName(lang)}"/></c:otherwise></c:choose>
+        </a>
+    </div>
+
+    <form method="get" action="${ctx}/deals" role="search" data-skeleton-target="#results">
+        <div class="input-group mb-2">
+            <label class="visually-hidden" for="q"><fmt:message key="search.label"/></label>
+            <input class="form-control" id="q" name="q" type="search" maxlength="60" value="<c:out value='${criteria.text}'/>" placeholder="<fmt:message key='search.placeholder'/>">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span class="d-none d-sm-inline"><fmt:message key="search.go"/></span></button>
+        </div>
+        <details class="sb-card sb-card-body py-2 mb-3" ${not empty criteria.category or not empty criteria.type or not empty criteria.radiusKm ? 'open' : ''}>
+            <summary class="fw-semibold"><i class="bi bi-sliders" aria-hidden="true"></i> <fmt:message key="deals.filters"/></summary>
+            <div class="row g-2 mt-1">
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="f-category"><fmt:message key="products.category"/></label>
+                    <select class="form-select" id="f-category" name="category">
+                        <option value=""><fmt:message key="common.all"/></option>
+                        <c:forEach items="${categories}" var="cat"><option value="${cat}" ${criteria.category == cat ? 'selected' : ''}><fmt:message key="category.${cat}"/></option></c:forEach>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="f-type"><fmt:message key="deals.type"/></label>
+                    <select class="form-select" id="f-type" name="type">
+                        <option value=""><fmt:message key="common.all"/></option>
+                        <option value="SINGLE" ${criteria.type == 'SINGLE' ? 'selected' : ''}><fmt:message key="deals.typeSingle"/></option>
+                        <option value="RESCUE_BOX" ${criteria.type == 'RESCUE_BOX' ? 'selected' : ''}><fmt:message key="deal.box"/></option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="f-radius"><fmt:message key="deals.radius"/></label>
+                    <select class="form-select" id="f-radius" name="radius" ${empty loc ? 'disabled aria-describedby="radius-hint"' : ''}>
+                        <option value=""><fmt:message key="deals.anyDistance"/></option>
+                        <c:forEach items="${radii}" var="r"><option value="${r}" ${criteria.radiusKm == r ? 'selected' : ''}>${r} km</option></c:forEach>
+                    </select>
+                    <c:if test="${empty loc}"><div class="form-text" id="radius-hint"><fmt:message key="deals.radiusHint"/></div></c:if>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="f-sort"><fmt:message key="deals.sort"/></label>
+                    <select class="form-select" id="f-sort" name="sort">
+                        <c:forEach items="${sorts}" var="so">
+                            <c:if test="${so != 'NEAREST' or not empty loc}"><option value="${so}" ${criteria.sort == so ? 'selected' : ''}><fmt:message key="sort.${so}"/></option></c:if>
+                        </c:forEach>
+                    </select>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit"><fmt:message key="common.apply"/></button>
+                    <a class="btn btn-link" href="${ctx}/deals"><fmt:message key="common.reset"/></a>
+                </div>
+            </div>
+        </details>
+    </form>
+
+    <div id="results" aria-live="polite">
+        <p class="small text-muted"><fmt:message key="deals.count"><fmt:param value="${fn:length(results)}"/></fmt:message></p>
+        <c:choose>
+            <c:when test="${empty results}">
+                <t:empty icon="search" title="deals.emptyTitle" text="deals.emptyText" href="/deals" action="common.reset"/>
+            </c:when>
+            <c:otherwise>
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+                    <c:forEach items="${results}" var="d"><div class="col"><t:dealCard l="${d}"/></div></c:forEach>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </div>
+</t:page>
