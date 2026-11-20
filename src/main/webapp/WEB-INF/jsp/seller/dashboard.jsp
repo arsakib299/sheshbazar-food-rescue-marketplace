@@ -8,4 +8,85 @@
         <a class="btn btn-primary" href="${ctx}/seller/products"><i class="bi bi-plus-lg" aria-hidden="true"></i><fmt:message key="sellerDash.addStock"/></a>
     </div>
     <t:verificationBanner seller="${seller}"/>
+
+    <div class="row g-3 mb-2">
+        <div class="col-6 col-md-3"><a class="stat-tile d-block text-decoration-none" href="${ctx}/seller/listings"><i class="bi bi-broadcast" aria-hidden="true"></i><div class="stat-label"><fmt:message key="sellerDash.live"/></div><div class="stat-value">${dash.liveListings}</div></a></div>
+        <div class="col-6 col-md-3"><div class="stat-tile"><i class="bi bi-percent" aria-hidden="true"></i><div class="stat-label"><fmt:message key="sellerDash.toDiscount"/></div><div class="stat-value">${fn:length(dash.discountNow)}</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-tile"><i class="bi bi-hourglass-split" aria-hidden="true"></i><div class="stat-label"><fmt:message key="sellerDash.holds"/></div><div class="stat-value">${dash.heldCount}</div></div></div>
+        <div class="col-6 col-md-3"><a class="stat-tile d-block text-decoration-none" href="${ctx}/seller/orders"><i class="bi bi-bag-check" aria-hidden="true"></i><div class="stat-label"><fmt:message key="sellerDash.awaiting"/></div><div class="stat-value">${fn:length(dash.awaitingPickup)}</div></a></div>
+    </div>
+
+    <section class="sb-card sb-card-body mt-3 next-panel ${dash.allClear ? 'calm' : ''}" aria-labelledby="today-h">
+        <h2 class="h3" id="today-h"><i class="bi bi-list-check text-accent" aria-hidden="true"></i> <fmt:message key="sellerDash.today"/></h2>
+        <c:if test="${dash.allClear}">
+            <p class="text-muted mb-0"><i class="bi bi-emoji-smile" aria-hidden="true"></i> <fmt:message key="sellerDash.allClear"/></p>
+        </c:if>
+
+        <c:if test="${not empty dash.awaitingPickup}">
+            <h3 class="h5 mt-3"><fmt:message key="sellerDash.confirmPickup"/></h3>
+            <form method="post" action="${ctx}/seller/orders" class="d-flex gap-2 flex-wrap align-items-end" novalidate>
+                <t:csrf/>
+                <input type="hidden" name="action" value="confirm">
+                <input type="hidden" name="back" value="/seller/dashboard">
+                <div>
+                    <label class="form-label" for="dash-code"><fmt:message key="sellerOrders.code"/></label>
+                    <input class="form-control code-input" id="dash-code" name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required>
+                </div>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i><fmt:message key="sellerOrders.confirm"/></button>
+            </form>
+        </c:if>
+
+        <c:if test="${not empty dash.discountNow}">
+            <h3 class="h5 mt-4"><fmt:message key="sellerDash.discountNow"/></h3>
+            <c:forEach items="${dash.discountNow}" var="p">
+                <div class="action-row">
+                    <div class="min-w-0">
+                        <a class="fw-semibold" href="${ctx}/seller/listing?id=${p.listing.id}"><c:out value="${p.listing.title}"/></a>
+                        <div class="small text-muted">${p.listing.payablePrice} → <strong class="text-accent">${p.quote.finalPrice}</strong>
+                            (<fmt:message key="listing.suggests"><fmt:param value="${p.suggestion.percent}"/></fmt:message>)</div>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <t:countdown end="${p.listing.batch.expiryAt}"/>
+                        <form method="post" action="${ctx}/seller/listing?id=${p.listing.id}">
+                            <t:csrf/>
+                            <input type="hidden" name="mode" value="ACCEPT">
+                            <input type="hidden" name="back" value="/seller/dashboard">
+                            <button class="btn btn-sm btn-accent"><fmt:message key="sellerDash.accept"/></button>
+                        </form>
+                        <a class="btn btn-sm btn-soft" href="${ctx}/seller/listing?id=${p.listing.id}"><fmt:message key="sellerDash.review"/></a>
+                    </div>
+                </div>
+            </c:forEach>
+        </c:if>
+
+        <c:if test="${not empty dash.holdsEnding}">
+            <h3 class="h5 mt-4"><fmt:message key="sellerDash.holdsEnding"/></h3>
+            <c:forEach items="${dash.holdsEnding}" var="o">
+                <div class="action-row">
+                    <div><strong><fmt:message key="order.number"><fmt:param value="${o.id}"/></fmt:message></strong>
+                        <span class="small text-muted"> · <c:out value="${o.customerName}"/> · ${o.itemCount} <fmt:message key="common.qty"/></span></div>
+                    <t:countdown end="${o.holdExpiresAt}"/>
+                </div>
+            </c:forEach>
+        </c:if>
+
+        <c:if test="${not empty dash.expiringSoon}">
+            <h3 class="h5 mt-4"><fmt:message key="sellerDash.expiringSoon"/></h3>
+            <c:forEach items="${dash.expiringSoon}" var="b">
+                <div class="action-row">
+                    <div class="min-w-0">
+                        <span class="fw-semibold"><c:out value="${b.productName}"/></span>
+                        <span class="small text-muted"> · <fmt:message key="product.batch"/> <c:out value="${b.batchNumber}"/> · ${b.quantity} <fmt:message key="listings.stock"/></span>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <t:countdown end="${b.expiryAt}"/>
+                        <c:choose>
+                            <c:when test="${empty b.listingId}"><a class="btn btn-sm btn-primary" href="${ctx}/seller/product?id=${b.productId}"><fmt:message key="product.publish"/></a></c:when>
+                            <c:otherwise><a class="btn btn-sm btn-soft" href="${ctx}/seller/listing?id=${b.listingId}"><fmt:message key="listings.manage"/></a></c:otherwise>
+                        </c:choose>
+                    </div>
+                </div>
+            </c:forEach>
+        </c:if>
+    </section>
 </t:page>

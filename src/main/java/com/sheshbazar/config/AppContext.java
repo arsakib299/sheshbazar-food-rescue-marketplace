@@ -3,8 +3,10 @@ package com.sheshbazar.config;
 import com.sheshbazar.repository.AlertLogRepository;
 import com.sheshbazar.repository.AuditLogRepository;
 import com.sheshbazar.repository.BatchRepository;
+import com.sheshbazar.repository.DiscountRuleRepository;
 import com.sheshbazar.repository.ListingRepository;
 import com.sheshbazar.repository.NotificationRepository;
+import com.sheshbazar.repository.OrderRepository;
 import com.sheshbazar.repository.ProductRepository;
 import com.sheshbazar.repository.ShopRepository;
 import com.sheshbazar.repository.UserRepository;
@@ -12,8 +14,10 @@ import com.sheshbazar.repository.ZoneRepository;
 import com.sheshbazar.repository.jdbc.JdbcAlertLogRepository;
 import com.sheshbazar.repository.jdbc.JdbcAuditLogRepository;
 import com.sheshbazar.repository.jdbc.JdbcBatchRepository;
+import com.sheshbazar.repository.jdbc.JdbcDiscountRuleRepository;
 import com.sheshbazar.repository.jdbc.JdbcListingRepository;
 import com.sheshbazar.repository.jdbc.JdbcNotificationRepository;
+import com.sheshbazar.repository.jdbc.JdbcOrderRepository;
 import com.sheshbazar.repository.jdbc.JdbcProductRepository;
 import com.sheshbazar.repository.jdbc.JdbcSettingsRepository;
 import com.sheshbazar.repository.jdbc.JdbcShopRepository;
@@ -23,11 +27,13 @@ import com.sheshbazar.scheduler.BackgroundJobs;
 import com.sheshbazar.service.AlertService;
 import com.sheshbazar.service.AuthService;
 import com.sheshbazar.service.CatalogService;
+import com.sheshbazar.service.DiscountService;
 import com.sheshbazar.service.ExpiryScanService;
 import com.sheshbazar.service.ListingService;
 import com.sheshbazar.service.LocationService;
 import com.sheshbazar.service.OtpService;
 import com.sheshbazar.service.SellerAdminService;
+import com.sheshbazar.service.SellerDashboardService;
 import com.sheshbazar.service.SettingsService;
 import com.sheshbazar.service.ShopService;
 import com.sheshbazar.service.event.ExpiryAlertNotifier;
@@ -35,6 +41,7 @@ import com.sheshbazar.service.event.ExpiryEventPublisher;
 import com.sheshbazar.service.event.ListingHider;
 import com.sheshbazar.service.notification.InAppNotifier;
 import com.sheshbazar.service.notification.Notifier;
+import com.sheshbazar.strategy.DiscountEngine;
 import com.sheshbazar.util.DemoClock;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -68,6 +75,8 @@ public final class AppContext implements AutoCloseable {
     private final ShopService shopService;
     private final CatalogService catalogService;
     private final ListingService listingService;
+    private final DiscountService discountService;
+    private final SellerDashboardService sellerDashboardService;
 
     public AppContext(AppConfig config) {
         this.config = config;
@@ -85,6 +94,8 @@ public final class AppContext implements AutoCloseable {
         ListingRepository listings = new JdbcListingRepository(tx);
         AuditLogRepository audit = new JdbcAuditLogRepository(tx);
         AlertLogRepository alertLog = new JdbcAlertLogRepository(tx);
+        OrderRepository orders = new JdbcOrderRepository(tx);
+        DiscountRuleRepository discountRules = new JdbcDiscountRuleRepository(tx);
         this.notifications = new JdbcNotificationRepository(tx);
 
         Notifier notifier = new InAppNotifier(notifications, clock);
@@ -101,6 +112,11 @@ public final class AppContext implements AutoCloseable {
         this.shopService = new ShopService(users, shops, zones, notifier, tx, clock);
         this.catalogService = new CatalogService(products, batches, listings, shopService, tx, clock);
         this.listingService = new ListingService(listings, batches, products, shopService, settingsService, tx, clock);
+
+        DiscountEngine engine = new DiscountEngine();
+        this.discountService = new DiscountService(engine, listingService, listings, discountRules, tx, clock);
+        this.sellerDashboardService = new SellerDashboardService(shopService, listings, batches, orders, discountRules,
+                discountService, engine, clock);
 
         AlertService alertService = new AlertService(alertLog, expiryEvents);
         ExpiryScanService expiryScan = new ExpiryScanService(batches, listings, alertService, expiryEvents, tx, clock);
@@ -191,6 +207,14 @@ public final class AppContext implements AutoCloseable {
 
     public ListingService listingService() {
         return listingService;
+    }
+
+    public DiscountService discountService() {
+        return discountService;
+    }
+
+    public SellerDashboardService sellerDashboardService() {
+        return sellerDashboardService;
     }
 
     @Override

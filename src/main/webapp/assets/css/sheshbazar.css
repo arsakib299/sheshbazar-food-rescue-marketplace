@@ -425,3 +425,5 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
   .container { padding-inline: 1rem; }
   .pickup-code { font-size: 1.7rem; }
 }
+.input-narrow { max-width: 7rem; }
+.input-mid { max-width: 8rem; }
