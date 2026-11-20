@@ -8,6 +8,7 @@ import com.sheshbazar.repository.ListingRepository;
 import com.sheshbazar.repository.NotificationRepository;
 import com.sheshbazar.repository.OrderRepository;
 import com.sheshbazar.repository.ProductRepository;
+import com.sheshbazar.repository.jdbc.JdbcReportRepository;
 import com.sheshbazar.repository.SavedLocationRepository;
 import com.sheshbazar.repository.ShopRepository;
 import com.sheshbazar.repository.UserRepository;
@@ -26,6 +27,7 @@ import com.sheshbazar.repository.jdbc.JdbcShopRepository;
 import com.sheshbazar.repository.jdbc.JdbcUserRepository;
 import com.sheshbazar.repository.jdbc.JdbcZoneRepository;
 import com.sheshbazar.scheduler.BackgroundJobs;
+import com.sheshbazar.service.AdminService;
 import com.sheshbazar.service.AlertService;
 import com.sheshbazar.service.AuthService;
 import com.sheshbazar.service.CartService;
@@ -38,6 +40,7 @@ import com.sheshbazar.service.LocationService;
 import com.sheshbazar.service.MarketplaceService;
 import com.sheshbazar.service.OrderService;
 import com.sheshbazar.service.OtpService;
+import com.sheshbazar.service.ReportService;
 import com.sheshbazar.service.SellerAdminService;
 import com.sheshbazar.service.SellerDashboardService;
 import com.sheshbazar.service.SellabilityChecker;
@@ -89,6 +92,8 @@ public final class AppContext implements AutoCloseable {
     private final CartService cartService;
     private final OrderService orderService;
     private final CustomerAccountService customerAccountService;
+    private final ReportService reportService;
+    private final AdminService adminService;
 
     public AppContext(AppConfig config) {
         this.config = config;
@@ -124,7 +129,7 @@ public final class AppContext implements AutoCloseable {
         this.sellerAdminService = new SellerAdminService(users, shops, audit, notifier, tx, clock);
         this.shopService = new ShopService(users, shops, zones, notifier, tx, clock);
         this.catalogService = new CatalogService(products, batches, listings, shopService, tx, clock);
-        this.listingService = new ListingService(listings, batches, products, shopService, settingsService, tx, clock);
+        this.listingService = new ListingService(listings, batches, products, shopService, catalogService, settingsService, tx, clock);
 
         DiscountEngine engine = new DiscountEngine();
         this.discountService = new DiscountService(engine, listingService, listings, discountRules, tx, clock);
@@ -137,6 +142,9 @@ public final class AppContext implements AutoCloseable {
         this.orderService = new OrderService(listings, orders, users, shopService, new StockReserver(batches, listings),
                 sellability, settingsService, notifier, tx, clock);
         this.customerAccountService = new CustomerAccountService(orderService, locationService);
+        this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
+                notifier, tx, clock);
+        this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock);
 
         AlertService alertService = new AlertService(alertLog, expiryEvents);
         ExpiryScanService expiryScan = new ExpiryScanService(batches, listings, alertService, expiryEvents, tx, clock);
@@ -252,6 +260,14 @@ public final class AppContext implements AutoCloseable {
 
     public CustomerAccountService customerAccountService() {
         return customerAccountService;
+    }
+
+    public ReportService reportService() {
+        return reportService;
+    }
+
+    public AdminService adminService() {
+        return adminService;
     }
 
     @Override

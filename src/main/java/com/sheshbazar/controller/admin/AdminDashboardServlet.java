@@ -8,12 +8,13 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/** Admin dashboard. */
+/** Admin dashboard: platform metrics and the queues that need attention. */
 @WebServlet("/admin/dashboard")
 public class AdminDashboardServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setAttribute("m", app().adminService().metrics());
         render(req, resp, "admin/dashboard");
     }
 }

@@ -4,14 +4,19 @@ import com.sheshbazar.config.TransactionManager;
 import com.sheshbazar.exception.BusinessException;
 import com.sheshbazar.exception.ExpiredBatchException;
 import com.sheshbazar.exception.NotFoundException;
+import com.sheshbazar.exception.ValidationException;
 import com.sheshbazar.model.Batch;
 import com.sheshbazar.model.BatchStatus;
 import com.sheshbazar.model.ExpiryWindow;
+import com.sheshbazar.model.FoodType;
 import com.sheshbazar.model.Listing;
 import com.sheshbazar.model.ListingFactory;
 import com.sheshbazar.model.ListingStatus;
+import com.sheshbazar.model.Money;
 import com.sheshbazar.model.PickupWindow;
 import com.sheshbazar.model.Product;
+import com.sheshbazar.model.ProductCategory;
+import com.sheshbazar.model.RescueBoxListing;
 import com.sheshbazar.model.Seller;
 import com.sheshbazar.model.SingleItemListing;
 import com.sheshbazar.policy.FoodSafetyPolicy;
@@ -33,16 +38,19 @@ public class ListingService {
     private final BatchRepository batches;
     private final ProductRepository products;
     private final ShopService shopService;
+    private final CatalogService catalogService;
     private final SettingsService settings;
     private final TransactionManager tx;
     private final Clock clock;
 
     public ListingService(ListingRepository listings, BatchRepository batches, ProductRepository products,
-                          ShopService shopService, SettingsService settings, TransactionManager tx, Clock clock) {
+                          ShopService shopService, CatalogService catalogService, SettingsService settings,
+                          TransactionManager tx, Clock clock) {
         this.listings = listings;
         this.batches = batches;
         this.products = products;
         this.shopService = shopService;
+        this.catalogService = catalogService;
         this.settings = settings;
         this.tx = tx;
         this.clock = clock;
@@ -136,6 +144,65 @@ public class ListingService {
             listing.changeStatus(ListingStatus.REMOVED);
             listings.updateStatus(listingId, ListingStatus.REMOVED);
         });
+    }
+
+    /**
+     * Relists a template listing with a fresh batch. Uses the {@link SingleItemListing} copy constructor;
+     * the batch and the listing are created in one transaction.
+     */
+    public SingleItemListing relist(long sellerId, long templateId, Map<String, String> form) {
+        shopService.seller(sellerId).requireVerified();
+        Listing template = ownedListing(sellerId, templateId);
+        if (!(template instanceof SingleItemListing single)) {
+            throw new BusinessException("error.boxFixedPrice");
+        }
+        return tx.inTransaction(() -> {
+            Batch batch = catalogService.addBatch(sellerId, single.getProductId(), form);
+            Instant now = clock.instant();
+            FoodSafetyPolicy policy = FoodSafetyPolicyFactory.forType(single.getFoodType());
+            Instant sellUntil = policy.sellUntil(now, batch.getExpiryAt(), settings.stopSellingBuffer());
+            if (!sellUntil.isAfter(now)) {
+                throw ValidationException.of("expiryAt", "validation.expiryTooSoon");
+            }
+            PickupWindow pickup = parsePickupWindow(form, now, batch.getExpiryAt());
+            SingleItemListing copy = new SingleItemListing(single); // Copy constructor
+            copy.setBatch(batch);
+            copy.setPickupWindow(pickup);
+            copy.setExpiryWindow(new ExpiryWindow(now, sellUntil));
+            copy.setCreatedAt(now);
+            listings.insert(copy);
+            return copy;
+        });
+    }
+
+    /** Creates a fixed-price mystery bundle with a declared minimum value, a count and a pickup window. */
+    public RescueBoxListing createRescueBox(long sellerId, Map<String, String> form) {
+        Seller seller = shopService.seller(sellerId);
+        seller.requireVerified();
+        FormValidator v = new FormValidator();
+        String title = v.required("title", form.get("title"), 120);
+        String description = v.optional("description", form.get("description"), 500);
+        ProductCategory category = v.enumValue("category", ProductCategory.class, form.get("category"));
+        FoodType foodType = v.enumValue("foodType", FoodType.class, form.get("foodType"));
+        Money price = v.money("boxPrice", form.get("boxPrice"), false);
+        Money value = v.money("minValue", form.get("minValue"), false);
+        int count = v.intRange("count", form.get("count"), 1, 50);
+        if (price != null && value != null && !price.isLessThan(value)) {
+            v.reject("minValue", "validation.boxValue");
+        }
+        v.throwIfInvalid();
+        Instant now = clock.instant();
+        PickupWindow pickup = parsePickupWindow(form, now, null);
+        FoodSafetyPolicy policy = FoodSafetyPolicyFactory.forType(foodType);
+        // The box is sold until the safety cap or until shortly before pickup closes, whichever is first.
+        Instant sellUntil = policy.sellUntil(now, pickup.getEnd(), settings.stopSellingBuffer());
+        if (!sellUntil.isAfter(now)) {
+            throw ValidationException.of("pickupEnd", "validation.pickupTooSoon");
+        }
+        RescueBoxListing box = ListingFactory.rescueBox(seller.getShop().getId(), title, description, category, foodType,
+                price, value, count, pickup, new ExpiryWindow(now, sellUntil), now);
+        listings.insert(box);
+        return box;
     }
 
     /** After the admin changes the platform buffer, recompute sell-until for open single-item listings. */

@@ -11,6 +11,25 @@ public class SingleItemListing extends Listing {
     private Batch batch;
     private DiscountStrategy discount = NoDiscount.INSTANCE;
 
+    public SingleItemListing() {
+    }
+
+    /**
+     * Copy constructor: relist from a saved template. Copies what describes the product and its prices;
+     * identity, batch, windows and status are new. The discount is not copied, so a fresh seller decision is needed.
+     */
+    public SingleItemListing(SingleItemListing template) {
+        setShopId(template.getShopId());
+        setShop(template.getShop());
+        setProductId(template.getProductId());
+        setTitle(template.getTitle());
+        setDescription(template.getDescription());
+        setCategory(template.getCategory());
+        setFoodType(template.getFoodType());
+        setOriginalPrice(template.getOriginalPrice());
+        setFloorPrice(template.getFloorPrice());
+    }
+
     @Override
     public ListingType getType() {
         return ListingType.SINGLE;

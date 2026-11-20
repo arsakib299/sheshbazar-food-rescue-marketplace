@@ -1,3 +1,35 @@
 <t:page title="adminDash.title" active="dashboard">
+    <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <div class="page-head"><h1><fmt:message key="adminDash.heading"/></h1></div>
+
+    <c:if test="${m.pendingSellers > 0 or m.moderationQueue > 0}">
+        <section class="sb-card sb-card-body next-panel mb-4" aria-labelledby="todo-h">
+            <h2 class="h4" id="todo-h"><fmt:message key="adminDash.todo"/></h2>
+            <c:if test="${m.pendingSellers > 0}">
+                <div class="action-row">
+                    <span><i class="bi bi-patch-check text-accent" aria-hidden="true"></i> <fmt:message key="adminDash.pendingSellers"><fmt:param value="${m.pendingSellers}"/></fmt:message></span>
+                    <a class="btn btn-sm btn-primary" href="${ctx}/admin/sellers?status=PENDING"><fmt:message key="adminSellers.review"/></a>
+                </div>
+            </c:if>
+            <c:if test="${m.moderationQueue > 0}">
+                <div class="action-row">
+                    <span><i class="bi bi-flag text-danger" aria-hidden="true"></i> <fmt:message key="adminDash.moderation"><fmt:param value="${m.moderationQueue}"/></fmt:message></span>
+                    <a class="btn btn-sm btn-primary" href="${ctx}/admin/listings"><fmt:message key="adminSellers.review"/></a>
+                </div>
+            </c:if>
+        </section>
+    </c:if>
+
+    <div class="row g-3">
+        <div class="col-6 col-lg-3"><div class="stat-tile"><i class="bi bi-people" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.users"/></div><div class="stat-value">${m.totalUsers}</div>
+            <div class="small text-muted"><fmt:message key="metric.customers"><fmt:param value="${m.customers}"/></fmt:message></div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-tile"><i class="bi bi-shop" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.sellers"/></div><div class="stat-value">${m.sellers}</div>
+            <div class="small text-muted"><fmt:message key="metric.verified"><fmt:param value="${m.verifiedSellers}"/></fmt:message></div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-tile"><i class="bi bi-broadcast" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.activeListings"/></div><div class="stat-value">${m.activeListings}</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat-tile"><i class="bi bi-receipt" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.orders"/></div><div class="stat-value">${m.orders}</div>
+            <div class="small text-muted"><fmt:message key="metric.completed"><fmt:param value="${m.rescued.completedOrders}"/></fmt:message></div></div></div>
+        <div class="col-6 col-lg-6"><div class="stat-tile"><i class="bi bi-basket" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.rescued"/></div><div class="stat-value">${m.rescued.itemsRescued}</div></div></div>
+        <div class="col-6 col-lg-6"><div class="stat-tile"><i class="bi bi-piggy-bank" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.savings"/></div><div class="stat-value">${m.rescued.savings}</div></div></div>
+    </div>
+    <p class="small text-muted mt-3"><fmt:message key="metric.note"/></p>
 </t:page>
