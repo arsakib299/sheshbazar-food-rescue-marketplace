@@ -299,7 +299,7 @@ body.has-bottom-nav { padding-bottom: 64px; }
   border-bottom-width: 1px; white-space: nowrap; background: var(--sb-surface-2);
 }
 .sb-table td, .sb-table th { padding: .7rem .8rem; vertical-align: middle; }
-.table-responsive { border-radius: var(--sb-radius); }
+.table-responsive { border-radius: var(--sb-radius); position: relative; }
 
 /* ----- Alerts ----- */
 .alert { border-radius: var(--sb-radius); border: 0; display: flex; gap: .6rem; align-items: flex-start; }
@@ -428,3 +428,11 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 .input-narrow { max-width: 7rem; }
 .input-mid { max-width: 8rem; }
 .store-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--sb-green-50); color: var(--sb-green-700); display: grid; place-items: center; font-size: 1.3rem; }
+
+/* Mobile refinements (360px review) */
+@media (max-width: 575.98px) {
+  .sb-promo { flex-wrap: wrap; }
+  .sb-promo > .btn { width: 100%; }
+  .deal-media { aspect-ratio: 16 / 7; }
+  .deal-media .placeholder-icon { font-size: 2rem; }
+}

@@ -33,11 +33,13 @@ import com.sheshbazar.service.AuthService;
 import com.sheshbazar.service.CartService;
 import com.sheshbazar.service.CatalogService;
 import com.sheshbazar.service.CustomerAccountService;
+import com.sheshbazar.service.DemoClockService;
 import com.sheshbazar.service.DiscountService;
 import com.sheshbazar.service.ExpiryScanService;
 import com.sheshbazar.service.ListingService;
 import com.sheshbazar.service.LocationService;
 import com.sheshbazar.service.MarketplaceService;
+import com.sheshbazar.service.NotificationService;
 import com.sheshbazar.service.OrderService;
 import com.sheshbazar.service.OtpService;
 import com.sheshbazar.service.ReportService;
@@ -94,6 +96,8 @@ public final class AppContext implements AutoCloseable {
     private final CustomerAccountService customerAccountService;
     private final ReportService reportService;
     private final AdminService adminService;
+    private final NotificationService notificationService;
+    private final DemoClockService demoClockService;
 
     public AppContext(AppConfig config) {
         this.config = config;
@@ -151,6 +155,8 @@ public final class AppContext implements AutoCloseable {
         this.jobs = new BackgroundJobs(List.of(
                 new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
                 new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds)));
+        this.notificationService = new NotificationService(notifications);
+        this.demoClockService = new DemoClockService(clock, settingsService, listingService, audit, jobs::runNow);
     }
 
     private static Duration initialClockOffset(SettingsService settings) {
@@ -204,6 +210,14 @@ public final class AppContext implements AutoCloseable {
 
     public NotificationRepository notifications() {
         return notifications;
+    }
+
+    public NotificationService notificationService() {
+        return notificationService;
+    }
+
+    public DemoClockService demoClockService() {
+        return demoClockService;
     }
 
     public SettingsService settingsService() {

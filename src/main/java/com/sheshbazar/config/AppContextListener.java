@@ -30,6 +30,8 @@ public class AppContextListener implements ServletContextListener {
 
         AppContext ctx = new AppContext(config);
         sc.setAttribute(AppContext.ATTRIBUTE, ctx);
+        // Cache-busting token for CSS/JS links: changes on every deployment.
+        sc.setAttribute("assetVersion", Long.toString(System.currentTimeMillis(), 36));
         ctx.start();
         LOG.info("SheshBazar started (devMode=" + config.devMode() + ")");
     }
