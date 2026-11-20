@@ -1,0 +1,63 @@
+package com.sheshbazar.repository.jdbc;
+
+import com.sheshbazar.config.TransactionManager;
+import com.sheshbazar.model.FoodType;
+import com.sheshbazar.model.Product;
+import com.sheshbazar.model.ProductCategory;
+import com.sheshbazar.repository.JdbcSupport;
+import com.sheshbazar.repository.ProductRepository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Optional;
+
+public class JdbcProductRepository extends JdbcSupport implements ProductRepository {
+
+    public JdbcProductRepository(TransactionManager tx) {
+        super(tx);
+    }
+
+    @Override
+    public Optional<Product> findById(long id) {
+        return queryOne("SELECT * FROM products WHERE id = ?", JdbcProductRepository::map, id);
+    }
+
+    @Override
+    public long insert(Product p) {
+        long id = insert("""
+                        INSERT INTO products (shop_id, name, description, category, food_type, unit, original_price,
+                                              floor_price, active, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                p.getShopId(), p.getName(), p.getDescription(), p.getCategory(), p.getFoodType(), p.getUnit(),
+                p.getOriginalPrice(), p.getFloorPrice(), p.isActive(), p.getCreatedAt());
+        p.setId(id);
+        return id;
+    }
+
+    @Override
+    public List<Product> findByShop(long shopId) {
+        return query("SELECT * FROM products WHERE shop_id = ? ORDER BY active DESC, name",
+                JdbcProductRepository::map, shopId);
+    }
+
+    @Override
+    public void setActive(long productId, boolean active) {
+        update("UPDATE products SET active = ? WHERE id = ?", active, productId);
+    }
+
+    private static Product map(ResultSet rs) throws SQLException {
+        Product p = new Product();
+        p.setId(rs.getLong("id"));
+        p.setShopId(rs.getLong("shop_id"));
+        p.setName(rs.getString("name"));
+        p.setDescription(rs.getString("description"));
+        p.setCategory(enumOf(ProductCategory.class, rs, "category"));
+        p.setFoodType(enumOf(FoodType.class, rs, "food_type"));
+        p.setUnit(rs.getString("unit"));
+        p.setPricing(money(rs, "original_price"), money(rs, "floor_price"));
+        p.setActive(rs.getBoolean("active"));
+        p.setCreatedAt(instant(rs, "created_at"));
+        return p;
+    }
+}

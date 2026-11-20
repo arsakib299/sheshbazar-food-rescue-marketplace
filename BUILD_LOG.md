@@ -1,0 +1,41 @@
+# SheshBazar Build Log
+
+## Plan
+
+| Phase | Scope |
+|-------|-------|
+| 0 | Maven WAR project, package layout, `schema.sql`, HikariCP pool, config from env / `db.properties`, design-system CSS + layout tag files, i18n bundles, injectable `DemoClock`, login / registration / sessions, role + CSRF filters, role dashboards, abstract `User` and `Listing` |
+| 1 | Seller registration + OTP (dev), admin verification (State pattern + `audit_log`), shop profile, products & batches, expiry status, live countdown, background scanner, auto-hide of expired batches, seller alert thresholds with unique alerts |
+| 2 | Discount engine (Strategy + price floor), accept / modify / reject / custom discount, earnings preview, "Today's actions" |
+| 3 | Marketplace (home, search, filters, sort), zones + radius search, product page, cart, 15-min reservation hold + release, checkout re-validation, pickup code, Cash on Pickup, simulated online payment, order history, atomic stock decrement |
+| 4 | Food-safety policies, Rescue Box, pickup windows, reports with auto-pause, no-show policy, admin metrics, savings tracker, pickup confirmation by code, relist templates |
+| 5 | Demo clock UI, in-app notifications, seed data, Bangla + English, low-data mode, empty/loading/error states, responsive + accessibility + heuristics pass |
+| 6 | Docker packaging, JUnit tests, bug fixing |
+| 7 | README, docs, cleanup, final verification |
+
+## Environment
+
+- JDK 26 installed locally; code compiles with `--release 17` so it runs on Java 17+ (Docker image uses Java 21).
+- Maven 3.10, MySQL 8.0.46 (local service), Tomcat 10.1.62 (downloaded to a scratch folder for local runs only).
+- Docker is **not installed** on the build machine, so the Docker files are written to spec but could not be executed here.
+- A dedicated MySQL user `sheshbazar` (privileges limited to the `sheshbazar` schema) was created; its password lives only in the git-ignored `src/main/resources/db.properties`.
+
+## Decisions
+
+- **Composition root instead of a DI framework**: `AppContext` wires repositories and services once at startup (`AppContextListener`).
+- **Transactions**: `TransactionManager` binds one JDBC connection to the thread; repositories (`JdbcSupport`) join it automatically.
+- **Time**: every time-sensitive class receives a `java.time.Clock`; production uses `DemoClock` (real UTC + admin offset, persisted in `settings`). Stored as UTC `DATETIME(3)`, shown in Asia/Dhaka.
+- **Passwords**: PBKDF2-HMAC-SHA256, 210k iterations, random salt (JDK only, no extra library).
+- **i18n**: `messages_en.properties` and `messages_bn.properties` are both complete; a key-parity check keeps them in sync. Notifications are stored as key + arguments so they render in the reader's language.
+- **Layout**: JSP tag files (`page`, `navbar`, `field`, `dealCard`, ...) replace include fragments; scriptlets are disabled in `web.xml`.
+- **CSP**: strict Content-Security-Policy (no inline scripts); translated JS labels are passed through `data-*` attributes.
+- **Sold-out** is derived (`quantity == 0`) rather than a stored status; `HIDDEN` was dropped from the listing states.
+- **Reservations table**: not created. A reservation is an order in status `HELD` with `hold_expires_at`; its `order_items` say which stock to release. One concept, one table.
+- **Rescue Box pricing**: stored in the same listing columns: `original_price` = declared minimum value, `floor_price` = fixed box price, so savings use the same formula.
+- **Reviews table**: not created (no review feature in scope).
+- `slf4j-jdk14` is added only to route HikariCP's SLF4J logging into Tomcat's java.util.logging.
+
+## Progress
+
+### Phase 0 - done
+Maven WAR, schema, HikariCP, config (env > db.properties), design-system CSS, layout tag files, en/bn bundles, DemoClock, PBKDF2 login (5 failures lock 15 min), customer + seller registration, mobile OTP (dev fallback), session fixation protection, CSRF filter, role filter, separate `/admin-login`, security headers, error pages, abstract `User`/`Listing` hierarchies, value objects, State enums. Smoke-tested on Tomcat 10.1 with curl; 17 unit tests pass.

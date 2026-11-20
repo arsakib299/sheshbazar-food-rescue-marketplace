@@ -1,0 +1,69 @@
+<%@ tag description="Shared page layout: head, navbar, flash, footer, bottom nav" pageEncoding="UTF-8" %>
+<%@ attribute name="title" required="true" description="i18n key for the page title" %>
+<%@ attribute name="active" required="false" description="Active navigation item" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="customerNav" value="${empty me or me.customer}"/>
+<!doctype html>
+<html lang="${lang}" class="${lowData ? 'low-data' : ''}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="<fmt:message key='app.tagline'/>">
+    <meta name="theme-color" content="#1b6f41">
+    <title><fmt:message key="${title}"/> · SheshBazar</title>
+    <link rel="icon" href="${ctx}/assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="${ctx}/assets/css/sheshbazar.css">
+</head>
+<body class="${customerNav ? 'has-bottom-nav' : ''}" data-server-now="${nowMillis}"
+      data-t-d="<fmt:message key='time.d'/>" data-t-h="<fmt:message key='time.h'/>"
+      data-t-m="<fmt:message key='time.m'/>" data-t-s="<fmt:message key='time.s'/>"
+      data-t-ended="<fmt:message key='countdown.ended'/>" data-t-locating="<fmt:message key='gps.locating'/>"
+      data-t-located="<fmt:message key='gps.located'/>" data-t-gps="<fmt:message key='gps.denied'/>">
+<a class="skip-link" href="#main"><fmt:message key="a11y.skip"/></a>
+<c:if test="${clockShifted}">
+    <div class="sb-demo-banner" role="status"><i class="bi bi-clock-history" aria-hidden="true"></i>
+        <fmt:message key="demo.banner"/></div>
+</c:if>
+<t:navbar active="${active}"/>
+<main id="main" tabindex="-1">
+    <div class="container py-3">
+        <t:flash/>
+        <jsp:doBody/>
+    </div>
+</main>
+<footer class="sb-footer mt-5">
+    <div class="container py-4 d-flex flex-column flex-md-row justify-content-between gap-2">
+        <div><strong class="text-brand">SheshBazar</strong> · <fmt:message key="app.tagline"/></div>
+        <div class="d-flex gap-3 align-items-center flex-wrap">
+            <button type="button" class="btn btn-sm btn-link p-0" data-toggle-lowdata aria-pressed="${lowData}">
+                <i class="bi bi-reception-2" aria-hidden="true"></i>
+                <fmt:message key="${lowData ? 'lowdata.off' : 'lowdata.on'}"/>
+            </button>
+            <span><fmt:message key="footer.timezone"/></span>
+        </div>
+    </div>
+</footer>
+<c:if test="${customerNav}">
+    <nav class="sb-bottom-nav" aria-label="<fmt:message key='nav.mobile'/>">
+        <a href="${ctx}/home" class="${active == 'home' ? 'active' : ''}"><i class="bi bi-house" aria-hidden="true"></i><fmt:message key="nav.home"/></a>
+        <a href="${ctx}/deals" class="${active == 'deals' ? 'active' : ''}"><i class="bi bi-search" aria-hidden="true"></i><fmt:message key="nav.deals"/></a>
+        <a href="${ctx}/cart" class="${active == 'cart' ? 'active' : ''}"><i class="bi bi-bag" aria-hidden="true"></i><fmt:message key="nav.cart"/>
+            <c:if test="${cartCount > 0}"><span class="sb-count">${cartCount}</span></c:if></a>
+        <a href="${ctx}/customer/orders" class="${active == 'orders' ? 'active' : ''}"><i class="bi bi-receipt" aria-hidden="true"></i><fmt:message key="nav.orders"/></a>
+        <a href="${ctx}/customer/account" class="${active == 'account' ? 'active' : ''}"><i class="bi bi-person" aria-hidden="true"></i><fmt:message key="nav.account"/></a>
+    </nav>
+</c:if>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="${ctx}/assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+-- SheshBazar schema (MySQL 8). All DATETIME columns hold UTC.
+CREATE DATABASE IF NOT EXISTS sheshbazar CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sheshbazar;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS saved_locations, settings, audit_log, reports, alert_log, notifications,
+    order_items, orders, discount_rules, listings, batches, products, shops, zones,
+    sellers, customers, users;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE users (
+    id               BIGINT PRIMARY KEY AUTO_INCREMENT,
+    role             ENUM('CUSTOMER','SELLER','ADMIN') NOT NULL,
+    full_name        VARCHAR(100) NOT NULL,
+    email            VARCHAR(150) NOT NULL,
+    mobile           VARCHAR(20)  NOT NULL,
+    password_hash    VARCHAR(200) NOT NULL,
+    mobile_verified  BOOLEAN NOT NULL DEFAULT FALSE,
+    active           BOOLEAN NOT NULL DEFAULT TRUE,
+    failed_logins    INT NOT NULL DEFAULT 0,
+    locked_until     DATETIME(3) NULL,
+    created_at       DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_users_email (email),
+    UNIQUE KEY uk_users_mobile (mobile),
+    KEY idx_users_role (role)
+) ENGINE=InnoDB;
+
+CREATE TABLE customers (
+    user_id        BIGINT PRIMARY KEY,
+    no_show_count  INT NOT NULL DEFAULT 0,
+    cod_allowed    BOOLEAN NOT NULL DEFAULT TRUE,
+    CONSTRAINT fk_customers_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT chk_customers_noshow CHECK (no_show_count >= 0)
+) ENGINE=InnoDB;
+
+CREATE TABLE sellers (
+    user_id            BIGINT PRIMARY KEY,
+    status             ENUM('PENDING','VERIFIED','REJECTED','SUSPENDED') NOT NULL DEFAULT 'PENDING',
+    admin_note         VARCHAR(500) NULL,
+    status_changed_at  DATETIME(3) NOT NULL,
+    alert_thresholds   VARCHAR(40) NOT NULL DEFAULT '72,24,12,6',
+    CONSTRAINT fk_sellers_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    KEY idx_sellers_status (status)
+) ENGINE=InnoDB;
+
+CREATE TABLE zones (
+    id        BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name      VARCHAR(100) NOT NULL,
+    name_bn   VARCHAR(100) NOT NULL,
+    type      ENUM('CAMPUS','MARKET','NEIGHBOURHOOD') NOT NULL,
+    district  VARCHAR(60) NOT NULL,
+    lat       DECIMAL(9,6) NOT NULL,
+    lon       DECIMAL(9,6) NOT NULL,
+    KEY idx_zones_coords (lat, lon)
+) ENGINE=InnoDB;
+
+CREATE TABLE shops (
+    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+    seller_id   BIGINT NOT NULL,
+    name        VARCHAR(120) NOT NULL,
+    category    ENUM('BAKERY','GROCERY','SUPERMARKET','RESTAURANT','SWEET_SHOP','LOCAL_SHOP') NOT NULL,
+    address     VARCHAR(255) NOT NULL,
+    division    VARCHAR(60) NOT NULL,
+    district    VARCHAR(60) NOT NULL,
+    area        VARCHAR(80) NOT NULL,
+    zone_id     BIGINT NOT NULL,
+    lat         DECIMAL(9,6) NOT NULL,
+    lon         DECIMAL(9,6) NOT NULL,
+    created_at  DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_shops_seller (seller_id),
+    KEY idx_shops_coords (lat, lon),
+    CONSTRAINT fk_shops_seller FOREIGN KEY (seller_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_shops_zone FOREIGN KEY (zone_id) REFERENCES zones(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE products (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    shop_id         BIGINT NOT NULL,
+    name            VARCHAR(120) NOT NULL,
+    description     VARCHAR(500) NULL,
+    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES') NOT NULL,
+    food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE') NOT NULL,
+    unit            VARCHAR(40) NOT NULL,
+    original_price  DECIMAL(10,2) NOT NULL,
+    floor_price     DECIMAL(10,2) NOT NULL,
+    active          BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at      DATETIME(3) NOT NULL,
+    KEY idx_products_shop (shop_id, active),
+    CONSTRAINT fk_products_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+    CONSTRAINT chk_products_price CHECK (original_price > 0 AND floor_price >= 0 AND floor_price <= original_price)
+) ENGINE=InnoDB;
+
+CREATE TABLE batches (
+    id                BIGINT PRIMARY KEY AUTO_INCREMENT,
+    product_id        BIGINT NOT NULL,
+    batch_number      VARCHAR(40) NOT NULL,
+    quantity          INT NOT NULL,
+    initial_quantity  INT NOT NULL,
+    expiry_at         DATETIME(3) NOT NULL,
+    status            ENUM('ACTIVE','PAUSED','EXPIRED','REMOVED') NOT NULL DEFAULT 'ACTIVE',
+    created_at        DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_batches_number (product_id, batch_number),
+    KEY idx_batches_expiry (expiry_at),
+    KEY idx_batches_status (status, expiry_at),
+    CONSTRAINT fk_batches_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    CONSTRAINT chk_batches_qty CHECK (quantity >= 0 AND initial_quantity > 0 AND quantity <= initial_quantity)
+) ENGINE=InnoDB;
+
+CREATE TABLE listings (
+    id              BIGINT PRIMARY KEY AUTO_INCREMENT,
+    type            ENUM('SINGLE','RESCUE_BOX') NOT NULL,
+    shop_id         BIGINT NOT NULL,
+    product_id      BIGINT NULL,
+    batch_id        BIGINT NULL,
+    title           VARCHAR(120) NOT NULL,
+    description     VARCHAR(500) NULL,
+    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES') NOT NULL,
+    food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE') NOT NULL,
+    -- For RESCUE_BOX: original_price = declared minimum value, floor_price = fixed box price.
+    original_price  DECIMAL(10,2) NOT NULL,
+    floor_price     DECIMAL(10,2) NOT NULL,
+    box_total       INT NULL,
+    box_remaining   INT NULL,
+    discount_type   ENUM('NONE','PERCENT','FIXED') NOT NULL DEFAULT 'NONE',
+    discount_value  DECIMAL(10,2) NOT NULL DEFAULT 0,
+    pickup_start    DATETIME(3) NOT NULL,
+    pickup_end      DATETIME(3) NOT NULL,
+    listed_at       DATETIME(3) NOT NULL,
+    sell_until      DATETIME(3) NOT NULL,
+    status          ENUM('ACTIVE','PAUSED','EXPIRED','REMOVED') NOT NULL DEFAULT 'ACTIVE',
+    report_count    INT NOT NULL DEFAULT 0,
+    created_at      DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_listings_batch (batch_id),
+    KEY idx_listings_shop_status (shop_id, status),
+    KEY idx_listings_status_until (status, sell_until),
+    CONSTRAINT fk_listings_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+    CONSTRAINT fk_listings_product FOREIGN KEY (product_id) REFERENCES products(id),
+    CONSTRAINT fk_listings_batch FOREIGN KEY (batch_id) REFERENCES batches(id),
+    CONSTRAINT chk_listings_price CHECK (original_price > 0 AND floor_price >= 0 AND floor_price <= original_price),
+    CONSTRAINT chk_listings_box CHECK (box_remaining IS NULL OR (box_remaining >= 0 AND box_remaining <= box_total)),
+    CONSTRAINT chk_listings_window CHECK (pickup_end > pickup_start),
+    CONSTRAINT chk_listings_discount CHECK (discount_value >= 0)
+) ENGINE=InnoDB;
+
+CREATE TABLE discount_rules (
+    id                 BIGINT PRIMARY KEY AUTO_INCREMENT,
+    listing_id         BIGINT NOT NULL,
+    decision           ENUM('ACCEPTED','MODIFIED','REJECTED','CUSTOM','REMOVED') NOT NULL,
+    suggested_percent  INT NULL,
+    discount_type      ENUM('NONE','PERCENT','FIXED') NOT NULL,
+    discount_value     DECIMAL(10,2) NOT NULL,
+    decided_by         BIGINT NOT NULL,
+    decided_at         DATETIME(3) NOT NULL,
+    KEY idx_discount_rules_listing (listing_id),
+    CONSTRAINT fk_discount_rules_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+    CONSTRAINT fk_discount_rules_user FOREIGN KEY (decided_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE orders (
+    id               BIGINT PRIMARY KEY AUTO_INCREMENT,
+    customer_id      BIGINT NOT NULL,
+    shop_id          BIGINT NOT NULL,
+    status           ENUM('HELD','CONFIRMED','COMPLETED','CANCELLED','EXPIRED','NO_SHOW') NOT NULL,
+    payment_method   ENUM('CASH_ON_PICKUP','SIMULATED_ONLINE') NULL,
+    payment_status   ENUM('UNPAID','DUE_AT_PICKUP','PAID','REFUNDED') NOT NULL DEFAULT 'UNPAID',
+    payment_ref      VARCHAR(40) NULL,
+    total            DECIMAL(10,2) NOT NULL,
+    original_total   DECIMAL(10,2) NOT NULL,
+    pickup_code      CHAR(6) NOT NULL,
+    pickup_start     DATETIME(3) NOT NULL,
+    pickup_end       DATETIME(3) NOT NULL,
+    hold_expires_at  DATETIME(3) NOT NULL,
+    created_at       DATETIME(3) NOT NULL,
+    confirmed_at     DATETIME(3) NULL,
+    completed_at     DATETIME(3) NULL,
+    KEY idx_orders_customer (customer_id, created_at),
+    KEY idx_orders_shop_status (shop_id, status),
+    KEY idx_orders_hold (status, hold_expires_at),
+    CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES users(id),
+    CONSTRAINT fk_orders_shop FOREIGN KEY (shop_id) REFERENCES shops(id),
+    CONSTRAINT chk_orders_total CHECK (total >= 0 AND original_total >= total)
+) ENGINE=InnoDB;
+
+CREATE TABLE order_items (
+    id                   BIGINT PRIMARY KEY AUTO_INCREMENT,
+    order_id             BIGINT NOT NULL,
+    listing_id           BIGINT NOT NULL,
+    batch_id             BIGINT NULL,
+    title                VARCHAR(120) NOT NULL,
+    quantity             INT NOT NULL,
+    unit_price           DECIMAL(10,2) NOT NULL,  -- price paid at purchase time, never recomputed
+    original_unit_price  DECIMAL(10,2) NOT NULL,
+    KEY idx_order_items_order (order_id),
+    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_items_listing FOREIGN KEY (listing_id) REFERENCES listings(id),
+    CONSTRAINT chk_order_items CHECK (quantity > 0 AND unit_price >= 0 AND original_unit_price >= unit_price)
+) ENGINE=InnoDB;
+
+CREATE TABLE notifications (
+    id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id      BIGINT NOT NULL,
+    message_key  VARCHAR(80) NOT NULL,
+    args         VARCHAR(500) NULL,
+    link         VARCHAR(200) NULL,
+    is_read      BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at   DATETIME(3) NOT NULL,
+    KEY idx_notifications_user (user_id, is_read, created_at),
+    CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE alert_log (
+    id               BIGINT PRIMARY KEY AUTO_INCREMENT,
+    batch_id         BIGINT NOT NULL,
+    threshold_hours  INT NOT NULL,
+    created_at       DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_alert_once (batch_id, threshold_hours),
+    CONSTRAINT fk_alert_log_batch FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE reports (
+    id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+    listing_id   BIGINT NOT NULL,
+    customer_id  BIGINT NOT NULL,
+    reason       ENUM('WRONG_EXPIRY','UNSAFE','WRONG_INFO','OTHER') NOT NULL,
+    details      VARCHAR(500) NULL,
+    status       ENUM('OPEN','RESOLVED','DISMISSED') NOT NULL DEFAULT 'OPEN',
+    created_at   DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_reports_once (listing_id, customer_id),
+    CONSTRAINT fk_reports_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+    CONSTRAINT fk_reports_customer FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE audit_log (
+    id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+    actor_id     BIGINT NOT NULL,
+    action       VARCHAR(40) NOT NULL,
+    target_type  VARCHAR(30) NOT NULL,
+    target_id    BIGINT NOT NULL,
+    reason       VARCHAR(500) NULL,
+    created_at   DATETIME(3) NOT NULL,
+    KEY idx_audit_target (target_type, target_id),
+    KEY idx_audit_created (created_at),
+    CONSTRAINT fk_audit_actor FOREIGN KEY (actor_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE settings (
+    k  VARCHAR(60) PRIMARY KEY,
+    v  VARCHAR(200) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE saved_locations (
+    id           BIGINT PRIMARY KEY AUTO_INCREMENT,
+    customer_id  BIGINT NOT NULL,
+    label        ENUM('HOME','UNIVERSITY','OFFICE') NOT NULL,
+    zone_id      BIGINT NOT NULL,
+    UNIQUE KEY uk_saved_location (customer_id, label),
+    CONSTRAINT fk_saved_locations_customer FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_saved_locations_zone FOREIGN KEY (zone_id) REFERENCES zones(id)
+) ENGINE=InnoDB;
+
+INSERT INTO settings (k, v) VALUES
+    ('clock.offset.seconds', '0'),
+    ('stop_selling_buffer_minutes', '30'),
+    ('no_show_limit', '3'),
+    ('report_pause_threshold', '3'),
+    ('hold_minutes', '15');

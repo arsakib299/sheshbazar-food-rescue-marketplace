@@ -1,0 +1,47 @@
+<%@ tag description="Marketplace deal card: one clear Reserve action, true remaining time and stock only" pageEncoding="UTF-8" %>
+<%@ attribute name="l" required="true" type="com.sheshbazar.model.Listing" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="sb" uri="https://sheshbazar.local/functions" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<article class="deal-card">
+    <div class="deal-media cat-${l.category}">
+        <i class="bi ${l.rescueBox ? 'bi-gift' : 'bi-basket'} placeholder-icon" aria-hidden="true"></i>
+        <c:if test="${l.discountPercent > 0}">
+            <span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span>
+        </c:if>
+    </div>
+    <div class="deal-body">
+        <h3 class="deal-title"><a href="${ctx}/listing?id=${l.id}"><c:out value="${l.title}"/></a></h3>
+        <div class="deal-shop">
+            <i class="bi bi-shop" aria-hidden="true"></i>
+            <span><c:out value="${l.shop.name}"/></span>
+            <c:if test="${l.shop.verified}">
+                <i class="bi bi-patch-check-fill verified" aria-hidden="true"></i>
+                <span class="visually-hidden"><fmt:message key="shop.verified"/></span>
+            </c:if>
+            <c:if test="${not empty l.distanceKm}"><span aria-hidden="true">·</span><span>${sb:km(l.distanceKm)}</span></c:if>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 flex-wrap">
+            <span class="price-now">${l.payablePrice}</span>
+            <c:if test="${l.discountPercent > 0}">
+                <span class="price-was"><span class="visually-hidden"><fmt:message key="deal.was"/></span>${l.originalPrice}</span>
+            </c:if>
+            <c:if test="${l.rescueBox}"><span class="sb-badge tone-accent"><fmt:message key="deal.box"/></span></c:if>
+        </div>
+        <div class="deal-meta">
+            <t:countdown end="${l.endsAt}"/>
+            <span class="text-muted"><fmt:message key="deal.left"><fmt:param value="${l.stock}"/></fmt:message></span>
+        </div>
+        <div class="deal-actions">
+            <form method="post" action="${ctx}/cart">
+                <t:csrf/>
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="listingId" value="${l.id}">
+                <input type="hidden" name="qty" value="1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-bag-plus" aria-hidden="true"></i><fmt:message key="deal.reserve"/></button>
+            </form>
+        </div>
+    </div>
+</article>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+    <tlib-version>1.0</tlib-version>
+    <short-name>sb</short-name>
+    <uri>https://sheshbazar.local/functions</uri>
+
+    <function>
+        <name>dateTime</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String dateTime(java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <name>fullDateTime</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String fullDateTime(java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <name>time</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String time(java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <name>inputValue</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String inputValue(java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <name>millis</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>long epochMillis(java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <name>duration</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String duration(java.time.Duration)</function-signature>
+    </function>
+    <function>
+        <name>until</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String until(java.time.Instant, java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <name>urgency</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String urgency(java.time.Instant, java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <name>km</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String km(java.lang.Double)</function-signature>
+    </function>
+</taglib>

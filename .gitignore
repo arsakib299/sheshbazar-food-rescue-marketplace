@@ -1,0 +1,24 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+.DS_Store
+
+# Secrets / local configuration
+db.properties
+src/main/resources/db.properties
+.env
+
+# Logs
+logs/
+*.log
+
+# Misc
+.dist/

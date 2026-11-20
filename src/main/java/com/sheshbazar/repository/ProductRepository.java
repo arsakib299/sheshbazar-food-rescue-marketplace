@@ -1,0 +1,14 @@
+package com.sheshbazar.repository;
+
+import com.sheshbazar.model.Product;
+
+import java.util.List;
+
+public interface ProductRepository extends Repository<Product> {
+
+    long insert(Product product);
+
+    List<Product> findByShop(long shopId);
+
+    void setActive(long productId, boolean active);
+}

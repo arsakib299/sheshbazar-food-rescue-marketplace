@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <!-- SameSite=Lax session cookie: extra CSRF defence on top of the synchronizer token. -->
+    <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor" sameSiteCookies="lax"/>
+    <!-- Do not persist sessions across restarts. -->
+    <Manager pathname=""/>
+</Context>

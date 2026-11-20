@@ -1,0 +1,19 @@
+package com.sheshbazar.controller.admin;
+
+import com.sheshbazar.controller.BaseServlet;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+/** Admin dashboard. */
+@WebServlet("/admin/dashboard")
+public class AdminDashboardServlet extends BaseServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        render(req, resp, "admin/dashboard");
+    }
+}

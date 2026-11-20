@@ -1,0 +1,12 @@
+# Copy to src/main/resources/db.properties (git-ignored) and fill in your local values.
+# Environment variables DB_URL, DB_USER, DB_PASSWORD, APP_DEV_MODE override these (used by Docker).
+db.url=jdbc:mysql://localhost:3306/sheshbazar?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&characterEncoding=UTF-8
+db.user=sheshbazar
+db.password=change-me
+db.poolSize=10
+# Development mode shows OTP codes on screen instead of sending SMS. Never enable in production.
+app.devMode=true
+# Set to true when the site is served over HTTPS.
+app.secureCookies=false
+# How often the background scanner runs (seconds).
+app.scannerSeconds=30

@@ -1,0 +1,139 @@
+package com.sheshbazar.controller;
+
+import com.sheshbazar.config.AppContext;
+import com.sheshbazar.exception.BusinessException;
+import com.sheshbazar.exception.NotFoundException;
+import com.sheshbazar.exception.ValidationException;
+import com.sheshbazar.filter.CsrfFilter;
+import com.sheshbazar.model.SessionUser;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Abstract base controller (Inheritance): shared helpers for rendering, redirects, flash messages
+ * and turning business exceptions into friendly responses. Controllers contain no SQL and no business rules.
+ */
+public abstract class BaseServlet extends HttpServlet {
+    public static final String SESSION_USER = "sessionUser";
+    public static final String FLASH = "flash";
+
+    protected AppContext app() {
+        return AppContext.get(getServletContext());
+    }
+
+    /** Template method: unknown ids become a friendly 404 page instead of a stack trace. */
+    @Override
+    protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        try {
+            super.service(req, resp);
+        } catch (NotFoundException e) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }
+    }
+
+    protected SessionUser currentUser(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        return session == null ? null : (SessionUser) session.getAttribute(SESSION_USER);
+    }
+
+    /** Session fixation protection: new session id on login, fresh CSRF token, then store the principal. */
+    protected void startSession(HttpServletRequest req, SessionUser user) {
+        req.getSession();
+        req.changeSessionId();
+        HttpSession session = req.getSession();
+        session.setAttribute(SESSION_USER, user);
+        CsrfFilter.rotate(session);
+    }
+
+    /** Only same-site relative paths are accepted as a post-login target (no open redirects). */
+    protected static String safeNext(String next, String fallback) {
+        if (next == null || !next.startsWith("/") || next.startsWith("//") || next.contains("\\")) {
+            return fallback;
+        }
+        return next;
+    }
+
+    protected void render(HttpServletRequest req, HttpServletResponse resp, String view)
+            throws ServletException, IOException {
+        req.getRequestDispatcher("/WEB-INF/jsp/" + view + ".jsp").forward(req, resp);
+    }
+
+    protected void redirect(HttpServletRequest req, HttpServletResponse resp, String path) throws IOException {
+        resp.sendRedirect(req.getContextPath() + path);
+    }
+
+    protected void flash(HttpServletRequest req, String type, String key, Object... args) {
+        req.getSession().setAttribute(FLASH, Flash.of(type, key, args));
+    }
+
+    /** Re-shows a form with inline errors and the values the user typed. */
+    protected void renderInvalid(HttpServletRequest req, HttpServletResponse resp, String view, ValidationException e,
+                                 Map<String, String> values) throws ServletException, IOException {
+        req.setAttribute("errors", e.getFieldErrors());
+        req.setAttribute("form", values);
+        req.setAttribute(FLASH, Flash.of("danger", "error.validation"));
+        resp.setStatus(422);
+        render(req, resp, view);
+    }
+
+    /** Shows a business error as a flash message and redirects back. */
+    protected void failAndRedirect(HttpServletRequest req, HttpServletResponse resp, BusinessException e, String path)
+            throws IOException {
+        flash(req, "danger", e.getMessageKey(), e.getArgs());
+        redirect(req, resp, path);
+    }
+
+    protected Map<String, String> form(HttpServletRequest req, String... names) {
+        Map<String, String> values = new HashMap<>();
+        for (String name : names) {
+            String v = req.getParameter(name);
+            values.put(name, v == null ? "" : v);
+        }
+        return values;
+    }
+
+    protected Optional<Long> optionalLong(HttpServletRequest req, String name) {
+        String v = req.getParameter(name);
+        if (v == null || v.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(Long.parseLong(v.trim()));
+        } catch (NumberFormatException e) {
+            return Optional.empty();
+        }
+    }
+
+    /** Required numeric id; malformed or missing ids are treated as "not found". */
+    protected long requiredId(HttpServletRequest req, String name) {
+        return optionalLong(req, name).orElseThrow(NotFoundException::new);
+    }
+
+    protected int intParam(HttpServletRequest req, String name, int fallback) {
+        try {
+            return Integer.parseInt(req.getParameter(name).trim());
+        } catch (RuntimeException e) {
+            return fallback;
+        }
+    }
+
+    protected <E extends Enum<E>> E enumParam(HttpServletRequest req, String name, Class<E> type) {
+        String v = req.getParameter(name);
+        if (v == null || v.isBlank()) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(type, v.trim());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+}
