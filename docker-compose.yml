@@ -1,0 +1,46 @@
+# SheshBazar: app (Tomcat 10.1) + MySQL 8 with persistent storage.
+# Usage: cp .env.example .env  (edit the passwords)  then  docker compose up --build
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: sheshbazar
+      MYSQL_USER: ${DB_USER:-sheshbazar}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+    volumes:
+      - db-data:/var/lib/mysql
+      # Runs only on the very first start (empty volume): schema first, then seed data.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/sheshbazar?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&characterEncoding=UTF-8
+      DB_USER: ${DB_USER:-sheshbazar}
+      DB_PASSWORD: ${DB_PASSWORD}
+      APP_DEV_MODE: ${APP_DEV_MODE:-true}
+      APP_SECURE_COOKIES: ${APP_SECURE_COOKIES:-false}
+      APP_SCANNER_SECONDS: ${APP_SCANNER_SECONDS:-30}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  db-data:

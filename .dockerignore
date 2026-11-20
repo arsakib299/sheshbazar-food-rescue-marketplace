@@ -1,0 +1,13 @@
+# Keep the build context small and never bake local secrets into the image.
+.git
+.gitignore
+.idea
+.vscode
+target
+logs
+*.log
+.env
+db.properties
+src/main/resources/db.properties
+.dist
+docs
