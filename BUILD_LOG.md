@@ -39,3 +39,6 @@
 
 ### Phase 0 - done
 Maven WAR, schema, HikariCP, config (env > db.properties), design-system CSS, layout tag files, en/bn bundles, DemoClock, PBKDF2 login (5 failures lock 15 min), customer + seller registration, mobile OTP (dev fallback), session fixation protection, CSRF filter, role filter, separate `/admin-login`, security headers, error pages, abstract `User`/`Listing` hierarchies, value objects, State enums. Smoke-tested on Tomcat 10.1 with curl; 17 unit tests pass.
+
+### Phase 1 - done
+Admin seller verification (approve / reject / request info / suspend / reinstate) enforced by the `SellerStatus` state machine, every decision in `audit_log` and notified to the seller; approval requires a verified mobile. Seller shop profile, re-submission, alert-threshold preferences. Products and batches with expiry state badges and live countdowns. Publishing a batch applies the food-safety cap + stop-selling buffer (`sell_until`). `BackgroundJobs` (single `ScheduledExecutorService`) runs `ExpiryScanService`: expired batches -> `EXPIRED`, Observer subscribers hide the listing and notify the seller; threshold alerts are inserted with `INSERT IGNORE` on `UNIQUE(batch_id, threshold_hours)`. Only the tightest crossed threshold is announced so a late batch does not trigger four alerts at once. 39 unit tests pass; flows smoke-tested on Tomcat.

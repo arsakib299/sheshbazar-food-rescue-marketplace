@@ -1,19 +1,38 @@
 package com.sheshbazar.config;
 
+import com.sheshbazar.repository.AlertLogRepository;
+import com.sheshbazar.repository.AuditLogRepository;
+import com.sheshbazar.repository.BatchRepository;
+import com.sheshbazar.repository.ListingRepository;
 import com.sheshbazar.repository.NotificationRepository;
-import com.sheshbazar.repository.SettingsRepository;
+import com.sheshbazar.repository.ProductRepository;
 import com.sheshbazar.repository.ShopRepository;
 import com.sheshbazar.repository.UserRepository;
 import com.sheshbazar.repository.ZoneRepository;
+import com.sheshbazar.repository.jdbc.JdbcAlertLogRepository;
+import com.sheshbazar.repository.jdbc.JdbcAuditLogRepository;
+import com.sheshbazar.repository.jdbc.JdbcBatchRepository;
+import com.sheshbazar.repository.jdbc.JdbcListingRepository;
 import com.sheshbazar.repository.jdbc.JdbcNotificationRepository;
+import com.sheshbazar.repository.jdbc.JdbcProductRepository;
 import com.sheshbazar.repository.jdbc.JdbcSettingsRepository;
 import com.sheshbazar.repository.jdbc.JdbcShopRepository;
 import com.sheshbazar.repository.jdbc.JdbcUserRepository;
 import com.sheshbazar.repository.jdbc.JdbcZoneRepository;
+import com.sheshbazar.scheduler.BackgroundJobs;
+import com.sheshbazar.service.AlertService;
 import com.sheshbazar.service.AuthService;
+import com.sheshbazar.service.CatalogService;
+import com.sheshbazar.service.ExpiryScanService;
+import com.sheshbazar.service.ListingService;
 import com.sheshbazar.service.LocationService;
 import com.sheshbazar.service.OtpService;
+import com.sheshbazar.service.SellerAdminService;
 import com.sheshbazar.service.SettingsService;
+import com.sheshbazar.service.ShopService;
+import com.sheshbazar.service.event.ExpiryAlertNotifier;
+import com.sheshbazar.service.event.ExpiryEventPublisher;
+import com.sheshbazar.service.event.ListingHider;
 import com.sheshbazar.service.notification.InAppNotifier;
 import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.util.DemoClock;
@@ -22,6 +41,10 @@ import com.zaxxer.hikari.HikariDataSource;
 import jakarta.servlet.ServletContext;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Composition root: builds the object graph once at startup and hands out dependencies
@@ -29,39 +52,69 @@ import java.time.Clock;
  */
 public final class AppContext implements AutoCloseable {
     public static final String ATTRIBUTE = AppContext.class.getName();
+    private static final Logger LOG = Logger.getLogger(AppContext.class.getName());
 
     private final AppConfig config;
     private final HikariDataSource dataSource;
     private final DemoClock clock;
-
-    private final UserRepository users;
-    private final ZoneRepository zones;
-    private final ShopRepository shops;
     private final NotificationRepository notifications;
+    private final BackgroundJobs jobs;
 
     private final SettingsService settingsService;
     private final AuthService authService;
     private final OtpService otpService;
     private final LocationService locationService;
+    private final SellerAdminService sellerAdminService;
+    private final ShopService shopService;
+    private final CatalogService catalogService;
+    private final ListingService listingService;
 
     public AppContext(AppConfig config) {
         this.config = config;
         this.dataSource = createDataSource(config);
         TransactionManager tx = new TransactionManager(dataSource);
 
-        SettingsRepository settingsRepo = new JdbcSettingsRepository(tx);
-        this.settingsService = new SettingsService(settingsRepo);
-        this.clock = new DemoClock(Clock.systemUTC(), settingsService.clockOffset());
+        this.settingsService = new SettingsService(new JdbcSettingsRepository(tx));
+        this.clock = new DemoClock(Clock.systemUTC(), initialClockOffset(settingsService));
 
-        this.users = new JdbcUserRepository(tx);
-        this.zones = new JdbcZoneRepository(tx);
-        this.shops = new JdbcShopRepository(tx);
+        UserRepository users = new JdbcUserRepository(tx);
+        ZoneRepository zones = new JdbcZoneRepository(tx);
+        ShopRepository shops = new JdbcShopRepository(tx);
+        ProductRepository products = new JdbcProductRepository(tx);
+        BatchRepository batches = new JdbcBatchRepository(tx);
+        ListingRepository listings = new JdbcListingRepository(tx);
+        AuditLogRepository audit = new JdbcAuditLogRepository(tx);
+        AlertLogRepository alertLog = new JdbcAlertLogRepository(tx);
         this.notifications = new JdbcNotificationRepository(tx);
 
         Notifier notifier = new InAppNotifier(notifications, clock);
+
+        // Observer pattern: subscribers react to expiry events from the scanner.
+        ExpiryEventPublisher expiryEvents = new ExpiryEventPublisher();
+        expiryEvents.subscribe(new ListingHider(listings));
+        expiryEvents.subscribe(new ExpiryAlertNotifier(notifier));
+
         this.authService = new AuthService(users, shops, zones, notifier, tx, clock);
         this.otpService = new OtpService(notifier, clock, config.devMode());
         this.locationService = new LocationService(zones);
+        this.sellerAdminService = new SellerAdminService(users, shops, audit, notifier, tx, clock);
+        this.shopService = new ShopService(users, shops, zones, notifier, tx, clock);
+        this.catalogService = new CatalogService(products, batches, listings, shopService, tx, clock);
+        this.listingService = new ListingService(listings, batches, products, shopService, settingsService, tx, clock);
+
+        AlertService alertService = new AlertService(alertLog, expiryEvents);
+        ExpiryScanService expiryScan = new ExpiryScanService(batches, listings, alertService, expiryEvents, tx, clock);
+        this.jobs = new BackgroundJobs(List.of(
+                new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan)));
+    }
+
+    private static Duration initialClockOffset(SettingsService settings) {
+        try {
+            return settings.clockOffset();
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "Database not reachable at startup; demo clock offset starts at zero", e);
+            return Duration.ZERO;
+        }
     }
 
     private static HikariDataSource createDataSource(AppConfig config) {
@@ -74,13 +127,18 @@ public final class AppContext implements AutoCloseable {
         hc.setDriverClassName("com.mysql.cj.jdbc.Driver");
         hc.addDataSourceProperty("cachePrepStmts", "true");
         hc.addDataSourceProperty("useServerPrepStmts", "true");
-        // Fail fast is disabled so the container can start before MySQL is ready (Docker).
+        // Do not fail fast so the container can start before MySQL is ready (Docker).
         hc.setInitializationFailTimeout(-1);
         return new HikariDataSource(hc);
     }
 
     public static AppContext get(ServletContext servletContext) {
         return (AppContext) servletContext.getAttribute(ATTRIBUTE);
+    }
+
+    /** Starts background work after the context is published. */
+    public void start() {
+        jobs.start(config.scannerIntervalSeconds());
     }
 
     public AppConfig config() {
@@ -95,12 +153,12 @@ public final class AppContext implements AutoCloseable {
         return clock;
     }
 
-    public NotificationRepository notifications() {
-        return notifications;
+    public BackgroundJobs jobs() {
+        return jobs;
     }
 
-    public LocationService locationService() {
-        return locationService;
+    public NotificationRepository notifications() {
+        return notifications;
     }
 
     public SettingsService settingsService() {
@@ -115,13 +173,29 @@ public final class AppContext implements AutoCloseable {
         return otpService;
     }
 
-    /** Starts background work after the context is published. */
-    public void start() {
-        // Background jobs are registered here (see scheduler package).
+    public LocationService locationService() {
+        return locationService;
+    }
+
+    public SellerAdminService sellerAdminService() {
+        return sellerAdminService;
+    }
+
+    public ShopService shopService() {
+        return shopService;
+    }
+
+    public CatalogService catalogService() {
+        return catalogService;
+    }
+
+    public ListingService listingService() {
+        return listingService;
     }
 
     @Override
     public void close() {
+        jobs.close();
         dataSource.close();
     }
 }

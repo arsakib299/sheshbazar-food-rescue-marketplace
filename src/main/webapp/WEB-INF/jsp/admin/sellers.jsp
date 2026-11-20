@@ -1,0 +1,49 @@
+<t:page title="adminSellers.title" active="sellers">
+    <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+    <div class="page-head"><h1><fmt:message key="adminSellers.heading"/></h1></div>
+    <nav class="sb-chips mb-3" aria-label="<fmt:message key='common.filter'/>">
+        <a class="sb-chip ${empty status ? 'active' : ''}" href="${ctx}/admin/sellers" ${empty status ? 'aria-current="page"' : ''}><fmt:message key="common.all"/></a>
+        <c:forEach items="${statuses}" var="st">
+            <a class="sb-chip ${status == st ? 'active' : ''}" href="${ctx}/admin/sellers?status=${st}" ${status == st ? 'aria-current="page"' : ''}><fmt:message key="status.seller.${st}"/></a>
+        </c:forEach>
+    </nav>
+    <c:choose>
+        <c:when test="${empty sellers}">
+            <t:empty icon="patch-check" title="adminSellers.emptyTitle" text="adminSellers.emptyText"/>
+        </c:when>
+        <c:otherwise>
+            <div class="sb-card">
+                <div class="table-responsive">
+                    <table class="table sb-table">
+                        <caption class="visually-hidden"><fmt:message key="adminSellers.heading"/></caption>
+                        <thead>
+                        <tr>
+                            <th scope="col"><fmt:message key="field.shopName"/></th>
+                            <th scope="col"><fmt:message key="adminSellers.owner"/></th>
+                            <th scope="col"><fmt:message key="field.zone"/></th>
+                            <th scope="col"><fmt:message key="common.status"/></th>
+                            <th scope="col"><fmt:message key="adminSellers.since"/></th>
+                            <th scope="col"><span class="visually-hidden"><fmt:message key="common.actions"/></span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <c:forEach items="${sellers}" var="s">
+                            <tr>
+                                <td><strong><c:out value="${s.shop.name}"/></strong>
+                                    <div class="small text-muted"><c:if test="${not empty s.shop}"><fmt:message key="shopCategory.${s.shop.category}"/></c:if></div></td>
+                                <td><c:out value="${s.fullName}"/><div class="small text-muted"><c:out value="${s.mobile}"/>
+                                    <c:if test="${not s.mobileVerified}"> · <span class="text-danger"><fmt:message key="adminSellers.mobileUnverified"/></span></c:if></div></td>
+                                <td><c:out value="${s.shop.zoneName}"/></td>
+                                <td><t:status value="${s.status}" prefix="status.seller"/></td>
+                                <td class="small">${sb:dateTime(s.statusChangedAt)}</td>
+                                <td class="text-end"><a class="btn btn-sm ${s.status == 'PENDING' ? 'btn-primary' : 'btn-soft'}" href="${ctx}/admin/seller?id=${s.id}">
+                                    <fmt:message key="${s.status == 'PENDING' ? 'adminSellers.review' : 'common.view'}"/></a></td>
+                            </tr>
+                        </c:forEach>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</t:page>

@@ -3,7 +3,7 @@
 <%@ attribute name="prefix" required="true" description="i18n key prefix, e.g. status.order" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<c:set var="v" value="${value}"/>
+<c:set var="v" value="${value.name()}"/>
 <c:choose>
     <c:when test="${v == 'VERIFIED' or v == 'ACTIVE' or v == 'COMPLETED' or v == 'PAID' or v == 'RESOLVED'}"><c:set var="tone" value="success"/></c:when>
     <c:when test="${v == 'PENDING' or v == 'HELD' or v == 'PAUSED' or v == 'DUE_AT_PICKUP' or v == 'OPEN'}"><c:set var="tone" value="warning"/></c:when>
