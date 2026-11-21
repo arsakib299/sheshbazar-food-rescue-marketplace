@@ -9,12 +9,16 @@ import com.sheshbazar.repository.ShopRepository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Time;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 public class JdbcShopRepository extends JdbcSupport implements ShopRepository {
     private static final String SELECT = """
-            SELECT sh.*, z.name AS zone_name, se.status AS seller_status
+            SELECT sh.*, z.name AS zone_name, se.status AS seller_status,
+                   (SELECT i.updated_at FROM shop_images i WHERE i.shop_id = sh.id AND i.kind = 'LOGO') AS logo_at,
+                   (SELECT i.updated_at FROM shop_images i WHERE i.shop_id = sh.id AND i.kind = 'COVER') AS cover_at
             FROM shops sh
             JOIN zones z ON z.id = sh.zone_id
             JOIN sellers se ON se.user_id = sh.seller_id
@@ -50,9 +54,11 @@ public class JdbcShopRepository extends JdbcSupport implements ShopRepository {
     public void update(Shop shop) {
         update("""
                         UPDATE shops SET name = ?, category = ?, address = ?, division = ?, district = ?, area = ?,
-                               zone_id = ?, lat = ?, lon = ? WHERE id = ?""",
+                               zone_id = ?, lat = ?, lon = ?, opens_at = ?, closes_at = ? WHERE id = ?""",
                 shop.getName(), shop.getCategory(), shop.getAddress(), shop.getDivision(), shop.getDistrict(),
-                shop.getArea(), shop.getZoneId(), shop.getLocation().getLat(), shop.getLocation().getLon(), shop.getId());
+                shop.getArea(), shop.getZoneId(), shop.getLocation().getLat(), shop.getLocation().getLon(),
+                shop.getOpensAt() == null ? null : Time.valueOf(shop.getOpensAt()),
+                shop.getClosesAt() == null ? null : Time.valueOf(shop.getClosesAt()), shop.getId());
     }
 
     @Override
@@ -81,6 +87,14 @@ public class JdbcShopRepository extends JdbcSupport implements ShopRepository {
         shop.setLocation(new GeoPoint(rs.getDouble("lat"), rs.getDouble("lon")));
         shop.setCreatedAt(instant(rs, "created_at"));
         shop.setVerified("VERIFIED".equals(rs.getString("seller_status")));
+        Time opens = rs.getTime("opens_at");
+        Time closes = rs.getTime("closes_at");
+        shop.setOpensAt(opens == null ? null : opens.toLocalTime());
+        shop.setClosesAt(closes == null ? null : closes.toLocalTime());
+        Instant logoAt = instant(rs, "logo_at");
+        Instant coverAt = instant(rs, "cover_at");
+        shop.setLogoVersion(logoAt == null ? 0 : logoAt.toEpochMilli());
+        shop.setCoverVersion(coverAt == null ? 0 : coverAt.toEpochMilli());
         return shop;
     }
 }

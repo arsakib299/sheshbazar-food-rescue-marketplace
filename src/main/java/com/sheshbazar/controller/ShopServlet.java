@@ -13,7 +13,9 @@ public class ShopServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.setAttribute("page", app().marketplaceService().shop(requiredId(req, "id"), origin(req)));
+        var page = app().marketplaceService().shop(requiredId(req, "id"), origin(req));
+        req.setAttribute("page", page);
+        req.setAttribute("openNow", page.getShop().isOpenAt(app().clock().instant()));
         render(req, resp, "customer/shop");
     }
 }

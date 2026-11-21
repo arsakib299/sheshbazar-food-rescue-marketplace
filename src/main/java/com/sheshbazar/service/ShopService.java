@@ -9,16 +9,23 @@ import com.sheshbazar.model.Seller;
 import com.sheshbazar.model.SellerStatus;
 import com.sheshbazar.model.Shop;
 import com.sheshbazar.model.ShopCategory;
+import com.sheshbazar.model.ShopImage;
+import com.sheshbazar.model.ShopImageKind;
 import com.sheshbazar.model.Zone;
+import com.sheshbazar.repository.ShopImageRepository;
 import com.sheshbazar.repository.ShopRepository;
 import com.sheshbazar.repository.UserRepository;
 import com.sheshbazar.repository.ZoneRepository;
 import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.util.FormValidator;
+import com.sheshbazar.util.ImageProcessor;
 
 import java.time.Clock;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /** Seller-side shop profile, alert preferences and re-submission after rejection. */
@@ -26,15 +33,17 @@ public class ShopService {
     private final UserRepository users;
     private final ShopRepository shops;
     private final ZoneRepository zones;
+    private final ShopImageRepository images;
     private final Notifier notifier;
     private final TransactionManager tx;
     private final Clock clock;
 
-    public ShopService(UserRepository users, ShopRepository shops, ZoneRepository zones, Notifier notifier,
-                       TransactionManager tx, Clock clock) {
+    public ShopService(UserRepository users, ShopRepository shops, ZoneRepository zones, ShopImageRepository images,
+                       Notifier notifier, TransactionManager tx, Clock clock) {
         this.users = users;
         this.shops = shops;
         this.zones = zones;
+        this.images = images;
         this.notifier = notifier;
         this.tx = tx;
         this.clock = clock;
@@ -80,10 +89,56 @@ public class ShopService {
         if (zone == null) {
             v.reject("zoneId", "validation.choice");
         }
+        LocalTime opens = time(v, "opensAt", form.get("opensAt"));
+        LocalTime closes = time(v, "closesAt", form.get("closesAt"));
+        if (!v.hasErrors()) {
+            if (opens == null && closes != null) {
+                v.reject("opensAt", "validation.hoursBoth");
+            } else if (opens != null && closes == null) {
+                v.reject("closesAt", "validation.hoursBoth");
+            } else if (opens != null && opens.equals(closes)) {
+                v.reject("closesAt", "validation.hoursSame");
+            }
+        }
         v.throwIfInvalid();
+        shop.setOpensAt(opens);
+        shop.setClosesAt(closes);
         shop.setZoneId(zone.getId());
         shop.setLocation(lat != null && lon != null ? new GeoPoint(lat, lon) : zone.getCenter());
         shops.update(shop);
+    }
+
+    /** Optional "HH:mm" time; blank means not set. Seconds are dropped. */
+    private static LocalTime time(FormValidator v, String field, String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(value.trim()).withSecond(0).withNano(0);
+        } catch (DateTimeParseException e) {
+            v.reject(field, "validation.time");
+            return null;
+        }
+    }
+
+    /** Validates, resizes and stores the shop's logo or cover photo, replacing the old one. */
+    public void saveImage(long sellerId, ShopImageKind kind, byte[] upload) {
+        if (kind == null) {
+            throw new BusinessException("error.image.missing");
+        }
+        Shop shop = shopOf(sellerId);
+        ImageProcessor.Result result = ImageProcessor.process(upload, kind);
+        images.save(new ShopImage(shop.getId(), kind, result.contentType(), result.data(), clock.instant()));
+    }
+
+    public void removeImage(long sellerId, ShopImageKind kind) {
+        if (kind != null) {
+            images.delete(shopOf(sellerId).getId(), kind);
+        }
+    }
+
+    public Optional<ShopImage> image(long shopId, ShopImageKind kind) {
+        return kind == null ? Optional.empty() : images.find(shopId, kind);
     }
 
     /** A rejected seller who fixed their details asks for another review (State: REJECTED -> PENDING). */

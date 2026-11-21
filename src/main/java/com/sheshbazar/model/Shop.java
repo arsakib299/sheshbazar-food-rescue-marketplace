@@ -1,6 +1,8 @@
 package com.sheshbazar.model;
 
 import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
 
 /** A seller's physical shop where customers pick up their orders. */
 public class Shop {
@@ -18,6 +20,75 @@ public class Shop {
     private Instant createdAt;
     /** Read-only view field: whether the owning seller is verified. */
     private boolean verified;
+    private LocalTime opensAt;
+    private LocalTime closesAt;
+    /** Last-change time (epoch ms) of the logo / cover photo, 0 when there is none. Used as a cache-busting key. */
+    private long logoVersion;
+    private long coverVersion;
+
+    private static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
+
+    public boolean hasHours() {
+        return opensAt != null && closesAt != null;
+    }
+
+    /**
+     * Whether the shop is open at the given instant (Bangladesh time). Supports hours that cross midnight,
+     * e.g. 18:00-02:00. Returns null when no hours are set.
+     */
+    public Boolean isOpenAt(Instant now) {
+        if (!hasHours()) {
+            return null;
+        }
+        LocalTime t = now.atZone(DHAKA).toLocalTime();
+        return opensAt.isBefore(closesAt)
+                ? !t.isBefore(opensAt) && t.isBefore(closesAt)
+                : !t.isBefore(opensAt) || t.isBefore(closesAt);
+    }
+
+    public boolean isOvernight() {
+        return hasHours() && closesAt.isBefore(opensAt);
+    }
+
+    public LocalTime getOpensAt() {
+        return opensAt;
+    }
+
+    public void setOpensAt(LocalTime opensAt) {
+        this.opensAt = opensAt;
+    }
+
+    public LocalTime getClosesAt() {
+        return closesAt;
+    }
+
+    public void setClosesAt(LocalTime closesAt) {
+        this.closesAt = closesAt;
+    }
+
+    public boolean isHasLogo() {
+        return logoVersion > 0;
+    }
+
+    public boolean isHasCover() {
+        return coverVersion > 0;
+    }
+
+    public long getLogoVersion() {
+        return logoVersion;
+    }
+
+    public void setLogoVersion(long logoVersion) {
+        this.logoVersion = logoVersion;
+    }
+
+    public long getCoverVersion() {
+        return coverVersion;
+    }
+
+    public void setCoverVersion(long coverVersion) {
+        this.coverVersion = coverVersion;
+    }
 
     public long getId() {
         return id;

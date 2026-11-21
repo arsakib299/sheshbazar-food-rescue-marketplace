@@ -16,6 +16,12 @@ public record SessionUser(long id, Role role, String name, boolean mobileVerifie
         return new SessionUser(id, role, name, true, homePath);
     }
 
+    /** After the user edits their name or mobile number. */
+    public SessionUser withProfile(String fullName, boolean verified) {
+        int space = fullName.indexOf(' ');
+        return new SessionUser(id, role, space > 0 ? fullName.substring(0, space) : fullName, verified, homePath);
+    }
+
     public long getId() {
         return id;
     }

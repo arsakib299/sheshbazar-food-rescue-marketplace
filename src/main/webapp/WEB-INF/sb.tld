@@ -13,6 +13,11 @@
         <function-signature>java.lang.String dateTime(java.time.Instant)</function-signature>
     </function>
     <function>
+        <name>clock</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String clock(java.time.LocalTime)</function-signature>
+    </function>
+    <function>
         <name>fullDateTime</name>
         <function-class>com.sheshbazar.util.ViewFunctions</function-class>
         <function-signature>java.lang.String fullDateTime(java.time.Instant)</function-signature>

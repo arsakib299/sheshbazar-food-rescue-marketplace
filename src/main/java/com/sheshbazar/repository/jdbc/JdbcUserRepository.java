@@ -84,6 +84,18 @@ public class JdbcUserRepository extends JdbcSupport implements UserRepository {
     }
 
     @Override
+    public void updateProfile(long userId, String fullName, String mobile, boolean mobileVerified) {
+        update("UPDATE users SET full_name = ?, mobile = ?, mobile_verified = ? WHERE id = ?",
+                fullName, mobile, mobileVerified, userId);
+    }
+
+    @Override
+    public void updatePassword(long userId, String passwordHash) {
+        update("UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL WHERE id = ?",
+                passwordHash, userId);
+    }
+
+    @Override
     public void updateSellerStatus(Seller seller) {
         update("UPDATE sellers SET status = ?, admin_note = ?, status_changed_at = ? WHERE user_id = ?",
                 seller.getStatus(), seller.getAdminNote(), seller.getStatusChangedAt(), seller.getId());

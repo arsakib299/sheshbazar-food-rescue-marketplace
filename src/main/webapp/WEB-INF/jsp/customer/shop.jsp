@@ -7,15 +7,28 @@
             <li class="breadcrumb-item active" aria-current="page"><c:out value="${s.name}"/></li>
         </ol>
     </nav>
-    <section class="sb-card sb-card-body mt-2">
-        <div class="d-flex gap-3 align-items-start">
-            <div class="store-icon flex-shrink-0"><i class="bi bi-shop" aria-hidden="true"></i></div>
+    <section class="sb-card mt-2 ${s.hasCover ? 'shop-hero' : ''}">
+        <c:if test="${s.hasCover}"><div class="shop-cover"><img src="${ctx}/media/shop?id=${s.id}&amp;kind=cover&amp;v=${s.coverVersion}" alt=""></div></c:if>
+        <div class="sb-card-body d-flex gap-3 align-items-start ${s.hasCover ? 'shop-hero-body' : ''}">
+            <c:choose>
+                <c:when test="${s.hasLogo}"><div class="shop-logo ${s.hasCover ? '' : 'shop-logo-inline'}"><img src="${ctx}/media/shop?id=${s.id}&amp;kind=logo&amp;v=${s.logoVersion}" alt="<fmt:message key='shop.logoAlt'><fmt:param value='${s.name}'/></fmt:message>"><i class="bi bi-shop" aria-hidden="true"></i></div></c:when>
+                <c:otherwise><div class="store-icon flex-shrink-0"><i class="bi bi-shop" aria-hidden="true"></i></div></c:otherwise>
+            </c:choose>
             <div class="min-w-0">
                 <h1 class="h2 mb-1"><c:out value="${s.name}"/></h1>
                 <p class="mb-1"><span class="sb-badge tone-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><fmt:message key="shop.verified"/></span>
                     <span class="small text-muted"><fmt:message key="shopCategory.${s.category}"/></span></p>
                 <p class="small text-muted mb-0"><i class="bi bi-geo-alt" aria-hidden="true"></i> <c:out value="${s.address}"/>, <c:out value="${s.area}"/>
                     · <c:out value="${s.zoneName}"/><c:if test="${not empty page.distanceKm}"> · ${sb:km(page.distanceKm)}</c:if></p>
+                <c:if test="${s.hasHours()}">
+                    <p class="small mb-0 mt-1">
+                        <c:choose>
+                            <c:when test="${openNow}"><span class="sb-badge tone-success"><i class="bi bi-door-open" aria-hidden="true"></i><fmt:message key="hours.openNow"/></span></c:when>
+                            <c:otherwise><span class="sb-badge tone-danger"><i class="bi bi-door-closed" aria-hidden="true"></i><fmt:message key="hours.closedNow"/></span></c:otherwise>
+                        </c:choose>
+                        <span class="text-muted ms-1"><i class="bi bi-clock" aria-hidden="true"></i> <fmt:message key="hours.range"><fmt:param value="${sb:clock(s.opensAt)}"/><fmt:param value="${sb:clock(s.closesAt)}"/></fmt:message><c:if test="${s.overnight}"> <fmt:message key="hours.overnight"/></c:if></span>
+                    </p>
+                </c:if>
             </div>
         </div>
     </section>

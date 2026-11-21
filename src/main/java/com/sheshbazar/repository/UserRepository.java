@@ -24,6 +24,11 @@ public interface UserRepository extends Repository<User> {
 
     void markMobileVerified(long userId);
 
+    /** Changes name and mobile; {@code mobileVerified} is reset when the number changes. */
+    void updateProfile(long userId, String fullName, String mobile, boolean mobileVerified);
+
+    void updatePassword(long userId, String passwordHash);
+
     void updateSellerStatus(Seller seller);
 
     void updateSellerThresholds(long sellerId, String csv);

@@ -23,6 +23,7 @@ import com.sheshbazar.repository.jdbc.JdbcOrderRepository;
 import com.sheshbazar.repository.jdbc.JdbcProductRepository;
 import com.sheshbazar.repository.jdbc.JdbcSavedLocationRepository;
 import com.sheshbazar.repository.jdbc.JdbcSettingsRepository;
+import com.sheshbazar.repository.jdbc.JdbcShopImageRepository;
 import com.sheshbazar.repository.jdbc.JdbcShopRepository;
 import com.sheshbazar.repository.jdbc.JdbcUserRepository;
 import com.sheshbazar.repository.jdbc.JdbcZoneRepository;
@@ -48,6 +49,7 @@ import com.sheshbazar.service.SellerAdminService;
 import com.sheshbazar.service.SellerDashboardService;
 import com.sheshbazar.service.SellabilityChecker;
 import com.sheshbazar.service.SettingsService;
+import com.sheshbazar.service.AccountService;
 import com.sheshbazar.service.ShopService;
 import com.sheshbazar.service.StockReserver;
 import com.sheshbazar.service.event.ExpiryAlertNotifier;
@@ -87,6 +89,7 @@ public final class AppContext implements AutoCloseable {
     private final LocationService locationService;
     private final SellerAdminService sellerAdminService;
     private final ShopService shopService;
+    private final AccountService accountService;
     private final CatalogService catalogService;
     private final ListingService listingService;
     private final DiscountService discountService;
@@ -133,7 +136,8 @@ public final class AppContext implements AutoCloseable {
         this.otpService = new OtpService(notifier, clock, config.devMode());
         this.locationService = new LocationService(zones, savedLocations);
         this.sellerAdminService = new SellerAdminService(users, shops, audit, notifier, tx, clock);
-        this.shopService = new ShopService(users, shops, zones, notifier, tx, clock);
+        this.shopService = new ShopService(users, shops, zones, new JdbcShopImageRepository(tx), notifier, tx, clock);
+        this.accountService = new AccountService(users, notifier, tx, clock);
         this.catalogService = new CatalogService(products, batches, listings, shopService, tx, clock);
         this.listingService = new ListingService(listings, batches, products, shopService, catalogService, settingsService, tx, clock);
 
@@ -246,6 +250,10 @@ public final class AppContext implements AutoCloseable {
 
     public SellerAdminService sellerAdminService() {
         return sellerAdminService;
+    }
+
+    public AccountService accountService() {
+        return accountService;
     }
 
     public ShopService shopService() {

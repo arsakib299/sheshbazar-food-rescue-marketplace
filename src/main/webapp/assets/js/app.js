@@ -77,8 +77,11 @@
       btn.disabled = true;
       if (status) { status.textContent = t.locating || 'Locating...'; }
       navigator.geolocation.getCurrentPosition(function (pos) {
-        form.querySelector('[name=lat]').value = pos.coords.latitude.toFixed(6);
-        form.querySelector('[name=lon]').value = pos.coords.longitude.toFixed(6);
+        ['lat', 'lon'].forEach(function (n) {
+          var f = form.querySelector('[name=' + n + ']');
+          f.value = (n === 'lat' ? pos.coords.latitude : pos.coords.longitude).toFixed(6);
+          f.dispatchEvent(new Event('change', { bubbles: true }));  // lets the shop map move its pin
+        });
         if (btn.hasAttribute('data-submit')) { form.submit(); }
         else { btn.disabled = false; if (status) { status.textContent = t.located || 'Location added'; } }
       }, function () {
@@ -198,6 +201,50 @@
       else if (e.key === 'Escape') { e.preventDefault(); close(); }
     });
     input.addEventListener('blur', function () { setTimeout(close, 150); });
+  });
+
+  /* ---------- After a failed form on a long page, bring its first error into view ---------- */
+  var focusMark = document.querySelector('[data-focus-section]');
+  if (focusMark) {
+    var heading = document.getElementById(focusMark.getAttribute('data-focus-section'));
+    var section = heading && heading.closest('section');
+    var bad = section && section.querySelector('.is-invalid');
+    if (bad) { bad.focus({ preventScroll: true }); }
+    if (section) { section.scrollIntoView({ block: 'start' }); }
+  }
+
+  /* ---------- Shop photo preview (server validates, resizes and re-encodes on upload) ---------- */
+  document.querySelectorAll('input[type=file][data-image-preview]').forEach(function (input) {
+    var img = document.getElementById(input.getAttribute('data-image-preview'));
+    var msg = document.getElementById(input.getAttribute('data-image-status'));
+    var submit = input.form.querySelector('[type=submit]');
+    var maxBytes = Number(input.getAttribute('data-max-bytes')) || 0;
+    var original = img ? img.getAttribute('src') : null;
+    function fail(text) {
+      if (msg) { msg.textContent = text; msg.classList.add('text-danger'); }
+      input.value = '';
+      input.classList.add('is-invalid');
+      if (submit) { submit.disabled = true; }
+      if (img) { if (original) { img.src = original; } else { img.hidden = true; } }
+    }
+    if (submit) { submit.disabled = true; }
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      input.classList.remove('is-invalid');
+      if (msg) { msg.textContent = ''; msg.classList.remove('text-danger'); }
+      if (!file) { if (submit) { submit.disabled = true; } return; }
+      if (['image/jpeg', 'image/png'].indexOf(file.type) < 0) { fail(input.getAttribute('data-t-type')); return; }
+      if (maxBytes && file.size > maxBytes) { fail(input.getAttribute('data-t-size')); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        // data: URLs are allowed by the page's Content-Security-Policy (blob: is not).
+        if (img) { img.src = reader.result; img.hidden = false; img.classList.add('is-preview'); }
+        if (msg) { msg.textContent = input.getAttribute('data-t-ready'); }
+        if (submit) { submit.disabled = false; }
+      };
+      reader.onerror = function () { fail(input.getAttribute('data-t-type')); };
+      reader.readAsDataURL(file);
+    });
   });
 
   /* ---------- Seller discount preview (server recomputes on save) ---------- */

@@ -1,7 +1,8 @@
 <%@ tag description="Shared page layout: head, navbar, flash, footer, bottom nav" pageEncoding="UTF-8" %>
 <%@ attribute name="title" required="true" description="i18n key for the page title" %>
 <%@ attribute name="active" required="false" description="Active navigation item" %>
-<%@ attribute name="map" required="false" type="java.lang.Boolean" description="Load the interactive map (location page only)" %>
+<%@ attribute name="map" required="false" type="java.lang.Boolean" description="Load the interactive map (Leaflet)" %>
+<%@ attribute name="mapScript" required="false" description="Map script under /assets/js (default location-map)" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -80,7 +81,7 @@
 <c:if test="${map}">
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-    <script src="${ctx}/assets/js/location-map.js?v=${assetVersion}"></script>
+    <script src="${ctx}/assets/js/${empty mapScript ? 'location-map' : mapScript}.js?v=${assetVersion}"></script>
 </c:if>
 </body>
 </html>

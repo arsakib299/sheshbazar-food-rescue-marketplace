@@ -2,6 +2,8 @@ package com.sheshbazar.util;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /** Static functions exposed to JSP EL through /WEB-INF/sb.tld (keeps views free of scriptlets). */
@@ -16,6 +18,13 @@ public final class ViewFunctions {
 
     public static String fullDateTime(Instant instant) {
         return TimeUtil.formatFull(instant);
+    }
+
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+
+    /** A wall-clock time such as shop opening hours, e.g. "9:00 AM". */
+    public static String clock(LocalTime time) {
+        return time == null ? "" : CLOCK.format(time);
     }
 
     public static String time(Instant instant) {

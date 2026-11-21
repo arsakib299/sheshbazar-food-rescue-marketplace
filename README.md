@@ -27,6 +27,8 @@ This is a solo university Java OOP course project.
 - Hybrid discounts: the system suggests, the seller accepts, modifies, rejects or sets a custom percentage or fixed amount. The minimum price is never crossed. Live earnings-per-unit preview.
 - "Today's actions": what to discount now, what expires within 24 h, which reservations are about to expire, and a pickup-code box.
 - Rescue Boxes (fixed-price surprise bundle with a declared minimum value), relist from a template, pickup confirmation by code, no-show marking.
+- **My Shop** profile: shop logo and cover photo (JPG/PNG up to 2 MB, previewed before upload, checked by content, resized and re-encoded on the server), opening and closing hours (overnight hours supported; customers see "Open now" / "Closed now"), an interactive map preview of the saved shop location with a draggable pin, editing name and mobile number (a new number must be verified again by OTP), password change with current-password check, and the latest notifications.
+- Notification centre with read/unread status, filters (All, Unread, Expiry alerts, Orders, Account) and "mark as read" per message or for all.
 
 **Admins** (separate login URL)
 - Seller verification queue: approve, reject, request more information, suspend, reinstate. Every decision goes to the audit log.
@@ -128,12 +130,13 @@ Each use is also marked in the source with a one-line comment naming the concept
 
 ## Database
 
-`db/schema.sql` creates 17 tables (all `DATETIME` values are UTC):
+`db/schema.sql` creates 18 tables (all `DATETIME` values are UTC):
 
 | Table | Purpose |
 |-------|---------|
 | `users`, `customers`, `sellers` | one user table with a role column, plus role-specific columns |
-| `shops`, `zones`, `saved_locations` | shops with coordinates, named pickup zones (with locality and a "popular" flag), customer saved places |
+| `shops`, `zones`, `saved_locations` | shops with coordinates and optional opening hours, named pickup zones (with locality and a "popular" flag), customer saved places |
+| `shop_images` | one logo and one cover photo per shop, stored after validation and re-encoding (max 2 MB, `MEDIUMBLOB`) |
 | `products`, `batches` | a product has many batches (quantity, expiry, status); index on `expiry_at` |
 | `listings` | single items and Rescue Boxes; `sell_until` already includes the food-safety cap and stop-selling buffer; index on `(shop_id, status)` |
 | `discount_rules` | history of every seller discount decision |
@@ -142,6 +145,12 @@ Each use is also marked in the source with a one-line comment naming the concept
 | `reports`, `audit_log`, `notifications`, `settings` | customer reports, admin decisions, in-app messages, platform settings (demo-clock offset, buffer, limits) |
 
 A reservation is an order in status `HELD` with `hold_expires_at`, so there is no separate reservations table.
+
+**Upgrading an existing database**: the files in `db/migrations/` are additive and safe to run more than once. `V4__shop_profile.sql` adds the shop opening-hour columns and the `shop_images` table (no existing row changes); run it before deploying a build that includes My Shop photos and hours:
+```bash
+mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/migrations/V4__shop_profile.sql
+```
+A fresh install gets the same tables from `db/schema.sql`.
 
 ---
 
@@ -236,7 +245,7 @@ A suggested demo flow: register a seller, approve it as admin, add a product and
 mvn test
 ```
 
-94 JUnit 5 tests cover the discount engine (every strategy, the ladder, stock pressure, the price floor), expiry logic and the stop-selling buffer, all food-safety policies, stock reservation (two concurrent buyers for the last unit), state transitions, alert uniqueness (including concurrent scans), Haversine distance and bounding boxes, the no-show policy, validation, order totals, URL role rules, open-redirect protection and the English/Bangla bundles. `JdbcStockDecrementTest` also runs the real SQL against MySQL when a database is configured, and skips itself otherwise.
+115 JUnit 5 tests cover the discount engine (every strategy, the ladder, stock pressure, the price floor), expiry logic and the stop-selling buffer, all food-safety policies, stock reservation (two concurrent buyers for the last unit), state transitions, alert uniqueness (including concurrent scans), Haversine distance and bounding boxes, the no-show policy, validation, order totals, URL role rules, open-redirect protection, shop opening hours (including overnight), image upload validation (type by content, size, pixel limits, metadata removal), account and password-change rules (including the lock after five wrong passwords) and the English/Bangla bundles. `JdbcStockDecrementTest` also runs the real SQL against MySQL when a database is configured, and skips itself otherwise.
 
 ## Security
 
@@ -254,8 +263,8 @@ PBKDF2-HMAC-SHA256 password hashing; prepared statements only; all output escape
 
 - OTP is a development fallback (code shown on screen); no SMS is sent.
 - Online payment is simulated; no real payment gateway.
-- Shop photos and product images are not uploaded; the UI uses category placeholders.
-- Pickup windows are one window per listing, not recurring daily opening hours.
+- Product images are not uploaded; deal cards use category placeholders (shops can upload a logo and cover photo).
+- Shop opening hours are one daily range (no per-weekday hours or holidays) and are informational: pickup windows are still set per listing.
 - Rejecting a discount suggestion hides it until the next ladder step; there is no "never suggest" option.
 - The demo clock only moves forward; going back to real time does not un-expire items.
 - Distance is straight-line (Haversine), not road distance.

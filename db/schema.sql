@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS sheshbazar CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 USE sheshbazar;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS saved_locations, settings, audit_log, reports, alert_log, notifications,
+DROP TABLE IF EXISTS shop_images, saved_locations, settings, audit_log, reports, alert_log, notifications,
     order_items, orders, discount_rules, listings, batches, products, shops, zones,
     sellers, customers, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -68,11 +68,25 @@ CREATE TABLE shops (
     zone_id     BIGINT NOT NULL,
     lat         DECIMAL(9,6) NOT NULL,
     lon         DECIMAL(9,6) NOT NULL,
+    opens_at    TIME NULL,
+    closes_at   TIME NULL,
     created_at  DATETIME(3) NOT NULL,
     UNIQUE KEY uk_shops_seller (seller_id),
     KEY idx_shops_coords (lat, lon),
     CONSTRAINT fk_shops_seller FOREIGN KEY (seller_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_shops_zone FOREIGN KEY (zone_id) REFERENCES zones(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE shop_images (
+    shop_id       BIGINT NOT NULL,
+    kind          ENUM('LOGO','COVER') NOT NULL,
+    content_type  VARCHAR(30) NOT NULL,
+    data          MEDIUMBLOB NOT NULL,
+    byte_size     INT NOT NULL,
+    updated_at    DATETIME(3) NOT NULL,
+    PRIMARY KEY (shop_id, kind),
+    CONSTRAINT fk_shop_images_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+    CONSTRAINT chk_shop_images_size CHECK (byte_size > 0 AND byte_size <= 2097152)
 ) ENGINE=InnoDB;
 
 CREATE TABLE products (
