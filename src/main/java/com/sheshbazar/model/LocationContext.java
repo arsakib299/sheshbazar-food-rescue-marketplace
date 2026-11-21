@@ -20,6 +20,11 @@ public record LocationContext(Long zoneId, String zoneName, String zoneNameBn, G
         return zoneId;
     }
 
+    /** Used by the location page (EL needs a getter) to centre the map on the current spot. */
+    public GeoPoint getPoint() {
+        return point;
+    }
+
     public Source getSource() {
         return source;
     }

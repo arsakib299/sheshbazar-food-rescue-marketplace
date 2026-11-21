@@ -2,11 +2,11 @@
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <%-- Location + search: the two things a customer does first --%>
     <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mt-1 mb-3">
-        <a class="btn btn-soft" href="${ctx}/location?back=/home">
+        <a class="btn btn-soft loc-btn" href="${ctx}/location?back=/home">
             <i class="bi ${empty loc ? 'bi-geo-alt' : (loc.gps ? 'bi-crosshair' : 'bi-geo-alt-fill')}" aria-hidden="true"></i>
             <c:choose>
                 <c:when test="${empty loc}"><fmt:message key="home.setLocation"/></c:when>
-                <c:otherwise><span class="text-truncate"><c:out value="${loc.displayName(lang)}"/></span> <span class="small fw-normal">· <fmt:message key="home.change"/></span></c:otherwise>
+                <c:otherwise><span class="text-truncate"><c:out value="${loc.displayName(lang)}"/></span> <span class="small fw-normal flex-shrink-0">· <fmt:message key="home.change"/></span></c:otherwise>
             </c:choose>
         </a>
         <c:if test="${home.totalAvailable > 0}"><span class="small text-muted"><fmt:message key="home.liveCount"><fmt:param value="${home.totalAvailable}"/></fmt:message></span></c:if>

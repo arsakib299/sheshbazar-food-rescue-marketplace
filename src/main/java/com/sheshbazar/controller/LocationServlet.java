@@ -1,6 +1,7 @@
 package com.sheshbazar.controller;
 
 import com.sheshbazar.exception.BusinessException;
+import com.sheshbazar.exception.ValidationException;
 import com.sheshbazar.model.LocationContext;
 import com.sheshbazar.model.LocationLabel;
 import com.sheshbazar.model.SessionUser;
@@ -54,6 +55,9 @@ public class LocationServlet extends BaseServlet {
                 req.getSession().setAttribute(LOCATION, loc);
                 flash(req, "success", "flash.locationSet", loc.displayName((String) req.getSession().getAttribute("lang")));
             }
+        } catch (ValidationException e) {
+            // No form fields to highlight here, so show the specific reason (e.g. unreadable GPS position).
+            flash(req, "danger", e.getFieldErrors().values().iterator().next());
         } catch (BusinessException e) {
             flash(req, "danger", e.getMessageKey(), e.getArgs());
         }

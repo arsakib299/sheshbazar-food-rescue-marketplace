@@ -17,7 +17,7 @@ SET @admin = (SELECT id FROM users WHERE role = 'ADMIN' ORDER BY id LIMIT 1);
 
 -- ---------------- Smart City Bakery (Demo) ----------------
 INSERT INTO users (role, full_name, email, mobile, password_hash, mobile_verified, active, created_at)
-SELECT 'SELLER', 'Demo Seller - Smart City Bakery', 'demo.smartcitybakery@sheshbazar.test', '01711000101', 'pbkdf2$210000$4hv+7el+/8zdHlm6P8GVmg==$05fe28cJCjUFxGJvo9ozw0HWnfyo1wBk0/KieF1SBpk=', TRUE, TRUE, @now FROM DUAL
+SELECT 'SELLER', 'Demo Seller - Smart City Bakery', 'demo.smartcitybakery@sheshbazar.test', '01711000101', 'pbkdf2$210000$Ut51haMd6jOUywkFsLVulQ==$SayiWfVeI6NHZ+TCoyEe60FHVYqIC0HRVA0izmuihU0=', TRUE, TRUE, @now FROM DUAL
 WHERE @diu IS NOT NULL AND NOT EXISTS (SELECT 1 FROM users WHERE email = 'demo.smartcitybakery@sheshbazar.test');
 SET @u = (SELECT id FROM users WHERE email = 'demo.smartcitybakery@sheshbazar.test');
 INSERT IGNORE INTO sellers (user_id, status, admin_note, status_changed_at, alert_thresholds)
@@ -38,6 +38,8 @@ SET @exp = @now + INTERVAL 240 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-B1-', @day), 14, 14, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-B1-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 2880 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -55,6 +57,8 @@ SET @exp = @now + INTERVAL 360 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-B2-', @day), 8, 8, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-B2-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 2880 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -69,6 +73,8 @@ SET @exp = @now + INTERVAL 2400 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-B3-', @day), 10, 10, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-B3-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 2880 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -86,6 +92,8 @@ SET @exp = @now + INTERVAL 1200 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-B4-', @day), 12, 12, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-B4-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 2880 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -98,7 +106,7 @@ WHERE l.batch_id = @b AND NOT EXISTS (SELECT 1 FROM discount_rules d WHERE d.lis
 
 -- ---------------- Campus Bites Kitchen (Demo) ----------------
 INSERT INTO users (role, full_name, email, mobile, password_hash, mobile_verified, active, created_at)
-SELECT 'SELLER', 'Demo Seller - Campus Bites Kitchen', 'demo.campusbites@sheshbazar.test', '01711000102', 'pbkdf2$210000$4hv+7el+/8zdHlm6P8GVmg==$05fe28cJCjUFxGJvo9ozw0HWnfyo1wBk0/KieF1SBpk=', TRUE, TRUE, @now FROM DUAL
+SELECT 'SELLER', 'Demo Seller - Campus Bites Kitchen', 'demo.campusbites@sheshbazar.test', '01711000102', 'pbkdf2$210000$Ut51haMd6jOUywkFsLVulQ==$SayiWfVeI6NHZ+TCoyEe60FHVYqIC0HRVA0izmuihU0=', TRUE, TRUE, @now FROM DUAL
 WHERE @diu IS NOT NULL AND NOT EXISTS (SELECT 1 FROM users WHERE email = 'demo.campusbites@sheshbazar.test');
 SET @u = (SELECT id FROM users WHERE email = 'demo.campusbites@sheshbazar.test');
 INSERT IGNORE INTO sellers (user_id, status, admin_note, status_changed_at, alert_thresholds)
@@ -119,6 +127,8 @@ SET @exp = @now + INTERVAL 300 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-K1-', @day), 10, 10, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-K1-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(60, @buffer) MINUTE, @listed + INTERVAL 720 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -136,6 +146,8 @@ SET @exp = @now + INTERVAL 180 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-K2-', @day), 6, 6, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-K2-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(60, @buffer) MINUTE, @listed + INTERVAL 720 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -153,6 +165,8 @@ SET @exp = @now + INTERVAL 420 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-K3-', @day), 9, 9, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-K3-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(60, @buffer) MINUTE, @listed + INTERVAL 720 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -167,6 +181,8 @@ SET @exp = @now + INTERVAL 240 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-K4-', @day), 20, 20, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-K4-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(60, @buffer) MINUTE, @listed + INTERVAL 720 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -179,7 +195,7 @@ WHERE l.batch_id = @b AND NOT EXISTS (SELECT 1 FROM discount_rules d WHERE d.lis
 
 -- ---------------- Khagan Bazar Fresh Grocery (Demo) ----------------
 INSERT INTO users (role, full_name, email, mobile, password_hash, mobile_verified, active, created_at)
-SELECT 'SELLER', 'Demo Seller - Khagan Bazar Fresh Grocery', 'demo.khaganfresh@sheshbazar.test', '01711000103', 'pbkdf2$210000$4hv+7el+/8zdHlm6P8GVmg==$05fe28cJCjUFxGJvo9ozw0HWnfyo1wBk0/KieF1SBpk=', TRUE, TRUE, @now FROM DUAL
+SELECT 'SELLER', 'Demo Seller - Khagan Bazar Fresh Grocery', 'demo.khaganfresh@sheshbazar.test', '01711000103', 'pbkdf2$210000$Ut51haMd6jOUywkFsLVulQ==$SayiWfVeI6NHZ+TCoyEe60FHVYqIC0HRVA0izmuihU0=', TRUE, TRUE, @now FROM DUAL
 WHERE @diu IS NOT NULL AND NOT EXISTS (SELECT 1 FROM users WHERE email = 'demo.khaganfresh@sheshbazar.test');
 SET @u = (SELECT id FROM users WHERE email = 'demo.khaganfresh@sheshbazar.test');
 INSERT IGNORE INTO sellers (user_id, status, admin_note, status_changed_at, alert_thresholds)
@@ -200,6 +216,8 @@ SET @exp = @now + INTERVAL 1080 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-G1-', @day), 12, 12, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-G1-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(0, @buffer) MINUTE, @listed + INTERVAL 43200 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -217,6 +235,8 @@ SET @exp = @now + INTERVAL 720 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-G2-', @day), 8, 8, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-G2-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 7200 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -234,6 +254,8 @@ SET @exp = @now + INTERVAL 2880 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-G3-', @day), 7, 7, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-G3-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(0, @buffer) MINUTE, @listed + INTERVAL 43200 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -248,6 +270,8 @@ SET @exp = @now + INTERVAL 1800 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-G4-', @day), 10, 10, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-G4-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 7200 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -260,7 +284,7 @@ WHERE l.batch_id = @b AND NOT EXISTS (SELECT 1 FROM discount_rules d WHERE d.lis
 
 -- ---------------- Akran Bazar Mishti Ghar (Demo) ----------------
 INSERT INTO users (role, full_name, email, mobile, password_hash, mobile_verified, active, created_at)
-SELECT 'SELLER', 'Demo Seller - Akran Bazar Mishti Ghar', 'demo.akranmishti@sheshbazar.test', '01711000104', 'pbkdf2$210000$4hv+7el+/8zdHlm6P8GVmg==$05fe28cJCjUFxGJvo9ozw0HWnfyo1wBk0/KieF1SBpk=', TRUE, TRUE, @now FROM DUAL
+SELECT 'SELLER', 'Demo Seller - Akran Bazar Mishti Ghar', 'demo.akranmishti@sheshbazar.test', '01711000104', 'pbkdf2$210000$Ut51haMd6jOUywkFsLVulQ==$SayiWfVeI6NHZ+TCoyEe60FHVYqIC0HRVA0izmuihU0=', TRUE, TRUE, @now FROM DUAL
 WHERE @diu IS NOT NULL AND NOT EXISTS (SELECT 1 FROM users WHERE email = 'demo.akranmishti@sheshbazar.test');
 SET @u = (SELECT id FROM users WHERE email = 'demo.akranmishti@sheshbazar.test');
 INSERT IGNORE INTO sellers (user_id, status, admin_note, status_changed_at, alert_thresholds)
@@ -281,6 +305,8 @@ SET @exp = @now + INTERVAL 1800 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-S1-', @day), 6, 6, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-S1-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 2880 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -298,6 +324,8 @@ SET @exp = @now + INTERVAL 960 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-S2-', @day), 8, 8, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-S2-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 2880 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)
@@ -315,6 +343,8 @@ SET @exp = @now + INTERVAL 600 MINUTE;
 INSERT IGNORE INTO batches (product_id, batch_number, quantity, initial_quantity, expiry_at, status, created_at)
 SELECT @p, CONCAT('DIU-S3-', @day), 5, 5, @exp, 'ACTIVE', @now FROM DUAL WHERE @p IS NOT NULL;
 SET @b = (SELECT id FROM batches WHERE product_id = @p AND batch_number = CONCAT('DIU-S3-', @day));
+-- Use the stored expiry (the batch may come from an earlier, interrupted run) so pickup never ends after it.
+SET @exp = (SELECT expiry_at FROM batches WHERE id = @b);
 SET @until = LEAST(@exp - INTERVAL GREATEST(30, @buffer) MINUTE, @listed + INTERVAL 2880 MINUTE);
 INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type, original_price, floor_price,
     discount_type, discount_value, pickup_start, pickup_end, listed_at, sell_until, status, report_count, created_at)

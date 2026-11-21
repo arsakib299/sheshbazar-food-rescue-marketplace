@@ -2,9 +2,9 @@
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <div class="page-head">
         <h1><fmt:message key="deals.heading"/></h1>
-        <a class="btn btn-sm btn-soft" href="${ctx}/location?back=/deals">
+        <a class="btn btn-sm btn-soft loc-btn" href="${ctx}/location?back=/deals">
             <i class="bi bi-geo-alt" aria-hidden="true"></i>
-            <c:choose><c:when test="${empty loc}"><fmt:message key="home.setLocation"/></c:when><c:otherwise><c:out value="${loc.displayName(lang)}"/></c:otherwise></c:choose>
+            <c:choose><c:when test="${empty loc}"><fmt:message key="home.setLocation"/></c:when><c:otherwise><span class="text-truncate"><c:out value="${loc.displayName(lang)}"/></span></c:otherwise></c:choose>
         </a>
     </div>
 

@@ -58,6 +58,11 @@ public class SellerAdminService {
         tx.run(() -> {
             Seller seller = loadSeller(sellerId);
             Instant now = clock.instant();
+            // Both decisions lead to VERIFIED; keep them distinct so the audit log says what really happened.
+            if ((decision == SellerDecision.APPROVE && seller.getStatus() != SellerStatus.PENDING)
+                    || (decision == SellerDecision.REINSTATE && seller.getStatus() != SellerStatus.SUSPENDED)) {
+                throw new BusinessException("error.invalidTransition", seller.getStatus().name(), decision.getTarget().name());
+            }
             if (decision == SellerDecision.APPROVE && !seller.isMobileVerified()) {
                 throw new BusinessException("error.mobileNotVerified");
             }
