@@ -20,10 +20,6 @@ public record LocationContext(Long zoneId, String zoneName, String zoneNameBn, G
         return zoneId;
     }
 
-    public GeoPoint getPoint() {
-        return point;
-    }
-
     public Source getSource() {
         return source;
     }

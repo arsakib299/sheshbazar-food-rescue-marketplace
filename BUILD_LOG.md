@@ -62,3 +62,10 @@ Admin demo clock (+1 h / +6 h / +24 h / back to real time; offset persisted in `
 - **Not executed**: Docker is not installed on the build machine. Verified instead: compose YAML structure parses; the init order (schema then seed) is the same one used locally; the environment-variable configuration path was proven by starting Tomcat with a wrong `DB_USER` env var (MySQL rejected exactly that user) and then with normal config.
 - Tests: 94 unit tests (adds bundle key parity / MessageFormat validity, form validation, order totals and pickup codes, URL role rules, open-redirect protection).
 - End-to-end script (seller registers -> OTP -> admin approves -> publish -> accept 60 % suggestion -> floor clamps to ৳80 -> customer reserves -> pays -> seller confirms code -> savings +৳140 -> demo clock +6 h releases a hold and expires the batch -> security spot checks): 28/28 checks pass.
+
+### Phase 7 - done
+README.md (description, features, stack, architecture diagram, OOP concept map, patterns, database overview, local and Docker setup, seed accounts, demo-clock guide, tests, security, screenshot placeholder, limitations, future scope). Removed unused methods found in a final scan. Final verification: `mvn clean package` builds, 94 unit tests pass, the WAR deploys on Tomcat 10.1.62, the end-to-end script passes 28/28.
+
+## Known limitations
+- Docker files not executed on the build machine (Docker not installed).
+- OTP and online payment are simulated; no image upload; one pickup window per listing; straight-line distances.

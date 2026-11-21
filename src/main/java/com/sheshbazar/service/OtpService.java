@@ -52,10 +52,6 @@ public class OtpService {
         return false;
     }
 
-    public boolean isDevMode() {
-        return devMode;
-    }
-
     private record Pending(String code, Instant expiresAt, int attempts) {
     }
 }

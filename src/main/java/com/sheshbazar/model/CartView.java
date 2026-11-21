@@ -70,10 +70,6 @@ public class CartView {
             return listing.getPayablePrice().times(quantity);
         }
 
-        public Money getLineSavings() {
-            return listing.getSavingsPerUnit().times(quantity);
-        }
-
         public int getMaxQuantity() {
             return Math.min(Cart.MAX_PER_ITEM, Math.max(listing.getStock(), quantity));
         }

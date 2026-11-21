@@ -1,6 +1,5 @@
 package com.sheshbazar.model;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 
@@ -33,10 +32,6 @@ public final class PickupWindow {
 
     public boolean hasEnded(Instant now) {
         return !now.isBefore(end);
-    }
-
-    public Duration length() {
-        return Duration.between(start, end);
     }
 
     @Override

@@ -33,10 +33,6 @@ public class OrderItem {
         return unitPrice.times(quantity);
     }
 
-    public Money getLineSavings() {
-        return originalUnitPrice.minusOrZero(unitPrice).times(quantity);
-    }
-
     public long getId() {
         return id;
     }

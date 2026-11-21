@@ -1,0 +1,256 @@
+# SheshBazar
+
+**Save More. Waste Less. Share Better.**
+
+*SheshBazar: A Batch-Aware Food Rescue and Discount Marketplace for Bangladesh, Built with Object-Oriented Java.*
+
+SheshBazar ("shesh" means "last" in Bangla) helps shops in Bangladesh sell food that is close to its expiry date instead of throwing it away. Sellers list individual batches with real expiry times, the system suggests a discount as time runs out, and the seller decides. Customers nearby reserve the food, pay in cash at pickup or with a simulated online payment, and collect it with a 6-digit code.
+
+This is a solo university Java OOP course project.
+
+---
+
+## Features
+
+**Customers** (guests can browse; login is needed to reserve)
+- Home page: location selector, search, category chips, nearby deals, expiring soon, flash deals (40 % off or more), Rescue Boxes and popular stores.
+- Search with filters (category, single item or Rescue Box, distance 1 / 3 / 5 / 10 km) and sorting (nearest, highest discount, expiring soonest).
+- Location by zone (campus gate, market, neighbourhood), browser GPS, or saved places (Home, University, Office).
+- Product page with live countdown, regular and discounted price, pickup window, shop address and cancellation rule.
+- Cart, then a 15-minute reservation hold. Payment by Cash on Pickup or simulated online payment. 6-digit pickup code.
+- Order history, savings tracker (completed pickups only), reports about wrong expiry or unsafe food.
+
+**Sellers**
+- Registration (no NID) with mobile OTP (shown on screen in development mode). Publishing unlocks after admin verification.
+- Products with many batches, each with its own quantity and expiry. Expired batches disappear automatically.
+- Expiry alerts at 3 days, 1 day, 12 h and 6 h (seller chooses which), sent once per batch and threshold.
+- Hybrid discounts: the system suggests, the seller accepts, modifies, rejects or sets a custom percentage or fixed amount. The minimum price is never crossed. Live earnings-per-unit preview.
+- "Today's actions": what to discount now, what expires within 24 h, which reservations are about to expire, and a pickup-code box.
+- Rescue Boxes (fixed-price surprise bundle with a declared minimum value), relist from a template, pickup confirmation by code, no-show marking.
+
+**Admins** (separate login URL)
+- Seller verification queue: approve, reject, request more information, suspend, reinstate. Every decision goes to the audit log.
+- Listing moderation: three customer reports auto-pause a listing and put it in the queue.
+- Customer management: no-show counts and Cash on Pickup reset (lost after 3 no-shows), enable or disable accounts.
+- Order monitoring, platform metrics, audit log.
+- **Demo clock**: fast-forward application time to show expiry, alerts and hold release live.
+
+**Everywhere**: English and Bangla (full Bangla for navigation and the customer flow), mobile-first layout tested at 360 px, low-data mode, accessible markup, friendly empty and error states.
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+|-------|------------|
+| Language | Java 17 (compiled with `--release 17`; runs on 17, 21 and later) |
+| Web | Jakarta Servlet 6, JSP 3.1, JSTL 3 (no scriptlets) |
+| Server | Apache Tomcat 10.1 |
+| Data | MySQL 8, JDBC with prepared statements, HikariCP pool |
+| Front end | HTML5, CSS3 (one design-system file), vanilla JavaScript, Bootstrap 5.3, Bootstrap Icons, Google Fonts (Inter, Hind Siliguri) |
+| Build and tests | Maven, JUnit 5 |
+| Packaging | Docker, Docker Compose |
+
+No Spring, no JPA/Hibernate, no front-end framework.
+
+---
+
+## Architecture
+
+MVC + Service + Repository, wired by hand in one composition root (`config.AppContext`).
+
+```
+ Browser (JSP views, app.js)
+        |
+        v
+ Filters ............ SecurityHeaders -> CSRF -> ViewContext (language, low-data, demo time) -> Auth (roles)
+        |
+        v
+ Controllers ........ controller.*            servlets: read the request, call one service, forward to a JSP
+        |
+        v
+ Services ........... service.*               business rules and transactions
+   |    |    |            strategy.*          discount strategies + DiscountEngine
+   |    |    |            policy.*            food-safety, no-show and report policies
+   |    |    +---------- service.payment.*   PaymentMethod implementations
+   |    +--------------- service.event.*     expiry Observer (publisher + listeners)
+   |                     service.notification.* Notifier -> InAppNotifier
+   v
+ Repositories ....... repository.*            interfaces (Repository<T>, ...)
+        |             repository.jdbc.*       JDBC implementations on JdbcSupport
+        v
+ MySQL 8
+
+ Background ......... scheduler.BackgroundJobs  one ScheduledExecutorService: expiry scan + hold release
+ Time ............... util.DemoClock            injectable java.time.Clock used by all time-sensitive code
+ Model .............. model.*                   domain classes, value objects, status state machines
+```
+
+Packages: `controller`, `service`, `repository`, `model`, `strategy`, `policy`, `util`, `exception`, `scheduler`, `filter`, `config`.
+
+---
+
+## OOP concept map
+
+| Concept | Where |
+|---------|-------|
+| Abstraction / abstract classes | `User` (abstract `getRole()`, `getHomePath()`), `Listing` (abstract `getPayablePrice()`, `isAvailableAt(Instant)`, `getStock()`), `JdbcSupport`, `BaseServlet` |
+| Inheritance | `Customer`, `Seller`, `Admin` extend `User`; `SingleItemListing`, `RescueBoxListing` extend `Listing`; all `Jdbc*Repository` extend `JdbcSupport`; custom exceptions extend `BusinessException`; `DemoClock` extends `java.time.Clock` |
+| Polymorphism | `Listing.getPayablePrice()` (discounted single item vs fixed box price), `User.getHomePath()`, `FoodSafetyPolicy`, `PaymentMethod`, `DiscountStrategy`, `ExpiryListener` |
+| Encapsulation | `Money` (never negative), `Order.addItem()` keeps totals consistent, `Product.setPricing()` keeps floor <= price, `Cart` stores ids and quantities only |
+| Interfaces | `DiscountStrategy`, `FoodSafetyPolicy`, `PaymentMethod`, `Notifier`, `Repository<T>`, `ExpiryListener`, `StatusState<S>` |
+| Immutable value objects | `Money`, `GeoPoint`, `PickupWindow`, `ExpiryWindow` (constructor validation, `equals`/`hashCode`/`toString`) |
+| Overloading | `Money.of(int)`, `Money.of(String)`, `Money.of(BigDecimal)`; `TimeLadderDiscount(Duration)` / `(Duration, double)` |
+| Overriding | `toString`, `equals`, `hashCode` on value objects; `getPayablePrice()` in each listing type |
+| Copy constructor | `SingleItemListing(SingleItemListing template)` for relisting |
+| Composition | `Product` owns its `Batch`es; `Order` owns its `OrderItem`s |
+| Generics | `Repository<T>`, `StatusState<S extends Enum<S> & StatusState<S>>`, `JdbcSupport.query(..., RowMapper<T>)` |
+| Custom exceptions | `ExpiredBatchException`, `InsufficientStockException`, `SellerNotVerifiedException`, `InvalidStateTransitionException` (plus `ValidationException`, `NotFoundException`) |
+| Collections | `Cart` (`LinkedHashMap` listing id -> quantity), `SortOption` comparators for sorted deal lists, `EnumSet` of alert thresholds, `EnumMap` in factories, concurrent set of OTPs |
+| Java Time API | UTC `Instant` storage, `Asia/Dhaka` display (`TimeUtil`), `Duration` for countdowns, ladder and holds |
+| Multithreading | `BackgroundJobs` (single `ScheduledExecutorService`); atomic stock decrement `UPDATE batches SET quantity = quantity - ? WHERE id = ? AND quantity >= ?` checked by row count; optimistic `WHERE status = ?` order updates |
+
+Each use is also marked in the source with a one-line comment naming the concept.
+
+## Design patterns
+
+| Pattern | Classes |
+|---------|---------|
+| Strategy | `DiscountStrategy` -> `TimeLadderDiscount`, `PercentageDiscount`, `FixedAmountDiscount`, `NoDiscount`; used by `DiscountEngine` and `SingleItemListing` |
+| State | `SellerStatus`, `OrderStatus`, `BatchStatus`, `ListingStatus` implement `StatusState`; illegal moves throw `InvalidStateTransitionException` |
+| Observer | `ExpiryEventPublisher` -> `ListingHider`, `ExpiryAlertNotifier` |
+| Factory | `ListingFactory`, `FoodSafetyPolicyFactory`, `PaymentMethodFactory`, `DiscountEngine.strategyFor(...)` |
+| Template method | `BaseServlet.service()`, `JdbcSupport` (connection handling around a `RowMapper`) |
+| Facade | `CustomerAccountService` |
+| Null object | `NoDiscount` |
+
+---
+
+## Database
+
+`db/schema.sql` creates 17 tables (all `DATETIME` values are UTC):
+
+| Table | Purpose |
+|-------|---------|
+| `users`, `customers`, `sellers` | one user table with a role column, plus role-specific columns |
+| `shops`, `zones`, `saved_locations` | shops with coordinates, named pickup zones, customer saved places |
+| `products`, `batches` | a product has many batches (quantity, expiry, status); index on `expiry_at` |
+| `listings` | single items and Rescue Boxes; `sell_until` already includes the food-safety cap and stop-selling buffer; index on `(shop_id, status)` |
+| `discount_rules` | history of every seller discount decision |
+| `orders`, `order_items` | reservations and pickups; `order_items.unit_price` is frozen at purchase time |
+| `alert_log` | `UNIQUE (batch_id, threshold_hours)`: each alert exists once |
+| `reports`, `audit_log`, `notifications`, `settings` | customer reports, admin decisions, in-app messages, platform settings (demo-clock offset, buffer, limits) |
+
+A reservation is an order in status `HELD` with `hold_expires_at`, so there is no separate reservations table.
+
+---
+
+## Running locally (without Docker)
+
+Requirements: JDK 17 or newer, Maven 3.9+, MySQL 8, Apache Tomcat 10.1.
+
+1. **Create the database and an app user** (as MySQL root):
+   ```sql
+   CREATE DATABASE sheshbazar CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'sheshbazar'@'localhost' IDENTIFIED BY 'choose-a-password';
+   GRANT ALL PRIVILEGES ON sheshbazar.* TO 'sheshbazar'@'localhost';
+   ```
+2. **Load schema and seed data**:
+   ```bash
+   mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/schema.sql
+   mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/seed.sql
+   ```
+3. **Configure**: copy `db.properties.example` to `src/main/resources/db.properties` (git-ignored) and set the password. Environment variables `DB_URL`, `DB_USER`, `DB_PASSWORD`, `APP_DEV_MODE` override the file.
+4. **Build and test**:
+   ```bash
+   mvn clean package
+   ```
+5. **Deploy**: copy `target/sheshbazar.war` to Tomcat's `webapps/ROOT.war` and start Tomcat. Open <http://localhost:8080/>.
+
+## Running with Docker
+
+```bash
+cp .env.example .env      # then edit the passwords in .env
+docker compose up --build
+```
+
+Open <http://localhost:8080/>. MySQL data is kept in the `db-data` volume; schema and seed load only on the first start. To start over: `docker compose down -v` and run again.
+
+---
+
+## Seed accounts (development only)
+
+| Role | Login | Password | Notes |
+|------|-------|----------|-------|
+| Admin | `admin@sheshbazar.test` | *not published* | log in at **/admin-login** |
+| Seller | `rafiq@sheshbazar.test` | *not published* | Golden Crust Bakery (verified); has a waiting pickup with code **482913** |
+| Seller | `shirin@sheshbazar.test` | *not published* | Nobanno Grocery (verified) |
+| Seller | `tanvir@sheshbazar.test` | *not published* | FreshMart Supermarket (verified) |
+| Seller | `kamal@sheshbazar.test` | *not published* | Ruchi Kitchen, restaurant near the campus zone (verified) |
+| Seller | `nasima@sheshbazar.test` | *not published* | Moynamoti Sweets (verified) |
+| Seller | `jahid@sheshbazar.test` | *not published* | Bhai Bhai Store (**pending** verification) |
+| Customer | `ayesha@sheshbazar.test` | *not published* | has savings history |
+| Customer | `nafis@sheshbazar.test` | *not published* | |
+| Customer | `sumaiya@sheshbazar.test` | *not published* | |
+| Customer | `arif@sheshbazar.test` | *not published* | |
+| Customer | `farhana@sheshbazar.test` | *not published* | 3 no-shows: Cash on Pickup turned off |
+
+Login also works with the mobile number. Seed data has 8 zones (including the Dhaka University TSC Gate campus zone), 28 products, 29 batches, 28 listings (2 Rescue Boxes) and expiry times relative to the moment the seed is loaded, so several items are always close to expiry. Re-run `db/seed.sql` to reset the demo.
+
+---
+
+## Demo clock
+
+1. Log in at `/admin-login` and open **Demo clock** in the admin menu.
+2. Press **+1 hour**, **+6 hours** or **+24 hours**. Application time moves forward and the background jobs run immediately:
+   - expired batches disappear from customers and sellers get a notification,
+   - expiry alerts are raised (once per batch and threshold),
+   - unpaid 15-minute holds are released and their stock goes back on sale,
+   - discount suggestions move up the time ladder.
+3. A yellow banner on every page shows that time is shifted. **Back to real time** removes the offset (expired items stay expired; reload `db/seed.sql` for a fresh demo).
+
+The same page sets the platform stop-selling buffer.
+
+A suggested demo flow: register a seller, approve it as admin, add a product and a batch that expires in a few hours, publish it, accept the suggested discount, reserve it as a customer, pay with Cash on Pickup, confirm the pickup code as the seller, check the customer's savings, then jump the clock to watch another batch expire.
+
+---
+
+## Tests
+
+```bash
+mvn test
+```
+
+94 JUnit 5 tests cover the discount engine (every strategy, the ladder, stock pressure, the price floor), expiry logic and the stop-selling buffer, all food-safety policies, stock reservation (two concurrent buyers for the last unit), state transitions, alert uniqueness (including concurrent scans), Haversine distance and bounding boxes, the no-show policy, validation, order totals, URL role rules, open-redirect protection and the English/Bangla bundles. `JdbcStockDecrementTest` also runs the real SQL against MySQL when a database is configured, and skips itself otherwise.
+
+## Security
+
+PBKDF2-HMAC-SHA256 password hashing; prepared statements only; all output escaped; CSRF token on every POST; session id changed at login and invalidated at logout; HttpOnly, SameSite=Lax session cookie (Secure when `APP_SECURE_COOKIES=true`); role checks in a servlet filter; separate admin login URL; lockout after 5 failed logins; prices and quantities always recomputed on the server; strict Content-Security-Policy.
+
+---
+
+## Screenshots
+
+*Placeholder: add screenshots of the customer home, product page, seller dashboard, discount page and admin demo clock here.*
+
+---
+
+## Known limitations
+
+- OTP is a development fallback (code shown on screen); no SMS is sent.
+- Online payment is simulated; no real payment gateway.
+- Shop photos and product images are not uploaded; the UI uses category placeholders.
+- Pickup windows are one window per listing, not recurring daily opening hours.
+- Rejecting a discount suggestion hides it until the next ladder step; there is no "never suggest" option.
+- The demo clock only moves forward; going back to real time does not un-expire items.
+- Distance is straight-line (Haversine), not road distance.
+- The Docker setup was written and checked statically but was not run on the build machine (Docker was not installed there).
+
+## Future scope
+
+- Real mobile OTP and SMS notifications (the `Notifier` interface is ready for an SMS implementation).
+- bKash and Nagad payments as new `PaymentMethod` implementations.
+- NGO accounts and food donations for items that do not sell.
+- Image upload for shops and products.
+- Seller trust score (separate from verification), ratings and reviews.
+- Native mobile app using the same services.

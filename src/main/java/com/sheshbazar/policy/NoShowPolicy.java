@@ -22,8 +22,4 @@ public class NoShowPolicy {
         }
         return false;
     }
-
-    public int getLimit() {
-        return limit;
-    }
 }
