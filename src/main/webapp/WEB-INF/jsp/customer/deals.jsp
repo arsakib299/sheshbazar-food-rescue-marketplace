@@ -9,10 +9,16 @@
     </div>
 
     <form method="get" action="${ctx}/deals" role="search" data-skeleton-target="#results">
+        <div class="position-relative">
         <div class="input-group mb-2">
             <label class="visually-hidden" for="q"><fmt:message key="search.label"/></label>
-            <input class="form-control" id="q" name="q" type="search" maxlength="60" value="<c:out value='${criteria.text}'/>" placeholder="<fmt:message key='search.placeholder'/>">
+            <input class="form-control" id="q" name="q" type="search" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-list" data-suggest="${ctx}/api/suggest" value="<c:out value='${criteria.text}'/>" placeholder="<fmt:message key='search.placeholder'/>">
             <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span class="d-none d-sm-inline"><fmt:message key="search.go"/></span></button>
+        </div>
+        <ul class="suggest-list" id="q-list" role="listbox" hidden
+            aria-label="<fmt:message key='suggest.label'/>" data-t-deal="<fmt:message key='suggest.deal'/>"
+            data-t-shop="<fmt:message key='suggest.shop'/>" data-t-none="<fmt:message key='suggest.none'/>"
+            data-t-off="<fmt:message key='suggest.off'/>"></ul>
         </div>
         <details class="sb-card sb-card-body py-2 mb-3" ${not empty criteria.category or not empty criteria.type or not empty criteria.radiusKm ? 'open' : ''}>
             <summary class="fw-semibold"><i class="bi bi-sliders" aria-hidden="true"></i> <fmt:message key="deals.filters"/></summary>

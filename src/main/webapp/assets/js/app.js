@@ -123,6 +123,83 @@
     el.addEventListener('change', function () { el.form.requestSubmit ? el.form.requestSubmit() : el.form.submit(); });
   });
 
+  /* ---------- Live search suggestions (Home and All Deals) ---------- */
+  document.querySelectorAll('input[data-suggest]').forEach(function (input) {
+    var list = document.getElementById(input.getAttribute('aria-controls'));
+    if (!list) { return; }
+    var t = list.dataset, timer = null, controller = null, items = [], active = -1;
+
+    function close() {
+      list.hidden = true; list.replaceChildren(); items = []; active = -1;
+      input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+    }
+    function setActive(i) {
+      items.forEach(function (li, n) { li.setAttribute('aria-selected', n === i ? 'true' : 'false'); li.classList.toggle('active', n === i); });
+      active = i;
+      if (i >= 0) { input.setAttribute('aria-activedescendant', items[i].id); items[i].scrollIntoView({ block: 'nearest' }); }
+      else { input.removeAttribute('aria-activedescendant'); }
+    }
+    function option(kind, title, meta, url) {
+      var li = document.createElement('li');
+      li.id = list.id + '-' + items.length;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.dataset.url = url;
+      var badge = document.createElement('span');
+      badge.className = 'suggest-kind suggest-' + kind;
+      badge.textContent = kind === 'shop' ? t.tShop : t.tDeal;
+      var text = document.createElement('span');
+      text.className = 'suggest-text';
+      var strong = document.createElement('strong');
+      strong.textContent = title;
+      var small = document.createElement('small');
+      small.textContent = meta;
+      text.appendChild(strong); text.appendChild(small);
+      li.appendChild(badge); li.appendChild(text);
+      // mousedown fires before the input loses focus, so the click is not lost.
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); window.location.href = url; });
+      list.appendChild(li); items.push(li);
+    }
+    function render(data) {
+      list.replaceChildren(); items = []; active = -1;
+      data.deals.forEach(function (d) {
+        var meta = [d.shop, d.price + (d.discount > 0 ? ' · ' + d.discount + t.tOff : ''), d.distance].filter(Boolean).join(' · ');
+        option('deal', d.title, meta, d.url);
+      });
+      data.shops.forEach(function (s) { option('shop', s.name, s.zone, s.url); });
+      if (!items.length) {
+        var none = document.createElement('li');
+        none.className = 'suggest-empty';
+        none.textContent = t.tNone;
+        list.appendChild(none);
+      }
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      var q = input.value.trim();
+      if (q.length < 2) { close(); return; }
+      timer = setTimeout(function () {
+        if (controller) { controller.abort(); }
+        controller = new AbortController();
+        fetch(input.dataset.suggest + '?q=' + encodeURIComponent(q), { signal: controller.signal, credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) { if (data && input.value.trim() === q) { render(data); } })
+          .catch(function () { /* aborted or offline: keep the normal search working */ });
+      }, 200);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (list.hidden) { return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (items.length) { setActive((active + 1) % items.length); } }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (items.length) { setActive(active <= 0 ? items.length - 1 : active - 1); } }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); window.location.href = items[active].dataset.url; }
+      // First Escape only closes the list (the browser would otherwise also clear the search text).
+      else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    });
+    input.addEventListener('blur', function () { setTimeout(close, 150); });
+  });
+
   /* ---------- Seller discount preview (server recomputes on save) ---------- */
   var preview = document.getElementById('discount-form');
   if (preview) {

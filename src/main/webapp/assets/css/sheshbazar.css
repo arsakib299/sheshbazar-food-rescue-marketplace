@@ -472,3 +472,18 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 /* Location button: long place names (e.g. Daffodil International University) truncate instead of widening the page. */
 .loc-btn { max-width: 100%; min-width: 0; }
 .loc-btn > .text-truncate { min-width: 0; }
+
+/* Live search suggestions */
+.suggest-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 1035; margin: .25rem 0 0; padding: .25rem;
+  list-style: none; background: var(--sb-surface); border: 1px solid var(--sb-border); border-radius: var(--sb-radius);
+  box-shadow: var(--sb-shadow-lg); max-height: 60vh; overflow-y: auto; }
+.suggest-list li[role=option] { display: flex; gap: .6rem; align-items: center; padding: .5rem .6rem; min-height: var(--sb-tap);
+  border-radius: var(--sb-radius-sm); cursor: pointer; }
+.suggest-list li[role=option]:hover, .suggest-list li.active { background: var(--sb-green-50); }
+.suggest-text { display: flex; flex-direction: column; min-width: 0; }
+.suggest-text strong, .suggest-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-text small { color: var(--sb-text-muted); }
+.suggest-kind { flex: 0 0 auto; font-size: var(--sb-fs-xs); font-weight: 700; padding: .15rem .45rem; border-radius: 999px; }
+.suggest-deal { background: var(--sb-orange-100); color: var(--sb-orange-700); }
+.suggest-shop { background: var(--sb-green-100); color: var(--sb-green-700); }
+.suggest-empty { padding: .6rem; color: var(--sb-text-muted); font-size: var(--sb-fs-sm); }

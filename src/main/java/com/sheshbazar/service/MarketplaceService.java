@@ -14,7 +14,9 @@ import com.sheshbazar.repository.ShopRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 /**
@@ -58,6 +60,35 @@ public class MarketplaceService {
             }
         }
         return stream.sorted(c.sort().comparator()).limit(c.limit()).toList();
+    }
+
+    /**
+     * Live-search suggestions: reservable deals whose title, description or shop name matches, plus the
+     * matching shops. Same availability rules as {@link #search}; nearest first when a location is known.
+     */
+    public Suggestions suggest(String text, GeoPoint origin) {
+        String q = text == null ? "" : text.trim();
+        if (q.length() < 2) {
+            return new Suggestions(List.of(), List.of());
+        }
+        if (q.length() > 60) {
+            q = q.substring(0, 60);
+        }
+        List<Listing> matches = search(new SearchCriteria(q, null, null, null,
+                origin == null ? SortOption.EXPIRING : SortOption.NEAREST, origin, null, 40));
+        String lower = q.toLowerCase(java.util.Locale.ROOT);
+        List<Listing> deals = matches.stream().limit(6).toList();
+        Map<Long, Shop> shops = new LinkedHashMap<>();
+        for (Listing l : matches) {
+            if (l.getShop().getName().toLowerCase(java.util.Locale.ROOT).contains(lower)) {
+                shops.putIfAbsent(l.getShopId(), l.getShop());
+            }
+        }
+        return new Suggestions(deals, shops.values().stream().limit(3).toList());
+    }
+
+    /** Deals and shops suggested while the customer types. */
+    public record Suggestions(List<Listing> deals, List<Shop> shops) {
     }
 
     public Home home(GeoPoint origin) {
