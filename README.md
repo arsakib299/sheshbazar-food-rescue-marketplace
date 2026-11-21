@@ -191,14 +191,14 @@ Open <http://localhost:8080/>. MySQL data is kept in the `db-data` volume; schem
 
 | Role | Login | Password | Notes |
 |------|-------|----------|-------|
-| Admin | `admin@sheshbazar.test` | *not published* | log in at **/admin-login** |
-| Seller | `rafiq@sheshbazar.test` | *not published* | Golden Crust Bakery (verified); has a waiting pickup with code **482913** |
+| Admin | `sakib@sheshbazar.test` | *not published* | log in at **/admin-login** |
+| Seller | `seller@sheshbazar.test` | *not published* | Golden Crust Bakery (verified); has a waiting pickup with code **482913** |
 | Seller | `shirin@sheshbazar.test` | *not published* | Nobanno Grocery (verified) |
 | Seller | `tanvir@sheshbazar.test` | *not published* | FreshMart Supermarket (verified) |
 | Seller | `kamal@sheshbazar.test` | *not published* | Ruchi Kitchen, restaurant near the campus zone (verified) |
 | Seller | `nasima@sheshbazar.test` | *not published* | Moynamoti Sweets (verified) |
 | Seller | `jahid@sheshbazar.test` | *not published* | Bhai Bhai Store (**pending** verification) |
-| Customer | `ayesha@sheshbazar.test` | *not published* | has savings history |
+| Customer | `customer@sheshbazar.test` | *not published* | has savings history |
 | Customer | `nafis@sheshbazar.test` | *not published* | |
 | Customer | `sumaiya@sheshbazar.test` | *not published* | |
 | Customer | `arif@sheshbazar.test` | *not published* | |

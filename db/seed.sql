@@ -36,14 +36,14 @@ INSERT INTO zones (id, name, name_bn, type, district, locality, lat, lon, popula
 UPDATE zones SET popular = TRUE WHERE id = 1;
 
 INSERT INTO users (id, role, full_name, email, mobile, password_hash, mobile_verified, active, created_at) VALUES
-(1, 'ADMIN', 'Platform Admin', 'admin@sheshbazar.test', '01700000000', 'pbkdf2$210000$1VtYFX0zkNU3Qkfv5R+0gQ==$Qkr76mnhEwq6kCrbEThNP2tEzzSYa4cfJWV1IrekWe0=', TRUE, TRUE, @now - INTERVAL 43200 MINUTE),
-(2, 'SELLER', 'Rafiq Hasan', 'rafiq@sheshbazar.test', '01711000001', 'pbkdf2$210000$5YAlCKlXFKDU8UP0CfffYw==$YcO3aIiuBlcf86DP2e3cUzdVumFdgjozqpgS+fyeIfs=', TRUE, TRUE, @now - INTERVAL 28800 MINUTE),
+(1, 'ADMIN', 'Platform Admin', 'sakib@sheshbazar.test', '01700000000', 'pbkdf2$210000$1VtYFX0zkNU3Qkfv5R+0gQ==$Qkr76mnhEwq6kCrbEThNP2tEzzSYa4cfJWV1IrekWe0=', TRUE, TRUE, @now - INTERVAL 43200 MINUTE),
+(2, 'SELLER', 'Rafiq Hasan', 'seller@sheshbazar.test', '01711000001', 'pbkdf2$210000$5YAlCKlXFKDU8UP0CfffYw==$YcO3aIiuBlcf86DP2e3cUzdVumFdgjozqpgS+fyeIfs=', TRUE, TRUE, @now - INTERVAL 28800 MINUTE),
 (3, 'SELLER', 'Shirin Akter', 'shirin@sheshbazar.test', '01711000002', 'pbkdf2$210000$5YAlCKlXFKDU8UP0CfffYw==$YcO3aIiuBlcf86DP2e3cUzdVumFdgjozqpgS+fyeIfs=', TRUE, TRUE, @now - INTERVAL 28800 MINUTE),
 (4, 'SELLER', 'Tanvir Ahmed', 'tanvir@sheshbazar.test', '01711000003', 'pbkdf2$210000$5YAlCKlXFKDU8UP0CfffYw==$YcO3aIiuBlcf86DP2e3cUzdVumFdgjozqpgS+fyeIfs=', TRUE, TRUE, @now - INTERVAL 28800 MINUTE),
 (5, 'SELLER', 'Kamal Uddin', 'kamal@sheshbazar.test', '01711000004', 'pbkdf2$210000$5YAlCKlXFKDU8UP0CfffYw==$YcO3aIiuBlcf86DP2e3cUzdVumFdgjozqpgS+fyeIfs=', TRUE, TRUE, @now - INTERVAL 28800 MINUTE),
 (6, 'SELLER', 'Nasima Begum', 'nasima@sheshbazar.test', '01711000005', 'pbkdf2$210000$5YAlCKlXFKDU8UP0CfffYw==$YcO3aIiuBlcf86DP2e3cUzdVumFdgjozqpgS+fyeIfs=', TRUE, TRUE, @now - INTERVAL 28800 MINUTE),
 (7, 'SELLER', 'Jahid Islam', 'jahid@sheshbazar.test', '01711000006', 'pbkdf2$210000$5YAlCKlXFKDU8UP0CfffYw==$YcO3aIiuBlcf86DP2e3cUzdVumFdgjozqpgS+fyeIfs=', TRUE, TRUE, @now - INTERVAL 28800 MINUTE),
-(8, 'CUSTOMER', 'Ayesha Siddiqua', 'ayesha@sheshbazar.test', '01811000001', 'pbkdf2$210000$lVLXgm/RpuJ6MZk3QQ7SAw==$WMDc808Sy1BNNNR/53XeXrF1JvXy1elTgKwvc5lcnOo=', TRUE, TRUE, @now - INTERVAL 14400 MINUTE),
+(8, 'CUSTOMER', 'Ayesha Siddiqua', 'customer@sheshbazar.test', '01811000001', 'pbkdf2$210000$lVLXgm/RpuJ6MZk3QQ7SAw==$WMDc808Sy1BNNNR/53XeXrF1JvXy1elTgKwvc5lcnOo=', TRUE, TRUE, @now - INTERVAL 14400 MINUTE),
 (9, 'CUSTOMER', 'Nafis Rahman', 'nafis@sheshbazar.test', '01811000002', 'pbkdf2$210000$lVLXgm/RpuJ6MZk3QQ7SAw==$WMDc808Sy1BNNNR/53XeXrF1JvXy1elTgKwvc5lcnOo=', TRUE, TRUE, @now - INTERVAL 14400 MINUTE),
 (10, 'CUSTOMER', 'Sumaiya Islam', 'sumaiya@sheshbazar.test', '01811000003', 'pbkdf2$210000$lVLXgm/RpuJ6MZk3QQ7SAw==$WMDc808Sy1BNNNR/53XeXrF1JvXy1elTgKwvc5lcnOo=', TRUE, TRUE, @now - INTERVAL 14400 MINUTE),
 (11, 'CUSTOMER', 'Arif Hossain', 'arif@sheshbazar.test', '01811000004', 'pbkdf2$210000$lVLXgm/RpuJ6MZk3QQ7SAw==$WMDc808Sy1BNNNR/53XeXrF1JvXy1elTgKwvc5lcnOo=', TRUE, TRUE, @now - INTERVAL 14400 MINUTE),
