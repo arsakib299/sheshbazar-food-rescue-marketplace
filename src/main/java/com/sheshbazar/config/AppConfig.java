@@ -68,6 +68,38 @@ public final class AppConfig {
         return get("GEOCODER_USER_AGENT", "geocoder.userAgent", "SheshBazar/1.0 (university food-rescue demo)");
     }
 
+    /**
+     * Raster map tiles (Leaflet URL template). Default: OpenStreetMap's standard tiles, whose usage policy allows
+     * light app use when every request carries a valid Referer and the attribution is shown (both done in
+     * map-tiles.js). For heavier or commercial traffic configure a keyed provider (e.g. Stadia Maps, MapTiler).
+     */
+    public String mapTileUrl() {
+        return get("MAP_TILE_URL", "map.tileUrl", "https://tile.openstreetmap.org/{z}/{x}/{y}.png");
+    }
+
+    /** Only used when the URL template contains {s}. */
+    public String mapTileSubdomains() {
+        return get("MAP_TILE_SUBDOMAINS", "map.tileSubdomains", "abc");
+    }
+
+    /** HTML attribution shown on the map, as the tile provider and OpenStreetMap's licence require. */
+    public String mapTileAttribution() {
+        return get("MAP_TILE_ATTRIBUTION", "map.tileAttribution",
+                "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors");
+    }
+
+    public int mapTileMaxZoom() {
+        return Integer.parseInt(get("MAP_TILE_MAX_ZOOM", "map.tileMaxZoom", "19"));
+    }
+
+    /** CSP source for the tile host, e.g. "https://tile.openstreetmap.org" (a {s} subdomain becomes *). */
+    public String mapTileCspSource() {
+        String url = mapTileUrl();
+        int start = url.indexOf("://") + 3;
+        int end = url.indexOf('/', start);
+        return url.substring(0, end < 0 ? url.length() : end).replace("{s}", "*");
+    }
+
     public int scannerIntervalSeconds() {
         return Integer.parseInt(get("APP_SCANNER_SECONDS", "app.scannerSeconds", "30"));
     }

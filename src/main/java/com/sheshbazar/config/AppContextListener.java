@@ -32,6 +32,11 @@ public class AppContextListener implements ServletContextListener {
         sc.setAttribute(AppContext.ATTRIBUTE, ctx);
         // Cache-busting token for CSS/JS links: changes on every deployment.
         sc.setAttribute("assetVersion", Long.toString(System.currentTimeMillis(), 36));
+        // Map tile provider for the Leaflet maps (read by page.tag, used by assets/js/map-tiles.js).
+        sc.setAttribute("mapTileUrl", config.mapTileUrl());
+        sc.setAttribute("mapTileSubdomains", config.mapTileSubdomains());
+        sc.setAttribute("mapTileAttribution", config.mapTileAttribution());
+        sc.setAttribute("mapTileMaxZoom", config.mapTileMaxZoom());
         ctx.start();
         LOG.info("SheshBazar started (devMode=" + config.devMode() + ")");
     }

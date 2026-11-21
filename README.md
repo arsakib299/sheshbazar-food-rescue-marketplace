@@ -197,7 +197,7 @@ mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/migrations/V2__zone_
 ```
 Existing Docker volumes need the same file: `docker compose exec -T db mysql -uroot -p sheshbazar < db/migrations/V2__zone_locality_popular_diu.sql`.
 
-**Map and place search** need internet access. Map tiles come from `tile.openstreetmap.org`; place search and addresses go through the app's own `/api/geo/*` endpoints to OpenStreetMap Nominatim (throttled to 1 request/second, cached, identified by `GEOCODER_USER_AGENT`). Point `GEOCODER_URL` at another Nominatim-compatible service for heavier use.
+**Map and place search** need internet access. Map tiles come from OpenStreetMap's standard tile server, following its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/): every tile request carries the site's `Referer` (`assets/js/map-tiles.js`; without it OpenStreetMap answers with a "403 Access blocked" image), the "© OpenStreetMap contributors" attribution is shown on every map, tiles are cached normally by the browser, and low-data mode loads no tiles until asked. That server is volunteer-run and meant for light use only: for a busy or commercial deployment, create an account with a tile provider (for example Stadia Maps or MapTiler) and set `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION` and `MAP_TILE_MAX_ZOOM` (environment, or `map.tileUrl` etc. in `db.properties`); the Content-Security-Policy follows `MAP_TILE_URL` automatically. place search and addresses go through the app's own `/api/geo/*` endpoints to OpenStreetMap Nominatim (throttled to 1 request/second, cached, identified by `GEOCODER_USER_AGENT`). Point `GEOCODER_URL` at another Nominatim-compatible service for heavier use.
 
 ## Running with Docker
 

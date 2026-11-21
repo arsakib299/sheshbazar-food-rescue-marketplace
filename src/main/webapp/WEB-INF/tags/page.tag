@@ -81,6 +81,12 @@
 <c:if test="${map}">
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+    <%-- Tile provider settings (configurable: MAP_TILE_URL etc.), read by map-tiles.js. --%>
+    <div id="sb-map-tiles" hidden data-url="<c:out value='${applicationScope.mapTileUrl}'/>"
+         data-subdomains="<c:out value='${applicationScope.mapTileSubdomains}'/>"
+         data-attribution="<c:out value='${applicationScope.mapTileAttribution}'/>"
+         data-max-zoom="${applicationScope.mapTileMaxZoom}"></div>
+    <script src="${ctx}/assets/js/map-tiles.js?v=${assetVersion}"></script>
     <script src="${ctx}/assets/js/${empty mapScript ? 'location-map' : mapScript}.js?v=${assetVersion}"></script>
 </c:if>
 </body>

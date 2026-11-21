@@ -42,11 +42,7 @@
     if (map) { return; }
     el('load-map').hidden = true;
     map = L.map('map', { scrollWheelZoom: false }).setView(start, hasInitial ? 14 : 12);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      referrerPolicy: 'strict-origin-when-cross-origin',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
+    sbTileLayer().addTo(map);
     overlay = L.layerGroup().addTo(map);
     map.on('click', function (e) { placePin(e.latlng.lat, e.latlng.lng, null); });
     if (hasInitial) { placePin(start[0], start[1], null, true); }

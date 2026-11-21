@@ -1,4 +1,4 @@
-/* SheshBazar seller shop map preview: OpenStreetMap + Leaflet. Shows the saved shop location with a draggable
+/* SheshBazar seller shop map preview: Leaflet + the configured tile provider (map-tiles.js). Shows the saved shop location with a draggable
    pin that fills the Latitude / Longitude fields (saved with "Save shop details"). Typing coordinates or using
    GPS moves the pin. Progressive enhancement: without JavaScript or tiles the coordinate fields still work. */
 (function () {
@@ -31,10 +31,7 @@
     box.hidden = false;
     var start = inBounds(current()[0], current()[1]) ? current() : saved;
     map = L.map(box, { scrollWheelZoom: false }).setView(start, 16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
+    sbTileLayer().addTo(map);
     pin = L.marker(start, { draggable: true, icon: pinIcon(), keyboard: true, title: d.tPin }).addTo(map);
     pin.on('dragend', function () {
       var p = pin.getLatLng();
