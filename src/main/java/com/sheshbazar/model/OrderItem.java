@@ -36,6 +36,11 @@ public class OrderItem {
         return unitPrice.times(quantity);
     }
 
+    /** Discount of the frozen unit price, rounded the same way as {@link Listing#getDiscountPercent()}. */
+    public int getDiscountPercent() {
+        return unitPrice.percentBelow(originalUnitPrice);
+    }
+
     public long getId() {
         return id;
     }

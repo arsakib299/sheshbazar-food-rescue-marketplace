@@ -22,6 +22,7 @@ public class CustomerOrderServlet extends BaseServlet {
         OrderService orders = app().orderService();
         Order order = orders.ownOrder(customerId, requiredId(req, "id"));
         req.setAttribute("order", order);
+        req.setAttribute("cancellable", order.isCancellableAt(app().clock().instant()));
         req.setAttribute("customer", orders.customer(customerId));
         render(req, resp, "customer/order");
     }

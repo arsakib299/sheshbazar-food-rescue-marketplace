@@ -4,7 +4,7 @@
 
 *SheshBazar: A Batch-Aware Food Rescue and Discount Marketplace for Bangladesh, Built with Object-Oriented Java.*
 
-SheshBazar ("shesh" means "last" in Bangla) helps shops in Bangladesh sell food that is close to its expiry date instead of throwing it away. Sellers list individual batches with real expiry times, the system suggests a discount as time runs out, and the seller decides. Customers nearby reserve the food, pay in cash at pickup or with a simulated online payment, and collect it with a 6-digit code.
+SheshBazar ("shesh" means "last" in Bangla) helps shops in Bangladesh sell food that is close to its expiry date instead of throwing it away. Sellers list individual batches with real expiry times, the system suggests a discount as time runs out, and the seller decides. Customers nearby order the food, pay in cash at pickup or with a simulated online payment, and collect it with a 6-digit code.
 
 This is a solo university Java OOP course project.
 
@@ -12,13 +12,14 @@ This is a solo university Java OOP course project.
 
 ## Features
 
-**Customers** (guests can browse; login is needed to reserve)
+**Customers** (guests can browse; login is needed to order)
 - Home page: location selector, search, category chips, nearby deals, expiring soon, flash deals (40 % off or more), Rescue Boxes and popular stores.
 - Search with filters (category, single item or Rescue Box, distance 1 / 3 / 5 / 10 km) and sorting (nearest, highest discount, expiring soonest).
 - Location by zone (campus gate, market, neighbourhood), one-click popular places (including Daffodil International University, Daffodil Smart City, Birulia, Savar), saved places (Home, University, Office), or an **interactive OpenStreetMap map**: search real places and addresses, click or drag a pin, use the browser's current location, see the address of the pin and the nearest pickup zones and shops with live deals.
 - Product page with live countdown, regular and discounted price, pickup window, shop address and cancellation rule.
-- Cart, then a 15-minute reservation hold. Payment by Cash on Pickup or simulated online payment. 6-digit pickup code.
-- Order history, savings tracker (completed pickups only), reports about wrong expiry or unsafe food.
+- Cart, then "Review your order" and a 15-minute hold on the stock ("Continue to order"). Payment by Cash on Pickup or simulated online payment. 6-digit pickup code. Customer-facing text says "Order"; internally an unpaid order is still a `HELD` order.
+- Free cancellation: "Cancel order" (with a confirmation) on unpaid orders and on confirmed orders until the pickup window starts; the stock goes back exactly once, online payments are marked refunded, the seller and the customer are notified. After the window has started the order page says why it can no longer be cancelled.
+- Order history, "Your Impact" tracker (Total Money Saved, Items Saved, Completed Orders; completed orders only), reports about wrong expiry or unsafe food.
 
 **Sellers**
 - Registration (no NID) with mobile OTP (shown on screen in development mode). Publishing unlocks after admin verification.
@@ -197,7 +198,7 @@ mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/migrations/V2__zone_
 ```
 Existing Docker volumes need the same file: `docker compose exec -T db mysql -uroot -p sheshbazar < db/migrations/V2__zone_locality_popular_diu.sql`.
 
-**Map and place search** need internet access. Map tiles come from OpenStreetMap's standard tile server, following its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/): every tile request carries the site's `Referer` (`assets/js/map-tiles.js`; without it OpenStreetMap answers with a "403 Access blocked" image), the "© OpenStreetMap contributors" attribution is shown on every map, tiles are cached normally by the browser, and low-data mode loads no tiles until asked. That server is volunteer-run and meant for light use only: for a busy or commercial deployment, create an account with a tile provider (for example Stadia Maps or MapTiler) and set `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION` and `MAP_TILE_MAX_ZOOM` (environment, or `map.tileUrl` etc. in `db.properties`); the Content-Security-Policy follows `MAP_TILE_URL` automatically. place search and addresses go through the app's own `/api/geo/*` endpoints to OpenStreetMap Nominatim (throttled to 1 request/second, cached, identified by `GEOCODER_USER_AGENT`). Point `GEOCODER_URL` at another Nominatim-compatible service for heavier use.
+**Map and place search** need internet access. Map tiles come from OpenStreetMap's standard tile server, following its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/): every tile request carries the site's `Referer` (`assets/js/map-tiles.js`; without it OpenStreetMap answers with a "403 Access blocked" image), the "© OpenStreetMap contributors" attribution is shown on every map, tiles are cached normally by the browser, and low-data mode loads no tiles until asked. That server is volunteer-run and meant for light use only: for a busy or commercial deployment, create an account with a tile provider (for example Stadia Maps or MapTiler) and set `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION` and `MAP_TILE_MAX_ZOOM` (environment, or `map.tileUrl` etc. in `db.properties`); the Content-Security-Policy follows `MAP_TILE_URL` automatically. Typing in the location search shows live suggestions from SheshBazar pickup zones (`/api/geo/suggest`, local only, e.g. "DIU"); the full place search runs only on Enter / Search, because the Nominatim usage policy does not allow autocomplete. Place search and addresses go through the app's own `/api/geo/*` endpoints to OpenStreetMap Nominatim (throttled to 1 request/second, cached, identified by `GEOCODER_USER_AGENT`). Point `GEOCODER_URL` at another Nominatim-compatible service for heavier use.
 
 ## Running with Docker
 
@@ -249,7 +250,7 @@ Login also works with the mobile number. Seed data has 8 zones (including the Dh
 
 The same page sets the platform stop-selling buffer.
 
-A suggested demo flow: register a seller, approve it as admin, add a product and a batch that expires in a few hours, publish it, accept the suggested discount, reserve it as a customer, pay with Cash on Pickup, confirm the pickup code as the seller, check the customer's savings, then jump the clock to watch another batch expire.
+A suggested demo flow: register a seller, approve it as admin, add a product and a batch that expires in a few hours, publish it, accept the suggested discount, order it as a customer, pay with Cash on Pickup, confirm the pickup code as the seller, check the customer's savings, then jump the clock to watch another batch expire.
 
 ---
 
@@ -259,7 +260,7 @@ A suggested demo flow: register a seller, approve it as admin, add a product and
 mvn test
 ```
 
-126 JUnit 5 tests cover the discount engine (every strategy, the ladder, stock pressure, the price floor), expiry logic and the stop-selling buffer, all food-safety policies, stock reservation (two concurrent buyers for the last unit), state transitions, alert uniqueness (including concurrent scans), Haversine distance and bounding boxes, the no-show policy, validation, order totals, URL role rules, open-redirect protection, shop opening hours (including overnight), image upload validation (type by content, size, pixel limits, metadata removal), account and password-change rules (including the lock after five wrong passwords), product photos (optional on create, owner-only upload/remove, the safe import of demo photos), the map tile Content-Security-Policy source and the English/Bangla bundles. `JdbcStockDecrementTest` also runs the real SQL against MySQL when a database is configured, and skips itself otherwise. It inserts a temporary "JUnit stock probe" product and deletes it afterwards, so point `DB_URL` at a test copy of the database (not the one with real data) before running `mvn test`.
+133 JUnit 5 tests cover the discount engine (every strategy, the ladder, stock pressure, the price floor), expiry logic and the stop-selling buffer, all food-safety policies, stock reservation (two concurrent buyers for the last unit), state transitions, alert uniqueness (including concurrent scans), Haversine distance and bounding boxes, the no-show policy, validation, order totals, the free-cancellation rule, live location suggestions, URL role rules, open-redirect protection, shop opening hours (including overnight), image upload validation (type by content, size, pixel limits, metadata removal), account and password-change rules (including the lock after five wrong passwords), product photos (optional on create, owner-only upload/remove, the safe import of demo photos), the map tile Content-Security-Policy source and the English/Bangla bundles. `JdbcStockDecrementTest` also runs the real SQL against MySQL when a database is configured, and skips itself otherwise. It inserts a temporary "JUnit stock probe" product and deletes it afterwards, so point `DB_URL` at a test copy of the database (not the one with real data) before running `mvn test`.
 
 ## Security
 

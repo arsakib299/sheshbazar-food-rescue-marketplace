@@ -189,17 +189,23 @@ public class OrderService {
     public void cancel(long customerId, long orderId) {
         Order order = ownOrder(customerId, orderId);
         Instant now = clock.instant();
-        if (order.getStatus() == OrderStatus.CONFIRMED && !now.isBefore(order.getPickupWindow().getStart())) {
-            throw new BusinessException("error.cancelTooLate");
+        if (!order.isCancellableAt(now)) {
+            throw new BusinessException(switch (order.getStatus()) {
+                case CONFIRMED -> "error.cancelTooLate";
+                case CANCELLED -> "error.orderAlreadyCancelled";
+                default -> "error.orderNotCancellable";
+            });
         }
-        if (!order.getStatus().isOpen()) {
-            throw new BusinessException("error.invalidTransition", order.getStatus().name(), OrderStatus.CANCELLED.name());
-        }
+        boolean wasConfirmed = order.getStatus() == OrderStatus.CONFIRMED;
+        // Conditional status update: a double submit, a second tab or the hold scheduler cannot release stock twice.
         if (!releaseHold(order, OrderStatus.CANCELLED)) {
             throw new BusinessException("error.orderChanged");
         }
-        if (order.getStatus() == OrderStatus.CANCELLED && order.getConfirmedAt() != null) {
+        if (wasConfirmed) {
             notifier.send(sellerIdOf(order), "notify.orderCancelled", "/seller/orders", orderId);
+            notifier.send(customerId,
+                    order.getPaymentStatus() == PaymentStatus.REFUNDED ? "notify.orderCancelledRefunded" : "notify.orderCancelledByYou",
+                    "/customer/order?id=" + orderId, orderId, order.getShopName());
         }
     }
 
@@ -213,6 +219,10 @@ public class OrderService {
             order.changeStatus(target);
             if (previous == OrderStatus.CONFIRMED && order.getPaymentStatus() == PaymentStatus.PAID) {
                 order.setPaymentStatus(PaymentStatus.REFUNDED);
+            }
+            // A cancelled Cash on Pickup order no longer has anything due at the shop.
+            if (target == OrderStatus.CANCELLED && order.getPaymentStatus() == PaymentStatus.DUE_AT_PICKUP) {
+                order.setPaymentStatus(PaymentStatus.UNPAID);
             }
             if (!orders.updateState(order, previous)) {
                 return false;

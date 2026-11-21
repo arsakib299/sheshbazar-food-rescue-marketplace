@@ -56,6 +56,18 @@ public class Order {
         return status == OrderStatus.HELD && !now.isBefore(holdExpiresAt);
     }
 
+    /**
+     * Free-cancellation rule, shared by the service and the order page: an unpaid hold can always be cancelled,
+     * a confirmed order only until its pickup window starts. Closed orders can never be cancelled (again).
+     */
+    public boolean isCancellableAt(Instant now) {
+        return switch (status) {
+            case HELD -> true;
+            case CONFIRMED -> pickupWindow != null && now.isBefore(pickupWindow.getStart());
+            default -> false;
+        };
+    }
+
     public Duration holdRemainingAt(Instant now) {
         Duration d = Duration.between(now, holdExpiresAt);
         return d.isNegative() ? Duration.ZERO : d;

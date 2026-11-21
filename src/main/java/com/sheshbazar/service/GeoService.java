@@ -41,6 +41,7 @@ public class GeoService {
     private static final int CACHE_SIZE = 500;
     private static final double NEARBY_SHOP_KM = 5;
     private static final int NEARBY_ZONES = 5;
+    private static final int SUGGEST_LIMIT = 8;
 
     private final ZoneRepository zones;
     private final MarketplaceService marketplace;
@@ -97,6 +98,25 @@ public class GeoService {
             }
         }
         return "{\"zones\":" + zoneJson + ",\"places\":" + places + ",\"providerError\":" + providerError + "}";
+    }
+
+    /**
+     * Live suggestions while the customer types: matching SheshBazar pickup zones only, {"zones":[...]}.
+     * Never calls the external geocoder, because the OpenStreetMap Nominatim usage policy does not allow
+     * autocomplete; full place/address search stays an explicit action ({@link #search}).
+     */
+    public String suggest(String query, String lang) {
+        String q = query == null ? "" : query.trim();
+        if (q.length() > 100) {
+            q = q.substring(0, 100);
+        }
+        StringJoiner zoneJson = new StringJoiner(",", "[", "]");
+        if (q.length() >= 2) {
+            String needle = q;
+            zones.findAll().stream().filter(z -> z.matches(needle)).limit(SUGGEST_LIMIT)
+                    .forEach(z -> zoneJson.add(zoneObject(z, lang, null)));
+        }
+        return "{\"zones\":" + zoneJson + "}";
     }
 
     /** Raw geocoder reverse result for a point (address of a dropped pin), or {"error":"unavailable"}. */

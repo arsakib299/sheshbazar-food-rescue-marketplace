@@ -40,3 +40,12 @@ Baseline when the audit started: commit `c3118b7`, clean tree, :8080 PID 15080, 
 - [x] Shop-name wrap fix on cards
 - [x] deals_check.mjs 43/43 (with temporary photo-less product + box, removed afterwards); site_browser 605/605; product suites 100/100 + 39/39
 - [x] Test scripts clean up after themselves
+
+## 7. Customer experience improvements
+- [x] Price consistency investigated (two different Kalojam listings), order review / order details price breakdown
+- [x] Location live autocomplete (local pickup zones, debounce, keyboard, mouse, no-match message)
+- [x] "Reserve" → "Order" (EN + BN), internal hold unchanged
+- [x] Cancel order (rule, confirmation, stock restored once, notifications, seller/admin views)
+- [x] Account dashboard labels (EN + BN)
+- [x] Tests: 133 unit, 109 customer-experience browser checks, 43 All Deals, 605 crawl, 100 + 39 product photos
+- [x] 8080 and the live database untouched

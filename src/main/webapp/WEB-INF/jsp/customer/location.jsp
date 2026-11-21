@@ -56,13 +56,18 @@
                      data-t-shops="<fmt:message key='map.nearbyShops'/>" data-t-zones="<fmt:message key='map.nearbyZones'/>"
                      data-t-noshops="<fmt:message key='map.noShops'/>" data-t-deals="<fmt:message key='map.deals'/>">
                 <h2 class="h5" id="map-h"><i class="bi bi-map text-brand" aria-hidden="true"></i> <fmt:message key="map.heading"/></h2>
-                <form class="mb-2" id="place-search" role="search">
+                <form class="mb-2 position-relative" id="place-search" role="search">
                     <label class="visually-hidden" for="place-q"><fmt:message key="map.searchLabel"/></label>
                     <div class="input-group">
                         <input class="form-control" id="place-q" type="search" maxlength="100" autocomplete="off"
+                               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-suggest"
                                placeholder="<fmt:message key='map.searchPlaceholder'/>">
                         <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span class="d-none d-sm-inline"><fmt:message key="search.go"/></span></button>
                     </div>
+                    <%-- Live suggestions from SheshBazar pickup zones while typing (location-map.js); the full map search runs on Enter / Search. --%>
+                    <ul class="suggest-list" id="place-suggest" role="listbox" hidden aria-label="<fmt:message key='map.suggestLabel'/>"
+                        data-t-none="<fmt:message key='map.suggestNone'/>" data-t-all="<fmt:message key='map.searchAll'/>"
+                        data-t-zone="<fmt:message key='map.zoneResult'/>"></ul>
                 </form>
                 <ul class="list-unstyled map-results mb-2" id="place-results" aria-live="polite"></ul>
                 <div class="d-flex gap-2 flex-wrap mb-2">

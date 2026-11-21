@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * Small read-only JSON API for the location map: /api/geo/search, /api/geo/reverse and /api/geo/nearby.
+ * Small read-only JSON API for the location map: /api/geo/suggest, /api/geo/search, /api/geo/reverse and /api/geo/nearby.
  * Public (guests choose a location too); input is validated and the geocoder is throttled in {@link GeoService}.
  */
 @WebServlet("/api/geo/*")
@@ -23,6 +23,7 @@ public class GeoApiServlet extends BaseServlet {
         String json;
         try {
             json = switch (op) {
+                case "/suggest" -> app().geoService().suggest(req.getParameter("q"), lang);
                 case "/search" -> app().geoService().search(req.getParameter("q"), lang);
                 case "/reverse" -> app().geoService().reverse(coordinate(req, "lat"), coordinate(req, "lon"), lang);
                 case "/nearby" -> app().geoService().nearby(coordinate(req, "lat"), coordinate(req, "lon"), lang);

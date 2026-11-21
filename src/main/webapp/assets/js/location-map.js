@@ -120,10 +120,10 @@
     });
   }
 
-  el('place-search').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var q = el('place-q').value.trim();
+  /** Full place search (pickup zones + OpenStreetMap geocoder): only on an explicit Search / Enter. */
+  function runSearch(q) {
     if (q.length < 2) { return; }
+    closeSuggest();
     initMap();
     results.replaceChildren();
     setStatus(d.tSearching);
@@ -142,7 +142,111 @@
       });
       if (!r.zones.length && !r.places.length && !r.providerError) { setStatus(d.tNoresults); }
     }).catch(function () { setStatus(d.tProvider); });
+  }
+
+  el('place-search').addEventListener('submit', function (e) {
+    e.preventDefault();
+    runSearch(input.value.trim());
   });
+
+  /* ---------- Live suggestions while typing (same behaviour as the Home search box) ----------
+     Only SheshBazar pickup zones are suggested live (local, instant). The OpenStreetMap geocoder is not
+     queried per keystroke: its usage policy forbids autocomplete, so it runs only on an explicit search. */
+  var input = el('place-q');
+  var sug = el('place-suggest');
+  var st = sug.dataset;
+  var sugTimer = null, sugController = null, sugItems = [], sugActive = -1;
+
+  function closeSuggest() {
+    clearTimeout(sugTimer);
+    sug.hidden = true; sug.replaceChildren(); sugItems = []; sugActive = -1;
+    input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+  }
+
+  function setSugActive(i) {
+    sugItems.forEach(function (item, n) {
+      item.setAttribute('aria-selected', n === i ? 'true' : 'false'); item.classList.toggle('active', n === i);
+    });
+    sugActive = i;
+    if (i >= 0) { input.setAttribute('aria-activedescendant', sugItems[i].id); sugItems[i].scrollIntoView({ block: 'nearest' }); }
+    else { input.removeAttribute('aria-activedescendant'); }
+  }
+
+  function sugOption(icon, title, meta, pick) {
+    var item = document.createElement('li');
+    item.id = 'place-suggest-' + sugItems.length;
+    item.setAttribute('role', 'option');
+    item.setAttribute('aria-selected', 'false');
+    var i = document.createElement('i');
+    i.className = 'bi ' + icon + ' text-brand';
+    i.setAttribute('aria-hidden', 'true');
+    var text = document.createElement('span');
+    text.className = 'suggest-text';
+    var strong = document.createElement('strong');
+    strong.textContent = title;
+    text.appendChild(strong);
+    if (meta) { var small = document.createElement('small'); small.textContent = meta; text.appendChild(small); }
+    item.appendChild(i); item.appendChild(text);
+    item.pick = pick;
+    // mousedown fires before the input loses focus, so the click is not lost.
+    item.addEventListener('mousedown', function (e) { e.preventDefault(); pick(); });
+    sug.appendChild(item); sugItems.push(item);
+  }
+
+  function pickZone(z) {
+    input.value = z.name;
+    closeSuggest();
+    results.replaceChildren();
+    setStatus('');
+    initMap();
+    placePin(z.lat, z.lon, z.name);
+  }
+
+  function renderSuggest(q, data) {
+    sug.replaceChildren(); sugItems = []; sugActive = -1;
+    data.zones.forEach(function (z) {
+      sugOption(z.type === 'CAMPUS' ? 'bi-mortarboard' : 'bi-geo-alt', z.name,
+        st.tZone + (z.locality ? ' · ' + z.locality : ''), function () { pickZone(z); });
+    });
+    if (!data.zones.length) {
+      var none = document.createElement('li');
+      none.className = 'suggest-empty';
+      none.id = 'place-suggest-none';
+      none.textContent = st.tNone;
+      sug.appendChild(none);
+    }
+    if (q.length >= 3) {
+      sugOption('bi-search', st.tAll.replace('{0}', q), null, function () { runSearch(q); });
+    }
+    sug.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  input.addEventListener('input', function () {
+    clearTimeout(sugTimer);
+    var q = input.value.trim();
+    if (q.length < 2) { closeSuggest(); return; }
+    // Small debounce: one request after the customer pauses typing, earlier requests are aborted.
+    sugTimer = setTimeout(function () {
+      if (sugController) { sugController.abort(); }
+      sugController = typeof AbortController === 'function' ? new AbortController() : null;
+      fetch(api + '/suggest?q=' + encodeURIComponent(q), {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: sugController ? sugController.signal : undefined
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { if (data && input.value.trim() === q) { renderSuggest(q, data); } })
+        .catch(function () { /* aborted or offline: the Search button still works */ });
+    }, 200);
+  });
+
+  input.addEventListener('keydown', function (e) {
+    if (sug.hidden) { return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (sugItems.length) { setSugActive((sugActive + 1) % sugItems.length); } }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (sugItems.length) { setSugActive(sugActive <= 0 ? sugItems.length - 1 : sugActive - 1); } }
+    else if (e.key === 'Enter' && sugActive >= 0) { e.preventDefault(); sugItems[sugActive].pick(); }
+    // First Escape only closes the list (the browser would otherwise also clear the search text).
+    else if (e.key === 'Escape') { e.preventDefault(); closeSuggest(); }
+  });
+  input.addEventListener('blur', function () { setTimeout(closeSuggest, 150); });
 
   el('use-current').addEventListener('click', function () {
     if (!('geolocation' in navigator)) { setStatus(d.tDenied); return; }

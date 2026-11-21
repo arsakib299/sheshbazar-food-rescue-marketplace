@@ -40,6 +40,16 @@
                             </fieldset>
                             <button type="submit" class="btn btn-primary btn-lg w-100" id="pay-btn"><fmt:message key="order.confirm"/></button>
                         </form>
+                        <c:if test="${cancellable}">
+                            <div class="cancel-box mt-3 pt-3 border-top">
+                                <p class="small text-muted mb-2"><fmt:message key="order.cancelHeld"/></p>
+                                <form method="post" action="${ctx}/customer/order?id=${o.id}" data-confirm="<fmt:message key='order.cancelConfirm'/>">
+                                    <t:csrf/>
+                                    <input type="hidden" name="action" value="cancel">
+                                    <button class="btn btn-outline-danger w-100" type="submit" id="cancel-btn"><i class="bi bi-x-circle" aria-hidden="true"></i><fmt:message key="order.cancel"/></button>
+                                </form>
+                            </div>
+                        </c:if>
                     </section>
                 </c:when>
                 <c:when test="${o.status == 'CONFIRMED'}">
@@ -47,6 +57,22 @@
                         <h2 class="h5" id="code-h"><fmt:message key="order.showCode"/></h2>
                         <p class="mb-2"><span class="visually-hidden"><fmt:message key="order.codeAria"/></span><span class="pickup-code">${o.pickupCode}</span></p>
                         <p class="small text-muted mb-0"><fmt:message key="order.codeText"/></p>
+                    </section>
+                    <section class="sb-card sb-card-body mt-3 cancel-box" aria-labelledby="cancel-h">
+                        <h2 class="h6" id="cancel-h"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <fmt:message key="listingPage.cancellation"/></h2>
+                        <c:choose>
+                            <c:when test="${cancellable}">
+                                <p class="small mb-2"><fmt:message key="order.cancelUntil"><fmt:param value="${sb:dateTime(o.pickupWindow.start)}"/></fmt:message></p>
+                                <form method="post" action="${ctx}/customer/order?id=${o.id}" data-confirm="<fmt:message key='order.cancelConfirm'/>">
+                                    <t:csrf/>
+                                    <input type="hidden" name="action" value="cancel">
+                                    <button class="btn btn-outline-danger w-100" type="submit" id="cancel-btn"><i class="bi bi-x-circle" aria-hidden="true"></i><fmt:message key="order.cancel"/></button>
+                                </form>
+                            </c:when>
+                            <c:otherwise>
+                                <p class="small text-muted mb-0" id="cancel-closed"><fmt:message key="order.cancelClosed"><fmt:param value="${sb:dateTime(o.pickupWindow.start)}"/></fmt:message></p>
+                            </c:otherwise>
+                        </c:choose>
                     </section>
                 </c:when>
                 <c:when test="${o.status == 'COMPLETED'}">
@@ -66,10 +92,11 @@
                         <li class="sb-card-body border-top py-2 d-flex justify-content-between align-items-center gap-2">
                             <span class="prod-line"><t:thumb productId="${i.imageProductId}" version="${i.imageVersion}"/>
                                 <span>${i.quantity} × <c:out value="${i.title}"/>
-                                <span class="d-block small text-muted">${i.unitPrice} <span class="price-was">${i.originalUnitPrice}</span></span></span></span>
+                                <span class="d-block small text-muted">${i.unitPrice}<c:if test="${i.discountPercent > 0}"> <span class="price-was"><span class="visually-hidden"><fmt:message key="deal.was"/></span>${i.originalUnitPrice}</span> · <fmt:message key="deal.off"><fmt:param value="${i.discountPercent}"/></fmt:message></c:if></span></span></span>
                             <strong>${i.lineTotal}</strong>
                         </li>
                     </c:forEach>
+                    <li class="sb-card-body border-top py-2 d-flex justify-content-between"><span><fmt:message key="cart.regular"/></span><span class="price-was">${o.originalTotal}</span></li>
                     <li class="sb-card-body border-top py-2 d-flex justify-content-between text-accent"><span><fmt:message key="cart.youSave"/></span><strong>${o.savings}</strong></li>
                     <li class="sb-card-body border-top py-2 d-flex justify-content-between fs-5"><span><fmt:message key="common.total"/></span><strong>${o.total}</strong></li>
                 </ul>
@@ -89,14 +116,6 @@
                     <dt><fmt:message key="order.placed"/></dt><dd>${sb:dateTime(o.createdAt)}</dd>
                 </dl>
             </section>
-            <c:if test="${o.status == 'HELD' or (o.status == 'CONFIRMED' and now.isBefore(o.pickupWindow.start))}">
-                <form method="post" action="${ctx}/customer/order?id=${o.id}" class="mt-3" data-confirm="<fmt:message key='order.cancelConfirm'/>">
-                    <t:csrf/>
-                    <input type="hidden" name="action" value="cancel">
-                    <button class="btn btn-link text-danger w-100" type="submit"><fmt:message key="order.cancel"/></button>
-                </form>
-            </c:if>
-            <p class="small text-muted mt-2"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <fmt:message key="listingPage.cancellationText"/></p>
         </div>
     </div>
 </t:page>
