@@ -94,7 +94,10 @@ public final class AppConfig {
 
     /** CSP source for the tile host, e.g. "https://tile.openstreetmap.org" (a {s} subdomain becomes *). */
     public String mapTileCspSource() {
-        String url = mapTileUrl();
+        return cspSourceOf(mapTileUrl());
+    }
+
+    static String cspSourceOf(String url) {
         int start = url.indexOf("://") + 3;
         int end = url.indexOf('/', start);
         return url.substring(0, end < 0 ? url.length() : end).replace("{s}", "*");

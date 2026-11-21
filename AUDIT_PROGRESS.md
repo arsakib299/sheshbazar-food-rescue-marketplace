@@ -15,20 +15,19 @@ Baseline when the audit started: commit `c3118b7`, clean tree, :8080 PID 15080, 
       reset, low-data on request, location page guest/customer, 360px.
 
 ## 2. Website-wide testing (QA only)
-- [ ] Guest: home, search, autocomplete, deal details, registration
-- [ ] Customer: login, browse, filters, cart, reservation, payment, pickup code, orders, account
-- [ ] Seller: dashboard, products, optional image, listings, discounts, batches, pickups, My Shop
-- [ ] Admin: dashboard, sellers, customers, moderation, orders, reports, audit log, clock
-- [ ] Show/hide password everywhere; product images + missing-image behaviour
-- [ ] Links/buttons crawl; validation messages; notifications; mobile 360px; RBAC/security; JS + server errors
+- [x] Guest / customer / seller / admin flows: site_e2e.sh 125/125 (incl. RBAC matrix, CSRF, validation, notifications, log scan)
+- [x] Browser crawl all roles, 99 pages x 2 widths: site_browser.mjs 611/611 (JS/CSP, overflow, images, pw toggles, autocomplete)
+- [x] Re-run earlier suites: product 100/100 + 39/39; My Shop 109/112 + 27/28 (all explained: duplicate-mobile data + intentional 422)
+- [x] Unit tests 126/126 (QA DB)
 
 ## 3. Live database audit (read only)
-- [ ] Probe product/batch fully removed
-- [ ] Explain the 3 expired batches / 3 listings / notifications
-- [ ] Compare live vs pre-testing backup; list every unexpected change
+- [x] Probe product/batch fully removed (0 rows, no orphans; AUTO_INCREMENT +1 only)
+- [x] Expired batches (now 4: 12,27,35,40) / listings 26,30,35 / 10 notifications / 6 alert rows = expiry scanner, times match
+- [x] Live vs pre-testing dump (sb_audit_snapshot, read-only diff): no unexpected change
 
 ## 4. Bugs found / fixed
-(none yet)
+- Map tiles blocked (missing Referer) -> fixed, commit 6c5a1bf (+ config test)
+- Test-quality gap: earlier map test accepted placeholder tiles -> now byte-compares tiles
 
 ## 5. Final report
-- [ ] Written
+- [x] Written
