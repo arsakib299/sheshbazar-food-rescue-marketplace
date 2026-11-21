@@ -7,18 +7,15 @@
         </ol>
     </nav>
     <div class="row g-4 mt-1">
-        <%-- Photo if the product has one; rescue boxes keep their gift tile; otherwise no picture area. --%>
+        <%-- Only a real product photo gets a picture area: no placeholder for photo-less products or rescue boxes. --%>
         <c:set var="photo" value="${l.hasImage and not lowData}"/>
-        <c:set var="media" value="${photo or l.rescueBox}"/>
+        <c:set var="media" value="${photo}"/>
         <c:if test="${media}">
         <div class="col-lg-6">
             <figure class="mb-0">
                 <div class="deal-card">
-                    <div class="deal-media ${photo ? 'has-photo' : ''} cat-${l.category}">
-                        <c:choose>
-                            <c:when test="${photo}"><img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="<c:out value='${l.title}'/>"></c:when>
-                            <c:otherwise><i class="bi bi-gift placeholder-icon" aria-hidden="true"></i></c:otherwise>
-                        </c:choose>
+                    <div class="deal-media has-photo">
+                        <img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="<c:out value='${l.title}'/>">
                         <c:if test="${l.discountPercent > 0}"><span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span></c:if>
                     </div>
                 </div>

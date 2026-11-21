@@ -28,7 +28,7 @@ This is a solo university Java OOP course project.
 - "Today's actions": what to discount now, what expires within 24 h, which reservations are about to expire, and a pickup-code box.
 - Rescue Boxes (fixed-price surprise bundle with a declared minimum value), relist from a template, pickup confirmation by code, no-show marking.
 - **My Shop** profile: shop logo and cover photo (JPG/PNG up to 2 MB, previewed before upload, checked by content, resized and re-encoded on the server), opening and closing hours (overnight hours supported; customers see "Open now" / "Closed now"), an interactive map preview of the saved shop location with a draggable pin, editing name and mobile number (a new number must be verified again by OTP), password change with current-password check, and the latest notifications.
-- **Product photos**: an optional photo when a seller adds a product, and upload / replace / remove on the product page (JPG/PNG up to 2 MB, previewed before upload, checked by content, resized and re-encoded on the server). Photos appear on deal cards (Home, Expiring soon, Flash deals, All deals, shop pages), the deal details page, the cart, checkout and reservations, and on the seller's products, listings and reservations. A product without a photo is shown without a picture area: there are no placeholder or automatic images. Low-data mode never downloads product photos. The demo products carry freely licensed photos from Wikimedia Commons, credited on the deal details page and in `db/product-images/CREDITS.md`.
+- **Product photos**: an optional photo when a seller adds a product, and upload / replace / remove on the product page (JPG/PNG up to 2 MB, previewed before upload, checked by content, resized and re-encoded on the server). Photos appear on deal cards (Home, Expiring soon, Flash deals, All deals, shop pages), the deal details page, the cart, checkout and reservations, and on the seller's products, listings and reservations. A product without a photo, and every rescue box, is shown without a picture area: there are no placeholder icons or automatic images. Low-data mode never downloads product photos. The demo products carry freely licensed photos from Wikimedia Commons, credited on the deal details page and in `db/product-images/CREDITS.md`.
 - Show / hide password (eye button) on every password field: login, admin login, both registration forms and the change-password form.
 - Notification centre with read/unread status, filters (All, Unread, Expiry alerts, Orders, Account) and "mark as read" per message or for all.
 
@@ -278,7 +278,7 @@ PBKDF2-HMAC-SHA256 password hashing; prepared statements only; all output escape
 - OTP is a development fallback (code shown on screen); no SMS is sent.
 - Online payment is simulated; no real payment gateway.
 - One photo per product (no gallery). Product details (name, prices) cannot be edited after creation; only the photo can be changed.
-- Rescue boxes have no product photo and keep their gift tile.
+- Rescue boxes have no photo of their own, so their cards (like products without a photo) show no image.
 - Shop opening hours are one daily range (no per-weekday hours or holidays) and are informational: pickup windows are still set per listing.
 - Rejecting a discount suggestion hides it until the next ladder step; there is no "never suggest" option.
 - The demo clock only moves forward; going back to real time does not un-expire items.

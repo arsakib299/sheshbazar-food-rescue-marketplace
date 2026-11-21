@@ -1,7 +1,7 @@
 # product_id	product name (must match)	file	source page	author	licence	licence URL
-1	Chicken Patty	001-chicken-patty.jpg	https://commons.wikimedia.org/wiki/File:Yank_Sing_Chicken_Curry_Puff_Pastry_(15271515224).jpg	Willis Lam	CC BY-SA 2.0	https://creativecommons.org/licenses/by-sa/2.0
+1	Chicken Patty	001-chicken-patty.jpg	https://commons.wikimedia.org/wiki/File:Homemade_Jamaican_patties.jpg	Lilpisomojado	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 2	Butter Bun (4 pcs)	002-butter-bun-4-pcs.jpg	https://commons.wikimedia.org/wiki/File:Japanese_milk_bread_as_buns,_homemade_-_Massachusetts.jpg	Daderot	CC0	http://creativecommons.org/publicdomain/zero/1.0/deed.en
-3	Chocolate Pastry	003-chocolate-pastry.jpg	https://commons.wikimedia.org/wiki/File:%D0%A7%D0%BE%D0%BA%D0%BE%D0%BB%D0%B0%D0%B4%D0%BD%D0%B0_%D0%BA%D0%BE%D1%86%D0%BA%D0%B0_,_%D0%BD%D0%B0_%D1%88%D0%B0%D1%80%D0%B5%D0%BD%D0%B0_%D0%BC%D0%B0%D1%81%D0%B0.jpg	Mihail Verbal	CC BY 4.0	https://creativecommons.org/licenses/by/4.0
+3	Chocolate Pastry	003-chocolate-pastry.jpg	https://commons.wikimedia.org/wiki/File:Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg	Daria YakovlevaMinor edits made by Subsidiary account	CC0	http://creativecommons.org/publicdomain/zero/1.0/deed.en
 4	Whole Wheat Bread	004-whole-wheat-bread.jpg	https://commons.wikimedia.org/wiki/File:Vegan_no-knead_whole_wheat_bread_loaf,_sliced,_September_2010.jpg	Veganbaking.net	CC BY-SA 2.0	https://creativecommons.org/licenses/by-sa/2.0
 5	Vegetable Puff	005-vegetable-puff.jpg	https://commons.wikimedia.org/wiki/File:Curry_turnovers_(3120531901).jpg	Joy	CC BY 2.0	https://creativecommons.org/licenses/by/2.0
 6	Fruit Cake Slice	006-fruit-cake-slice.jpg	https://commons.wikimedia.org/wiki/File:Slice_of_Christmas_cake_(11879724696).jpg	James Petts from London, England	CC BY-SA 2.0	https://creativecommons.org/licenses/by-sa/2.0
@@ -22,19 +22,19 @@
 21	Chicken Roll	021-chicken-roll.jpg	https://commons.wikimedia.org/wiki/File:Chicken-kathi-roll-recipe.jpg	Vivekpat30	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 22	Shingara (4 pcs)	022-shingara-4-pcs.jpg	https://commons.wikimedia.org/wiki/File:Singara_homemade.JPG	Hrishikes	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 23	Roshogolla 1 kg	023-roshogolla-1-kg.jpg	https://commons.wikimedia.org/wiki/File:Rasgulla.jpg	HrichikHv	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
-24	Kalojam 1 kg	024-kalojam-1-kg.jpg	https://commons.wikimedia.org/wiki/File:SWEET_KALO-JAM.JPG	Satadaldas1966	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
+24	Kalojam 1 kg	024-kalojam-1-kg.jpg	https://commons.wikimedia.org/wiki/File:Gulab_jamun_(Gibraltar,_November_2020).jpg	Cabeza2000	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 25	Mishti Doi 500 g	025-mishti-doi-500-g.jpg	https://commons.wikimedia.org/wiki/File:%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE_%E0%A6%AE%E0%A6%BF%E0%A6%B7%E0%A7%8D%E0%A6%9F%E0%A6%BF_%E0%A6%A6%E0%A6%87.jpg	Amana Hossain	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 26	Sandesh (10 pcs)	026-sandesh-10-pcs.jpg	https://commons.wikimedia.org/wiki/File:Sandesh_(confectionery),_popular_dessert_from_West_Bengal,_India,_photographed_by_Yogabrata_Chakraborty,_on_April_11,_2023.jpg	Billjones94	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 27	Puffed Rice (Muri) 500 g	027-puffed-rice-muri-500-g.jpg	https://commons.wikimedia.org/wiki/File:Muri_Bhatmas.jpg	Gaurav Dhwaj Khadka	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 28	Masoor Dal 1 kg	028-masoor-dal-1-kg.jpg	https://commons.wikimedia.org/wiki/File:Split_Red_Lentil.jpg	Sanjay Acharya	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
-31	Chicken Patty	031-chicken-patty.jpg	https://commons.wikimedia.org/wiki/File:Pastelitos_de_hojaldre_con_puerro_y_tofu_-_Vegan_leek_and_tofu_puff_pastry_(5592619766).jpg	Lablascovegmenu from London	CC BY 2.0	https://creativecommons.org/licenses/by/2.0
+31	Chicken Patty	031-chicken-patty.jpg	https://commons.wikimedia.org/wiki/File:Beef_patty_(2053394161).jpg	stu_spivack	CC BY-SA 2.0	https://creativecommons.org/licenses/by-sa/2.0
 32	Vegetable Sandwich	032-vegetable-sandwich.jpg	https://commons.wikimedia.org/wiki/File:Egg_Sandwich_001.jpg	Ocdp	CC0	http://creativecommons.org/publicdomain/zero/1.0/deed.en
 33	Butter Cookies (250 g)	033-butter-cookies-250-g.jpg	https://commons.wikimedia.org/wiki/File:Danish-butter-cookies-1032894.jpg	sdnet01	CC0	http://creativecommons.org/publicdomain/zero/1.0/deed.en
 34	Chocolate Muffin	034-chocolate-muffin.jpg	https://commons.wikimedia.org/wiki/File:Chocolate_muffin_-_Cosy_Cottage_2025-04-21.jpg	Andy Li	CC0	http://creativecommons.org/publicdomain/zero/1.0/deed.en
 35	Chicken Khichuri	035-chicken-khichuri.jpg	https://commons.wikimedia.org/wiki/File:Bhuna_Khichuri_with_Chicken,_Vegetables,_Chili,_and_Lemon.jpg	ANKAN	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 36	Beef Tehari	036-beef-tehari.jpg	https://commons.wikimedia.org/wiki/File:TEHARI_-_From_UTTAR_PRADESH.jpg	SigaMARS	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 37	Egg Fried Rice	037-egg-fried-rice.jpg	https://commons.wikimedia.org/wiki/File:Eggs_and_Green_peppers_fried_rice_(9123923411).jpg	Kakei.R	CC BY-SA 2.0	https://creativecommons.org/licenses/by-sa/2.0
-38	Singara (4 pcs)	038-singara-4-pcs.jpg	https://commons.wikimedia.org/wiki/File:Singara_with_sliced_onions_.jpg	Ferdous	CC BY-SA 3.0	https://creativecommons.org/licenses/by-sa/3.0
+38	Singara (4 pcs)	038-singara-4-pcs.jpg	https://commons.wikimedia.org/wiki/File:Singara_with_Sauce_packs_.jpg	Ferdous	CC BY-SA 3.0	https://creativecommons.org/licenses/by-sa/3.0
 39	Fresh Milk 1 L	039-fresh-milk-1-l.jpg	https://commons.wikimedia.org/wiki/File:Dairy_Crest_Semi_Skimmed_Milk_Bottle.jpg	Unisouth	CC BY 3.0	https://creativecommons.org/licenses/by/3.0
 40	Bananas (12 pcs)	040-bananas-12-pcs.jpg	https://commons.wikimedia.org/wiki/File:Goa,_India._Bananas_in_a_bunch.jpg	Fredericknoronha	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0
 41	Plain Yogurt 500 g	041-plain-yogurt-500-g.jpg	https://commons.wikimedia.org/wiki/File:Curd_India.jpg	Vivekdoshi11	CC BY-SA 4.0	https://creativecommons.org/licenses/by-sa/4.0

@@ -31,3 +31,12 @@ Baseline when the audit started: commit `c3118b7`, clean tree, :8080 PID 15080, 
 
 ## 5. Final report
 - [x] Written
+
+## 6. All Deals review (follow-up)
+- [x] "Audit Box" x3 = test data from site_e2e.sh (verified: created by test runs, no references) -> removed from QA only
+- [x] Other test leftovers removed from QA: 3 test products, 3 test shop images; curated Muri photo restored
+- [x] Rescue box gift placeholder removed (card + details page)
+- [x] 5 weak photos replaced (001, 003, 024, 031, 038); milk kept after review
+- [x] Shop-name wrap fix on cards
+- [x] deals_check.mjs 43/43 (with temporary photo-less product + box, removed afterwards); site_browser 605/605; product suites 100/100 + 39/39
+- [x] Test scripts clean up after themselves

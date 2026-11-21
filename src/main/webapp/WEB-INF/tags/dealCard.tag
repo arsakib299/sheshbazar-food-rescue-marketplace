@@ -6,16 +6,12 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <article class="deal-card">
-    <%-- Product photo when the seller (or the demo import) added one; rescue boxes keep their gift tile.
-         A product without a photo gets no picture area at all, and low-data mode never loads photos. --%>
-    <c:set var="photo" value="${l.hasImage and not lowData}"/>
-    <c:set var="media" value="${photo or l.rescueBox}"/>
+    <%-- Only a real product photo (seller upload or the demo import) gets a picture area. Products without a
+         photo and rescue boxes (no photo of their own) show no image and no placeholder; low-data mode loads none. --%>
+    <c:set var="media" value="${l.hasImage and not lowData}"/>
     <c:if test="${media}">
-        <div class="deal-media ${photo ? 'has-photo' : ''} cat-${l.category}">
-            <c:choose>
-                <c:when test="${photo}"><img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="" loading="lazy" decoding="async"></c:when>
-                <c:otherwise><i class="bi bi-gift placeholder-icon" aria-hidden="true"></i></c:otherwise>
-            </c:choose>
+        <div class="deal-media has-photo">
+            <img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="" loading="lazy" decoding="async">
             <c:if test="${l.discountPercent > 0}">
                 <span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span>
             </c:if>

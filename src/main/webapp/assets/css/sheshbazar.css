@@ -543,3 +543,9 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 .photo-credit { font-size: .75rem; color: var(--sb-text-muted); margin: .4rem .2rem 0; }
 .photo-credit a { color: inherit; }
 .photo-frame.photo-product { aspect-ratio: 4 / 3; }
+
+/* Long shop names wrap inside their own space instead of dropping below the shop icon. */
+.deal-card .deal-shop { flex-wrap: nowrap; align-items: baseline; }
+.deal-card .deal-shop > i { flex: none; }
+.deal-card .deal-shop > span:not(.visually-hidden) { min-width: 0; flex: 0 1 auto; overflow-wrap: anywhere; }
+.deal-card .deal-shop > span:not(:first-of-type) { flex: none; white-space: nowrap; }
