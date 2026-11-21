@@ -155,10 +155,11 @@ Requirements: JDK 17 or newer, Maven 3.9+, MySQL 8, Apache Tomcat 10.1.
    CREATE USER 'sheshbazar'@'localhost' IDENTIFIED BY 'choose-a-password';
    GRANT ALL PRIVILEGES ON sheshbazar.* TO 'sheshbazar'@'localhost';
    ```
-2. **Load schema and seed data**:
+2. **Load schema and seed data** (the last file adds the DIU-area demo shops):
    ```bash
    mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/schema.sql
    mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/seed.sql
+   mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/migrations/V3__diu_demo_shops.sql
    ```
 3. **Configure**: copy `db.properties.example` to `src/main/resources/db.properties` (git-ignored) and set the password. Environment variables `DB_URL`, `DB_USER`, `DB_PASSWORD`, `APP_DEV_MODE` override the file.
 4. **Build and test**:
@@ -202,8 +203,14 @@ Open <http://localhost:8080/>. MySQL data is kept in the `db-data` volume; schem
 | Customer | `sumaiya@sheshbazar.test` | *not published* | |
 | Customer | `arif@sheshbazar.test` | *not published* | |
 | Customer | `farhana@sheshbazar.test` | *not published* | 3 no-shows: Cash on Pickup turned off |
+| Demo seller (DIU area) | `demo.smartcitybakery@sheshbazar.test` | *not published* | Smart City Bakery (Demo), ~0.45 km from DIU |
+| Demo seller (DIU area) | `demo.campusbites@sheshbazar.test` | *not published* | Campus Bites Kitchen (Demo), ~0.5 km |
+| Demo seller (DIU area) | `demo.khaganfresh@sheshbazar.test` | *not published* | Khagan Bazar Fresh Grocery (Demo), ~1.1 km |
+| Demo seller (DIU area) | `demo.akranmishti@sheshbazar.test` | *not published* | Akran Bazar Mishti Ghar (Demo), ~2.6 km |
 
-Login also works with the mobile number. Seed data has 8 zones (including the Dhaka University TSC Gate campus zone), 28 products, 29 batches, 28 listings (2 Rescue Boxes) and expiry times relative to the moment the seed is loaded, so several items are always close to expiry. Re-run `db/seed.sql` to reset the demo.
+The four DIU-area demo shops come from `db/migrations/V3__diu_demo_shops.sql`: real OpenStreetMap points around Daffodil Smart City (Paragram - Khagan Bazar road, Sapphire Resort Road, Khagan Bazar, Akran Bazar), 15 products and discounted listings. It only adds rows, never changes existing ones, and is safe to repeat: the same day it adds nothing; on a later day it adds a fresh day's batches (older ones simply expire). Choose **Daffodil International University** as your location to see them.
+
+Login also works with the mobile number. Seed data has 8 zones (including the Dhaka University TSC Gate campus zone), 28 products, 29 batches, 28 listings (2 Rescue Boxes) and expiry times relative to the moment the seed is loaded, so several items are always close to expiry. Re-run `db/seed.sql` and then `db/migrations/V3__diu_demo_shops.sql` to reset the demo.
 
 ---
 
@@ -253,7 +260,7 @@ PBKDF2-HMAC-SHA256 password hashing; prepared statements only; all output escape
 - The demo clock only moves forward; going back to real time does not un-expire items.
 - Distance is straight-line (Haversine), not road distance.
 - Map search uses the public OpenStreetMap Nominatim service, which allows light use only; a busy deployment should use its own or a commercial geocoder (`GEOCODER_URL`). Without internet the map is unavailable, but zones still work.
-- The seed data has no shop near Daffodil International University yet, so choosing DIU shows no nearby deals.
+- The DIU-area demo shops are fictional (marked "(Demo)"); their batches expire like any others, so re-run migration V3 on a later day to refresh them.
 - The Docker setup was written and checked statically but was not run on the build machine (Docker was not installed there).
 
 ## Future scope

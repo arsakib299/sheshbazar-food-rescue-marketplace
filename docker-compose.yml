@@ -19,6 +19,7 @@ services:
       # Runs only on the very first start (empty volume): schema first, then seed data.
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./db/migrations/V3__diu_demo_shops.sql:/docker-entrypoint-initdb.d/03-diu-demo-shops.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
