@@ -1,6 +1,7 @@
 <%@ tag description="Shared page layout: head, navbar, flash, footer, bottom nav" pageEncoding="UTF-8" %>
 <%@ attribute name="title" required="true" description="i18n key for the page title" %>
 <%@ attribute name="active" required="false" description="Active navigation item" %>
+<%@ attribute name="map" required="false" type="java.lang.Boolean" description="Load the interactive map (location page only)" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -21,6 +22,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <c:if test="${map}">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+              integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+    </c:if>
     <link rel="stylesheet" href="${ctx}/assets/css/sheshbazar.css?v=${assetVersion}">
 </head>
 <body class="${customerNav ? 'has-bottom-nav' : ''}" data-server-now="${nowMillis}"
@@ -54,16 +59,28 @@
 </footer>
 <c:if test="${customerNav}">
     <nav class="sb-bottom-nav" aria-label="<fmt:message key='nav.mobile'/>">
-        <a href="${ctx}/home" class="${active == 'home' ? 'active' : ''}"><i class="bi bi-house" aria-hidden="true"></i><fmt:message key="nav.home"/></a>
-        <a href="${ctx}/deals" class="${active == 'deals' ? 'active' : ''}"><i class="bi bi-search" aria-hidden="true"></i><fmt:message key="nav.deals"/></a>
-        <a href="${ctx}/cart" class="${active == 'cart' ? 'active' : ''}"><i class="bi bi-bag" aria-hidden="true"></i><fmt:message key="nav.cart"/>
+        <a href="${ctx}/home" class="${active == 'home' ? 'active' : ''}" ${active == 'home' ? 'aria-current="page"' : ''}><i class="bi bi-house" aria-hidden="true"></i><fmt:message key="nav.home"/></a>
+        <a href="${ctx}/deals" class="${active == 'deals' ? 'active' : ''}" ${active == 'deals' ? 'aria-current="page"' : ''}><i class="bi bi-search" aria-hidden="true"></i><fmt:message key="nav.deals"/></a>
+        <a href="${ctx}/cart" class="${active == 'cart' ? 'active' : ''}" ${active == 'cart' ? 'aria-current="page"' : ''}><i class="bi bi-bag" aria-hidden="true"></i><fmt:message key="nav.cart"/>
             <c:if test="${cartCount > 0}"><span class="sb-count">${cartCount}</span></c:if></a>
-        <a href="${ctx}/customer/orders" class="${active == 'orders' ? 'active' : ''}"><i class="bi bi-receipt" aria-hidden="true"></i><fmt:message key="nav.orders"/></a>
-        <a href="${ctx}/customer/account" class="${active == 'account' ? 'active' : ''}"><i class="bi bi-person" aria-hidden="true"></i><fmt:message key="nav.account"/></a>
+        <a href="${ctx}/customer/orders" class="${active == 'orders' ? 'active' : ''}" ${active == 'orders' ? 'aria-current="page"' : ''}><i class="bi bi-receipt" aria-hidden="true"></i><fmt:message key="nav.orders"/></a>
+        <c:choose>
+            <c:when test="${empty me}">
+                <a href="${ctx}/login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><fmt:message key="nav.login"/></a>
+            </c:when>
+            <c:otherwise>
+                <a href="${ctx}/customer/account" class="${active == 'account' ? 'active' : ''}" ${active == 'account' ? 'aria-current="page"' : ''}><i class="bi bi-person" aria-hidden="true"></i><fmt:message key="nav.account"/></a>
+            </c:otherwise>
+        </c:choose>
     </nav>
 </c:if>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 <script src="${ctx}/assets/js/app.js?v=${assetVersion}"></script>
+<c:if test="${map}">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+    <script src="${ctx}/assets/js/location-map.js?v=${assetVersion}"></script>
+</c:if>
 </body>
 </html>

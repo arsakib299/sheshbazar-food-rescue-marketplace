@@ -1,5 +1,11 @@
 <t:page title="checkout.title" active="cart">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+    <nav aria-label="breadcrumb" class="mt-2">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="${ctx}/cart"><fmt:message key="cart.heading"/></a></li>
+            <li class="breadcrumb-item active" aria-current="page"><fmt:message key="checkout.title"/></li>
+        </ol>
+    </nav>
     <h1 class="mt-2"><fmt:message key="checkout.heading"/></h1>
     <c:choose>
         <c:when test="${not view.checkoutReady}">

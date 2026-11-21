@@ -18,13 +18,19 @@ public class LoginServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (redirectIfLoggedIn(req, resp)) {
+            return;
+        }
         req.setAttribute("next", safeNext(req.getParameter("next"), ""));
-        req.setAttribute("as", "SELLER".equals(req.getParameter("as")) ? "SELLER" : "CUSTOMER");
+        req.setAttribute("as", loginMode(req));
         render(req, resp, "auth/login");
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (redirectIfLoggedIn(req, resp)) {
+            return;
+        }
         try {
             User user = app().authService().login(req.getParameter("identifier"), req.getParameter("password"),
                     EnumSet.of(Role.CUSTOMER, Role.SELLER));
@@ -35,8 +41,17 @@ public class LoginServlet extends BaseServlet {
             req.setAttribute("loginError", e);
             req.setAttribute("identifier", req.getParameter("identifier"));
             req.setAttribute("next", safeNext(req.getParameter("next"), ""));
+            req.setAttribute("as", loginMode(req));
             resp.setStatus(401);
             render(req, resp, "auth/login");
         }
+    }
+
+    /**
+     * Display mode only (seller heading vs customer heading). It never influences authentication:
+     * the account's role comes from the database.
+     */
+    private static String loginMode(HttpServletRequest req) {
+        return "SELLER".equals(req.getParameter("as")) ? "SELLER" : "CUSTOMER";
     }
 }

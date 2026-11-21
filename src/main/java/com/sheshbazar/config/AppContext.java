@@ -34,6 +34,7 @@ import com.sheshbazar.service.CartService;
 import com.sheshbazar.service.CatalogService;
 import com.sheshbazar.service.CustomerAccountService;
 import com.sheshbazar.service.DemoClockService;
+import com.sheshbazar.service.GeoService;
 import com.sheshbazar.service.DiscountService;
 import com.sheshbazar.service.ExpiryScanService;
 import com.sheshbazar.service.ListingService;
@@ -98,6 +99,7 @@ public final class AppContext implements AutoCloseable {
     private final AdminService adminService;
     private final NotificationService notificationService;
     private final DemoClockService demoClockService;
+    private final GeoService geoService;
 
     public AppContext(AppConfig config) {
         this.config = config;
@@ -143,6 +145,8 @@ public final class AppContext implements AutoCloseable {
         SellabilityChecker sellability = new SellabilityChecker(settingsService);
         this.marketplaceService = new MarketplaceService(listings, shops, sellability, settingsService, clock);
         this.cartService = new CartService(listings, sellability, clock);
+        this.geoService = new GeoService(zones, marketplaceService, config.geocoderUrl(), config.geocoderUserAgent(),
+                Clock.systemUTC());
         this.orderService = new OrderService(listings, orders, users, shopService, new StockReserver(batches, listings),
                 sellability, settingsService, notifier, tx, clock);
         this.customerAccountService = new CustomerAccountService(orderService, locationService);
@@ -214,6 +218,10 @@ public final class AppContext implements AutoCloseable {
 
     public NotificationService notificationService() {
         return notificationService;
+    }
+
+    public GeoService geoService() {
+        return geoService;
     }
 
     public DemoClockService demoClockService() {

@@ -18,12 +18,18 @@ public class AdminLoginServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (redirectIfLoggedIn(req, resp)) {
+            return;
+        }
         req.setAttribute("next", safeNext(req.getParameter("next"), ""));
         render(req, resp, "auth/admin-login");
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (redirectIfLoggedIn(req, resp)) {
+            return;
+        }
         try {
             User user = app().authService().login(req.getParameter("identifier"), req.getParameter("password"),
                     EnumSet.of(Role.ADMIN));

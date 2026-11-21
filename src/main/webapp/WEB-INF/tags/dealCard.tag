@@ -35,13 +35,21 @@
             <span class="text-muted"><fmt:message key="deal.left"><fmt:param value="${l.stock}"/></fmt:message></span>
         </div>
         <div class="deal-actions">
-            <form method="post" action="${ctx}/cart">
-                <t:csrf/>
-                <input type="hidden" name="action" value="add">
-                <input type="hidden" name="listingId" value="${l.id}">
-                <input type="hidden" name="qty" value="1">
-                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-bag-plus" aria-hidden="true"></i><fmt:message key="deal.reserve"/></button>
-            </form>
+            <c:choose>
+                <%-- Only guests and customers can reserve; the server also rejects cart requests from other roles. --%>
+                <c:when test="${empty me or me.customer}">
+                    <form method="post" action="${ctx}/cart">
+                        <t:csrf/>
+                        <input type="hidden" name="action" value="add">
+                        <input type="hidden" name="listingId" value="${l.id}">
+                        <input type="hidden" name="qty" value="1">
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-bag-plus" aria-hidden="true"></i><fmt:message key="deal.reserve"/></button>
+                    </form>
+                </c:when>
+                <c:otherwise>
+                    <a class="btn btn-outline-primary w-100" href="${ctx}/listing?id=${l.id}"><i class="bi bi-eye" aria-hidden="true"></i><fmt:message key="deal.view"/></a>
+                </c:otherwise>
+            </c:choose>
         </div>
     </div>
 </article>

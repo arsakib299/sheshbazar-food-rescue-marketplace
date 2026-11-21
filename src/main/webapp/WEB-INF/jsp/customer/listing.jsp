@@ -58,6 +58,9 @@
                 <dd class="mb-0"><fmt:message key="listingPage.cancellationText"/></dd>
             </dl>
 
+            <c:if test="${not empty me and not me.customer}">
+                <p class="small text-muted"><i class="bi bi-info-circle" aria-hidden="true"></i> <fmt:message key="deal.staffNote"/></p>
+            </c:if>
             <c:if test="${available and (empty me or me.customer)}">
                 <form method="post" action="${ctx}/cart" class="sticky-action">
                     <t:csrf/>

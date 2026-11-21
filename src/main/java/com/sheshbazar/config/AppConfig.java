@@ -58,6 +58,16 @@ public final class AppConfig {
         return Boolean.parseBoolean(get("APP_SECURE_COOKIES", "app.secureCookies", "false"));
     }
 
+    /** Base URL of the Nominatim-compatible geocoder used by the location map (place search, reverse lookup). */
+    public String geocoderUrl() {
+        return get("GEOCODER_URL", "geocoder.url", "https://nominatim.openstreetmap.org");
+    }
+
+    /** Identifies the app to the geocoder, as its usage policy requires. Contains no personal data. */
+    public String geocoderUserAgent() {
+        return get("GEOCODER_USER_AGENT", "geocoder.userAgent", "SheshBazar/1.0 (university food-rescue demo)");
+    }
+
     public int scannerIntervalSeconds() {
         return Integer.parseInt(get("APP_SCANNER_SECONDS", "app.scannerSeconds", "30"));
     }

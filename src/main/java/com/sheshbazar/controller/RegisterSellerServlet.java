@@ -21,6 +21,9 @@ public class RegisterSellerServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (redirectIfLoggedIn(req, resp)) {
+            return;
+        }
         prepare(req);
         render(req, resp, VIEW);
     }
@@ -32,6 +35,9 @@ public class RegisterSellerServlet extends BaseServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (redirectIfLoggedIn(req, resp)) {
+            return;
+        }
         Map<String, String> values = form(req, FIELDS);
         try {
             Seller seller = app().authService().registerSeller(values);

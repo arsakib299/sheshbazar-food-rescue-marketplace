@@ -1,5 +1,12 @@
 <t:page title="relist.title" active="listings">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+    <nav aria-label="breadcrumb" class="mt-2">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="${ctx}/seller/listings"><fmt:message key="listings.heading"/></a></li>
+            <li class="breadcrumb-item"><a href="${ctx}/seller/listing?id=${template.id}"><c:out value="${template.title}"/></a></li>
+            <li class="breadcrumb-item active" aria-current="page"><fmt:message key="relist.title"/></li>
+        </ol>
+    </nav>
     <div class="row justify-content-center">
         <div class="col-12 mw-form">
             <h1 class="mt-2"><i class="bi bi-arrow-repeat text-brand" aria-hidden="true"></i> <fmt:message key="relist.heading"/></h1>

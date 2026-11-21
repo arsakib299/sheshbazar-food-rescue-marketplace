@@ -49,8 +49,10 @@ CREATE TABLE zones (
     name_bn   VARCHAR(100) NOT NULL,
     type      ENUM('CAMPUS','MARKET','NEIGHBOURHOOD') NOT NULL,
     district  VARCHAR(60) NOT NULL,
+    locality  VARCHAR(150) NULL,
     lat       DECIMAL(9,6) NOT NULL,
     lon       DECIMAL(9,6) NOT NULL,
+    popular   BOOLEAN NOT NULL DEFAULT FALSE,
     KEY idx_zones_coords (lat, lon)
 ) ENGINE=InnoDB;
 

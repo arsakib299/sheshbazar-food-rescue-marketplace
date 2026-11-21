@@ -69,3 +69,9 @@ README.md (description, features, stack, architecture diagram, OOP concept map, 
 ## Known limitations
 - Docker files not executed on the build machine (Docker not installed).
 - OTP and online payment are simulated; no image upload; one pickup window per listing; straight-line distances.
+
+## Improvement round: navigation, location and search (after Phase 7)
+- Navigation: admin navbar collapses below 1200 px (no overflow 992-1400 px); role-based Reserve vs "View deal" (server still rejects cart/checkout for sellers and admins); logged-in users are redirected away from login/register pages with "You are already logged in"; seller login mode survives a failed attempt; admin logout goes to /admin-login; breadcrumbs on Rescue Box, Relist, Checkout, Shop pages and a Back link on Location; `aria-current` on active navigation items and the bell; guest bottom bar shows "Log in".
+- Location: Daffodil International University zone (coordinates from OpenStreetMap way 587828519 via Nominatim: 23.879092, 90.321482), `zones.locality` and `zones.popular` columns with migration `db/migrations/V2__zone_locality_popular_diu.sql` (applied to the local DB without touching other data), popular-place chips, search by acronym ("DIU").
+- Interactive map (Leaflet 1.9.4 + OpenStreetMap tiles, SRI-pinned): place search, click/drag pin, current location, reverse-geocoded address, nearby zones and shops with live deal counts; geocoding proxied by `GeoService` (/api/geo/search|reverse|nearby) with 1 req/s throttle, cache and identifying User-Agent; CSP widened only for `img-src https://tile.openstreetmap.org`. Low-data mode loads the map only on request.
+- Verified: 98 unit tests, link crawl for all roles, 360-1400 px layout checks, a scripted browser run of search -> pick -> map click -> save.

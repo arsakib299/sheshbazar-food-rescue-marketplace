@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/** Choose where to browse: a zone (main path), browser GPS, or a saved place. Works for guests too. */
+/** Choose where to browse: a zone (main path), a point on the map, browser GPS, or a saved place. Works for guests too. */
 @WebServlet("/location")
 public class LocationServlet extends BaseServlet {
 
@@ -19,6 +19,7 @@ public class LocationServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         SessionUser user = currentUser(req);
         req.setAttribute("zones", app().locationService().zones());
+        req.setAttribute("popular", app().locationService().popularZones());
         if (user != null && user.isCustomer()) {
             req.setAttribute("saved", app().locationService().savedLocations(user.getId()));
         }
@@ -34,6 +35,8 @@ public class LocationServlet extends BaseServlet {
             LocationContext loc;
             switch (mode == null ? "" : mode) {
                 case "gps" -> loc = app().locationService().fromGps(req.getParameter("lat"), req.getParameter("lon"));
+                case "map" -> loc = app().locationService().fromMap(req.getParameter("lat"), req.getParameter("lon"),
+                        req.getParameter("label"));
                 case "saved" -> {
                     SessionUser user = currentUser(req);
                     LocationLabel label = enumParam(req, "label", LocationLabel.class);

@@ -30,6 +30,10 @@ INSERT INTO zones (id, name, name_bn, type, district, lat, lon) VALUES
 (6, 'Mirpur 10', 'মিরপুর ১০', 'NEIGHBOURHOOD', 'Dhaka', 23.806900, 90.368700),
 (7, 'Gulshan 1', 'গুলশান ১', 'NEIGHBOURHOOD', 'Dhaka', 23.780600, 90.416300),
 (8, 'Uttara Sector 7', 'উত্তরা সেক্টর ৭', 'NEIGHBOURHOOD', 'Dhaka', 23.869300, 90.396700);
+-- Daffodil International University: coordinates from OpenStreetMap way 587828519 (Nominatim).
+INSERT INTO zones (id, name, name_bn, type, district, locality, lat, lon, popular) VALUES
+(9, 'Daffodil International University', 'ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি', 'CAMPUS', 'Dhaka', 'Daffodil Smart City, Birulia, Savar', 23.879092, 90.321482, TRUE);
+UPDATE zones SET popular = TRUE WHERE id = 1;
 
 INSERT INTO users (id, role, full_name, email, mobile, password_hash, mobile_verified, active, created_at) VALUES
 (1, 'ADMIN', 'Platform Admin', 'admin@sheshbazar.test', '01700000000', 'pbkdf2$210000$1VtYFX0zkNU3Qkfv5R+0gQ==$Qkr76mnhEwq6kCrbEThNP2tEzzSYa4cfJWV1IrekWe0=', TRUE, TRUE, @now - INTERVAL 43200 MINUTE),

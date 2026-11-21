@@ -15,7 +15,7 @@ public class SecurityHeadersFilter extends HttpFilter {
             "script-src 'self' https://cdn.jsdelivr.net",
             "style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
-            "img-src 'self' data:",
+            "img-src 'self' data: https://tile.openstreetmap.org",
             "connect-src 'self'",
             "form-action 'self'",
             "frame-ancestors 'none'",

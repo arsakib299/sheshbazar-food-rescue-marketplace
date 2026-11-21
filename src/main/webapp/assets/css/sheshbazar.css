@@ -436,3 +436,36 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
   .deal-media { aspect-ratio: 16 / 7; }
   .deal-media .placeholder-icon { font-size: 2rem; }
 }
+
+/* Navigation: one-line labels, active icon buttons */
+.sb-navbar .nav-link { white-space: nowrap; }
+.sb-icon-btn.active { background: var(--sb-green-50); color: var(--sb-green-700); }
+.sb-icon-btn:focus-visible { outline: 3px solid var(--sb-orange-600); outline-offset: 2px; }
+.sb-bottom-nav a:focus-visible { outline-offset: -3px; }
+
+/* Breadcrumb trail used on secondary pages */
+.breadcrumb { --bs-breadcrumb-divider-color: var(--sb-text-muted); flex-wrap: wrap; }
+.breadcrumb a { color: var(--sb-green-700); }
+.back-link { display: inline-flex; align-items: center; gap: .3rem; min-height: var(--sb-tap); font-weight: 600; text-decoration: none; }
+
+/* Location map picker */
+.map-box { height: 360px; border-radius: var(--sb-radius); border: 1px solid var(--sb-border); overflow: hidden; z-index: 0; }
+@media (max-width: 575.98px) { .map-box { height: 300px; } }
+.map-box-idle { height: 120px; background: var(--sb-surface-2); }
+.map-pin { color: var(--sb-orange-700); font-size: 34px; line-height: 1; text-shadow: 0 2px 4px rgba(0, 0, 0, .3); }
+.map-dot-wrap { background: none; border: 0; }
+.map-dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+  font-size: 12px; font-weight: 800; color: #fff; box-shadow: var(--sb-shadow-sm); }
+.map-dot-shop { background: var(--sb-orange-700); }
+.map-dot-zone { background: var(--sb-green-600); width: 18px; height: 18px; margin: 5px; }
+.map-results { display: grid; gap: .25rem; }
+.map-result { display: block; width: 100%; text-align: left; background: var(--sb-surface); border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius-sm); padding: .5rem .75rem; min-height: var(--sb-tap); color: var(--sb-text); text-decoration: none; }
+.map-result:hover { border-color: var(--sb-green-600); }
+.pick-panel { background: var(--sb-green-50); border: 1px solid var(--sb-green-100); border-radius: var(--sb-radius); padding: .75rem; }
+.leaflet-container { font-family: var(--sb-font); }
+/* Admin menu (7 items) just fits at 1200-1399px: slightly tighter link spacing there. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .navbar-expand-xl .navbar-nav .nav-link { padding-left: .4rem; padding-right: .4rem; }
+}
+.sb-chip-place { height: auto; min-height: var(--sb-tap); padding: .4rem 1rem; text-align: left; border-radius: var(--sb-radius); line-height: 1.3; }

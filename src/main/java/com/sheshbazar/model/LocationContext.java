@@ -6,7 +6,7 @@ import java.io.Serializable;
 public record LocationContext(Long zoneId, String zoneName, String zoneNameBn, GeoPoint point, Source source)
         implements Serializable {
 
-    public enum Source { ZONE, GPS, SAVED }
+    public enum Source { ZONE, GPS, SAVED, MAP }
 
     public static LocationContext ofZone(Zone zone, Source source) {
         return new LocationContext(zone.getId(), zone.getName(), zone.getNameBn(), zone.getCenter(), source);
@@ -25,6 +25,6 @@ public record LocationContext(Long zoneId, String zoneName, String zoneNameBn, G
     }
 
     public boolean isGps() {
-        return source == Source.GPS;
+        return source == Source.GPS || source == Source.MAP;
     }
 }

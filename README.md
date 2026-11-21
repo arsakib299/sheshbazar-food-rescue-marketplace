@@ -15,7 +15,7 @@ This is a solo university Java OOP course project.
 **Customers** (guests can browse; login is needed to reserve)
 - Home page: location selector, search, category chips, nearby deals, expiring soon, flash deals (40 % off or more), Rescue Boxes and popular stores.
 - Search with filters (category, single item or Rescue Box, distance 1 / 3 / 5 / 10 km) and sorting (nearest, highest discount, expiring soonest).
-- Location by zone (campus gate, market, neighbourhood), browser GPS, or saved places (Home, University, Office).
+- Location by zone (campus gate, market, neighbourhood), one-click popular places (including Daffodil International University, Daffodil Smart City, Birulia, Savar), saved places (Home, University, Office), or an **interactive OpenStreetMap map**: search real places and addresses, click or drag a pin, use the browser's current location, see the address of the pin and the nearest pickup zones and shops with live deals.
 - Product page with live countdown, regular and discounted price, pickup window, shop address and cancellation rule.
 - Cart, then a 15-minute reservation hold. Payment by Cash on Pickup or simulated online payment. 6-digit pickup code.
 - Order history, savings tracker (completed pickups only), reports about wrong expiry or unsafe food.
@@ -133,7 +133,7 @@ Each use is also marked in the source with a one-line comment naming the concept
 | Table | Purpose |
 |-------|---------|
 | `users`, `customers`, `sellers` | one user table with a role column, plus role-specific columns |
-| `shops`, `zones`, `saved_locations` | shops with coordinates, named pickup zones, customer saved places |
+| `shops`, `zones`, `saved_locations` | shops with coordinates, named pickup zones (with locality and a "popular" flag), customer saved places |
 | `products`, `batches` | a product has many batches (quantity, expiry, status); index on `expiry_at` |
 | `listings` | single items and Rescue Boxes; `sell_until` already includes the food-safety cap and stop-selling buffer; index on `(shop_id, status)` |
 | `discount_rules` | history of every seller discount decision |
@@ -166,6 +166,14 @@ Requirements: JDK 17 or newer, Maven 3.9+, MySQL 8, Apache Tomcat 10.1.
    mvn clean package
    ```
 5. **Deploy**: copy `target/sheshbazar.war` to Tomcat's `webapps/ROOT.war` and start Tomcat. Open <http://localhost:8080/>.
+
+**Upgrading an existing database** (created before the map/DIU update): run the non-destructive migration once. It adds two zone columns and the DIU zone and is safe to repeat:
+```bash
+mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/migrations/V2__zone_locality_popular_diu.sql
+```
+Existing Docker volumes need the same file: `docker compose exec -T db mysql -uroot -p sheshbazar < db/migrations/V2__zone_locality_popular_diu.sql`.
+
+**Map and place search** need internet access. Map tiles come from `tile.openstreetmap.org`; place search and addresses go through the app's own `/api/geo/*` endpoints to OpenStreetMap Nominatim (throttled to 1 request/second, cached, identified by `GEOCODER_USER_AGENT`). Point `GEOCODER_URL` at another Nominatim-compatible service for heavier use.
 
 ## Running with Docker
 
@@ -244,6 +252,8 @@ PBKDF2-HMAC-SHA256 password hashing; prepared statements only; all output escape
 - Rejecting a discount suggestion hides it until the next ladder step; there is no "never suggest" option.
 - The demo clock only moves forward; going back to real time does not un-expire items.
 - Distance is straight-line (Haversine), not road distance.
+- Map search uses the public OpenStreetMap Nominatim service, which allows light use only; a busy deployment should use its own or a commercial geocoder (`GEOCODER_URL`). Without internet the map is unavailable, but zones still work.
+- The seed data has no shop near Daffodil International University yet, so choosing DIU shows no nearby deals.
 - The Docker setup was written and checked statically but was not run on the build machine (Docker was not installed there).
 
 ## Future scope

@@ -19,11 +19,17 @@ public class RegisterCustomerServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (redirectIfLoggedIn(req, resp)) {
+            return;
+        }
         render(req, resp, VIEW);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (redirectIfLoggedIn(req, resp)) {
+            return;
+        }
         Map<String, String> values = form(req, FIELDS);
         try {
             Customer customer = app().authService().registerCustomer(values);

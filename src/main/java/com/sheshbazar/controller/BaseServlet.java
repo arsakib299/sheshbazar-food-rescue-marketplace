@@ -58,6 +58,20 @@ public abstract class BaseServlet extends HttpServlet {
         CsrfFilter.rotate(session);
     }
 
+    /**
+     * Login and register pages are for guests only: a logged-in user is sent to the home page of the role
+     * stored in their server-side session. Returns true if a redirect was sent.
+     */
+    protected boolean redirectIfLoggedIn(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        SessionUser user = currentUser(req);
+        if (user == null) {
+            return false;
+        }
+        flash(req, "info", "flash.alreadyLoggedIn");
+        redirect(req, resp, user.getHomePath());
+        return true;
+    }
+
     /** Only same-site relative paths are accepted as a post-login target (no open redirects). */
     protected static String safeNext(String next, String fallback) {
         if (next == null || !next.startsWith("/") || next.startsWith("//") || next.contains("\\")) {

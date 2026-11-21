@@ -1,5 +1,11 @@
 <t:page title="box.title" active="listings">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+    <nav aria-label="breadcrumb" class="mt-2">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="${ctx}/seller/listings"><fmt:message key="listings.heading"/></a></li>
+            <li class="breadcrumb-item active" aria-current="page"><fmt:message key="box.title"/></li>
+        </ol>
+    </nav>
     <div class="row justify-content-center">
         <div class="col-12 col-lg-8">
             <h1 class="mt-2"><i class="bi bi-gift text-accent" aria-hidden="true"></i> <fmt:message key="box.heading"/></h1>

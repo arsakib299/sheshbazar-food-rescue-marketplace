@@ -25,13 +25,13 @@ public class JdbcZoneRepository extends JdbcSupport implements ZoneRepository {
 
     @Override
     public List<Zone> findAll() {
-        return query("SELECT * FROM zones ORDER BY FIELD(type, 'CAMPUS', 'MARKET', 'NEIGHBOURHOOD'), name",
+        return query("SELECT * FROM zones ORDER BY popular DESC, FIELD(type, 'CAMPUS', 'MARKET', 'NEIGHBOURHOOD'), name",
                 JdbcZoneRepository::map);
     }
 
     static Zone map(ResultSet rs) throws SQLException {
         return new Zone(rs.getLong("id"), rs.getString("name"), rs.getString("name_bn"),
-                enumOf(ZoneType.class, rs, "type"), rs.getString("district"),
-                new GeoPoint(rs.getDouble("lat"), rs.getDouble("lon")));
+                enumOf(ZoneType.class, rs, "type"), rs.getString("district"), rs.getString("locality"),
+                new GeoPoint(rs.getDouble("lat"), rs.getDouble("lon")), rs.getBoolean("popular"));
     }
 }

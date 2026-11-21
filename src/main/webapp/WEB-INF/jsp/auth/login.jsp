@@ -12,6 +12,7 @@
                 <form method="post" action="${pageContext.request.contextPath}/login" novalidate>
                     <t:csrf/>
                     <input type="hidden" name="next" value="<c:out value='${next}'/>">
+                    <input type="hidden" name="as" value="<c:out value='${as}'/>">
                     <t:field name="identifier" label="login.identifier" value="${identifier}" required="true"
                              autocomplete="username" hint="login.identifierHint"/>
                     <t:field name="password" label="field.password" type="password" required="true" autocomplete="current-password"/>
