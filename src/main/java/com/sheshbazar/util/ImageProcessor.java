@@ -1,7 +1,6 @@
 package com.sheshbazar.util;
 
 import com.sheshbazar.exception.BusinessException;
-import com.sheshbazar.model.ShopImageKind;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
@@ -37,7 +36,25 @@ public final class ImageProcessor {
     public record Result(byte[] data, String contentType, int width, int height) {
     }
 
-    public static Result process(byte[] upload, ShopImageKind kind) {
+    /** Product photos: scaled to fit 1200 x 900, not cropped (pages crop them with CSS object-fit). */
+    public static final ImageTarget PRODUCT = new ImageTarget() {
+        @Override
+        public int getMaxWidth() {
+            return 1200;
+        }
+
+        @Override
+        public int getMaxHeight() {
+            return 900;
+        }
+
+        @Override
+        public boolean isSquareCrop() {
+            return false;
+        }
+    };
+
+    public static Result process(byte[] upload, ImageTarget kind) {
         if (upload == null || upload.length == 0) {
             throw new BusinessException("error.image.missing");
         }
@@ -101,7 +118,7 @@ public final class ImageProcessor {
         }
     }
 
-    static BufferedImage resize(BufferedImage src, ShopImageKind kind) {
+    static BufferedImage resize(BufferedImage src, ImageTarget kind) {
         int sx = 0;
         int sy = 0;
         int sw = src.getWidth();

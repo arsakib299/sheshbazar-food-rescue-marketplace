@@ -14,6 +14,9 @@
                                 <strong><c:out value="${o.shopName}"/></strong>
                                 <div class="small text-muted"><fmt:message key="order.number"><fmt:param value="${o.id}"/></fmt:message> · ${sb:dateTime(o.createdAt)}</div>
                                 <div class="small"><c:forEach items="${o.items}" var="i" varStatus="st">${i.quantity} × <c:out value="${i.title}"/><c:if test="${not st.last}">, </c:if></c:forEach></div>
+                                <c:set var="anyPhoto" value="${false}"/>
+                                <c:forEach items="${o.items}" var="i"><c:if test="${i.hasImage}"><c:set var="anyPhoto" value="${true}"/></c:if></c:forEach>
+                                <c:if test="${anyPhoto and not lowData}"><div class="d-flex gap-1 flex-wrap mt-2"><c:forEach items="${o.items}" var="i" end="3"><t:thumb productId="${i.imageProductId}" version="${i.imageVersion}" size="sm"/></c:forEach></div></c:if>
                             </div>
                             <div class="text-end">
                                 <t:status value="${o.status}" prefix="status.order"/>

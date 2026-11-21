@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS sheshbazar CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 USE sheshbazar;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS shop_images, saved_locations, settings, audit_log, reports, alert_log, notifications,
+DROP TABLE IF EXISTS product_images, shop_images, saved_locations, settings, audit_log, reports, alert_log, notifications,
     order_items, orders, discount_rules, listings, batches, products, shops, zones,
     sellers, customers, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -104,6 +104,21 @@ CREATE TABLE products (
     KEY idx_products_shop (shop_id, active),
     CONSTRAINT fk_products_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
     CONSTRAINT chk_products_price CHECK (original_price > 0 AND floor_price >= 0 AND floor_price <= original_price)
+) ENGINE=InnoDB;
+
+CREATE TABLE product_images (
+    product_id    BIGINT NOT NULL,
+    content_type  VARCHAR(30) NOT NULL,
+    data          MEDIUMBLOB NOT NULL,
+    byte_size     INT NOT NULL,
+    source_url    VARCHAR(500) NULL,   -- attribution, only for imported freely licensed photos
+    credit        VARCHAR(300) NULL,
+    license       VARCHAR(80) NULL,
+    license_url   VARCHAR(300) NULL,
+    updated_at    DATETIME(3) NOT NULL,
+    PRIMARY KEY (product_id),
+    CONSTRAINT fk_product_images_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    CONSTRAINT chk_product_images_size CHECK (byte_size > 0 AND byte_size <= 2097152)
 ) ENGINE=InnoDB;
 
 CREATE TABLE batches (

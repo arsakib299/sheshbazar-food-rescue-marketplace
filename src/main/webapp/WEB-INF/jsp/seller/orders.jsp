@@ -41,7 +41,7 @@
                         <c:forEach items="${orders}" var="o">
                             <tr>
                                 <td><strong>#${o.id}</strong><div class="small text-muted"><c:out value="${o.customerName}"/></div></td>
-                                <td class="small"><c:forEach items="${o.items}" var="i" varStatus="s">${i.quantity} × <c:out value="${i.title}"/><c:if test="${not s.last}"><br></c:if></c:forEach></td>
+                                <td class="small"><c:forEach items="${o.items}" var="i" varStatus="s"><div class="prod-line ${s.last ? '' : 'mb-1'}"><t:thumb productId="${i.imageProductId}" version="${i.imageVersion}" size="sm"/><span>${i.quantity} × <c:out value="${i.title}"/></span></div></c:forEach></td>
                                 <td class="small nowrap">${sb:time(o.pickupWindow.start)}–${sb:time(o.pickupWindow.end)}
                                     <div class="text-muted">${sb:dateTime(o.pickupWindow.start)}</div></td>
                                 <td class="nowrap"><strong>${o.total}</strong>

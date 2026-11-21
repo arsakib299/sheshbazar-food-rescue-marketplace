@@ -10,6 +10,9 @@ public class OrderItem {
     private int quantity;
     private Money unitPrice;
     private Money originalUnitPrice;
+    /** Photo of the product behind the listing, for display only; version 0 means no photo. */
+    private long imageProductId;
+    private long imageVersion;
 
     public OrderItem() {
     }
@@ -95,5 +98,22 @@ public class OrderItem {
 
     public void setOriginalUnitPrice(Money originalUnitPrice) {
         this.originalUnitPrice = originalUnitPrice;
+    }
+
+    public long getImageProductId() {
+        return imageProductId;
+    }
+
+    public long getImageVersion() {
+        return imageVersion;
+    }
+
+    public boolean isHasImage() {
+        return imageVersion > 0 && imageProductId > 0;
+    }
+
+    public void setImage(long productId, long version) {
+        this.imageProductId = productId;
+        this.imageVersion = version;
     }
 }

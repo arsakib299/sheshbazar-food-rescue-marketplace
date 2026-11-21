@@ -3,6 +3,7 @@ USE sheshbazar;
 SET @now = UTC_TIMESTAMP(3);
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE shop_images;
+TRUNCATE TABLE product_images;
 TRUNCATE TABLE saved_locations;
 TRUNCATE TABLE audit_log;
 TRUNCATE TABLE reports;

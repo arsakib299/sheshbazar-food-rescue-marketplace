@@ -37,13 +37,16 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
                    b.status AS b_status, b.created_at AS b_created,
                    sh.name AS shop_name, sh.address AS shop_address, sh.area AS shop_area, sh.category AS shop_category,
                    sh.lat AS shop_lat, sh.lon AS shop_lon, sh.zone_id AS shop_zone, sh.seller_id AS shop_seller,
-                   z.name AS zone_name, se.status AS seller_status
+                   z.name AS zone_name, se.status AS seller_status,
+                   pi.updated_at AS image_at, pi.credit AS image_credit, pi.license AS image_license,
+                   pi.license_url AS image_license_url, pi.source_url AS image_source
             FROM listings l
             JOIN shops sh ON sh.id = l.shop_id
             JOIN zones z ON z.id = sh.zone_id
             JOIN sellers se ON se.user_id = sh.seller_id
             JOIN users su ON su.id = sh.seller_id
             LEFT JOIN batches b ON b.id = l.batch_id
+            LEFT JOIN product_images pi ON pi.product_id = l.product_id
             """;
 
     /** SQL half of the availability rule; the Java half is Listing.isAvailableAt(). */
@@ -278,6 +281,11 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
         shop.setLocation(new GeoPoint(rs.getDouble("shop_lat"), rs.getDouble("shop_lon")));
         shop.setVerified("VERIFIED".equals(rs.getString("seller_status")));
         l.setShop(shop);
+        Instant imageAt = instant(rs, "image_at");
+        if (imageAt != null) {
+            l.setImage(rs.getLong("product_id"), imageAt.toEpochMilli(), rs.getString("image_credit"),
+                    rs.getString("image_license"), rs.getString("image_license_url"), rs.getString("image_source"));
+        }
         return l;
     }
 }

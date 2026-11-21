@@ -9,10 +9,15 @@ import com.sheshbazar.repository.ProductRepository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 public class JdbcProductRepository extends JdbcSupport implements ProductRepository {
+    private static final String SELECT = """
+            SELECT p.*, (SELECT pi.updated_at FROM product_images pi WHERE pi.product_id = p.id) AS image_at
+            FROM products p
+            """;
 
     public JdbcProductRepository(TransactionManager tx) {
         super(tx);
@@ -20,7 +25,7 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
 
     @Override
     public Optional<Product> findById(long id) {
-        return queryOne("SELECT * FROM products WHERE id = ?", JdbcProductRepository::map, id);
+        return queryOne(SELECT + " WHERE p.id = ?", JdbcProductRepository::map, id);
     }
 
     @Override
@@ -37,7 +42,7 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
 
     @Override
     public List<Product> findByShop(long shopId) {
-        return query("SELECT * FROM products WHERE shop_id = ? ORDER BY active DESC, name",
+        return query(SELECT + " WHERE p.shop_id = ? ORDER BY p.active DESC, p.name",
                 JdbcProductRepository::map, shopId);
     }
 
@@ -58,6 +63,8 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
         p.setPricing(money(rs, "original_price"), money(rs, "floor_price"));
         p.setActive(rs.getBoolean("active"));
         p.setCreatedAt(instant(rs, "created_at"));
+        Instant imageAt = instant(rs, "image_at");
+        p.setImageVersion(imageAt == null ? 0 : imageAt.toEpochMilli());
         return p;
     }
 }

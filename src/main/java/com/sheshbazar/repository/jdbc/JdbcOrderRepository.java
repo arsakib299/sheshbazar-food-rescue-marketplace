@@ -154,7 +154,12 @@ public class JdbcOrderRepository extends JdbcSupport implements OrderRepository 
         String placeholders = String.join(",", Collections.nCopies(orders.size(), "?"));
         Object[] ids = orders.stream().map(Order::getId).toArray();
         Map<Long, List<OrderItem>> byOrder = new HashMap<>();
-        for (OrderItem item : query("SELECT * FROM order_items WHERE order_id IN (" + placeholders + ") ORDER BY id",
+        for (OrderItem item : query("""
+                        SELECT oi.*, l.product_id AS image_product, pi.updated_at AS image_at
+                        FROM order_items oi
+                        LEFT JOIN listings l ON l.id = oi.listing_id
+                        LEFT JOIN product_images pi ON pi.product_id = l.product_id
+                        WHERE oi.order_id IN (""" + placeholders + ") ORDER BY oi.id",
                 JdbcOrderRepository::mapItem, ids)) {
             byOrder.computeIfAbsent(item.getOrderId(), k -> new ArrayList<>()).add(item);
         }
@@ -195,6 +200,10 @@ public class JdbcOrderRepository extends JdbcSupport implements OrderRepository 
         i.setQuantity(rs.getInt("quantity"));
         i.setUnitPrice(money(rs, "unit_price"));
         i.setOriginalUnitPrice(money(rs, "original_unit_price"));
+        java.time.Instant imageAt = instant(rs, "image_at");
+        if (imageAt != null) {
+            i.setImage(rs.getLong("image_product"), imageAt.toEpochMilli());
+        }
         return i;
     }
 }

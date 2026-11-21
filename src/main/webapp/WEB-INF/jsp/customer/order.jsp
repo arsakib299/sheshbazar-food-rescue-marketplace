@@ -63,9 +63,10 @@
                 <div class="sb-card-body pb-2"><h2 class="h5 mb-0" id="items-h"><fmt:message key="order.items"/></h2></div>
                 <ul class="list-unstyled mb-0">
                     <c:forEach items="${o.items}" var="i">
-                        <li class="sb-card-body border-top py-2 d-flex justify-content-between gap-2">
-                            <span>${i.quantity} × <c:out value="${i.title}"/>
-                                <span class="d-block small text-muted">${i.unitPrice} <span class="price-was">${i.originalUnitPrice}</span></span></span>
+                        <li class="sb-card-body border-top py-2 d-flex justify-content-between align-items-center gap-2">
+                            <span class="prod-line"><t:thumb productId="${i.imageProductId}" version="${i.imageVersion}"/>
+                                <span>${i.quantity} × <c:out value="${i.title}"/>
+                                <span class="d-block small text-muted">${i.unitPrice} <span class="price-was">${i.originalUnitPrice}</span></span></span></span>
                             <strong>${i.lineTotal}</strong>
                         </li>
                     </c:forEach>

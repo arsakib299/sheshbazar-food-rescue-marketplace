@@ -18,6 +18,8 @@ public class Product {
     private Money floorPrice;
     private boolean active = true;
     private Instant createdAt;
+    /** Epoch millis of the photo's last change (cache-busting URL part); 0 when the product has no photo. */
+    private long imageVersion;
     private final List<Batch> batches = new ArrayList<>();
 
     public Product() {
@@ -138,5 +140,17 @@ public class Product {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public long getImageVersion() {
+        return imageVersion;
+    }
+
+    public void setImageVersion(long imageVersion) {
+        this.imageVersion = imageVersion;
+    }
+
+    public boolean isHasImage() {
+        return imageVersion > 0;
     }
 }

@@ -6,8 +6,10 @@ import com.sheshbazar.exception.BusinessException;
 import com.sheshbazar.exception.ValidationException;
 import com.sheshbazar.model.Batch;
 import com.sheshbazar.model.Product;
+import com.sheshbazar.util.ImageProcessor;
 import com.sheshbazar.util.TimeUtil;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,8 +20,9 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-/** One product: its batches with expiry status, add-batch form and per-batch publish form. */
+/** One product: its photo, batches with expiry status, add-batch form and per-batch publish form. */
 @WebServlet("/seller/product")
+@MultipartConfig(maxFileSize = 10 * 1024 * 1024, maxRequestSize = 11 * 1024 * 1024, fileSizeThreshold = 512 * 1024)
 public class SellerProductServlet extends BaseServlet {
     private static final String VIEW = "seller/product";
 
@@ -42,6 +45,8 @@ public class SellerProductServlet extends BaseServlet {
         req.setAttribute("defaultEnd", defaultEnd);
         req.setAttribute("defaultExpiry", TimeUtil.toLocalInput(now.plus(Duration.ofDays(1))));
         req.setAttribute("buffer", app().settingsService().stopSellingBuffer());
+        req.setAttribute("maxImageMb", ImageProcessor.MAX_UPLOAD_BYTES / (1024 * 1024));
+        req.setAttribute("maxBytes", ImageProcessor.MAX_UPLOAD_BYTES);
         render(req, resp, VIEW);
     }
 
@@ -66,6 +71,14 @@ public class SellerProductServlet extends BaseServlet {
                 case "removeBatch" -> {
                     app().catalogService().removeBatch(sellerId, requiredId(req, "batchId"));
                     flash(req, "success", "flash.batchRemoved");
+                }
+                case "image" -> {
+                    app().catalogService().saveImage(sellerId, productId, uploadedPhoto(req, true));
+                    flash(req, "success", "flash.productImageSaved");
+                }
+                case "removeImage" -> {
+                    app().catalogService().removeImage(sellerId, productId);
+                    flash(req, "success", "flash.productImageRemoved");
                 }
                 case "archive" -> {
                     app().catalogService().setProductActive(sellerId, productId, false);

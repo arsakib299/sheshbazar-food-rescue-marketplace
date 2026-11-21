@@ -21,7 +21,7 @@
                             <p class="small text-muted mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> <c:out value="${first.shop.address}"/></p>
                             <ul class="list-unstyled small mb-2">
                                 <c:forEach items="${group}" var="line">
-                                    <li class="d-flex justify-content-between py-1 border-bottom"><span>${line.quantity} × <c:out value="${line.listing.title}"/></span><span>${line.lineTotal}</span></li>
+                                    <li class="d-flex justify-content-between py-1 border-bottom"><span class="prod-line"><t:thumb productId="${line.listing.imageProductId}" version="${line.listing.imageVersion}" size="sm"/><span>${line.quantity} × <c:out value="${line.listing.title}"/></span></span><span>${line.lineTotal}</span></li>
                                 </c:forEach>
                             </ul>
                             <p class="small mb-0"><i class="bi bi-clock" aria-hidden="true"></i> <fmt:message key="listingPage.pickup"/>:

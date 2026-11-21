@@ -28,6 +28,8 @@ This is a solo university Java OOP course project.
 - "Today's actions": what to discount now, what expires within 24 h, which reservations are about to expire, and a pickup-code box.
 - Rescue Boxes (fixed-price surprise bundle with a declared minimum value), relist from a template, pickup confirmation by code, no-show marking.
 - **My Shop** profile: shop logo and cover photo (JPG/PNG up to 2 MB, previewed before upload, checked by content, resized and re-encoded on the server), opening and closing hours (overnight hours supported; customers see "Open now" / "Closed now"), an interactive map preview of the saved shop location with a draggable pin, editing name and mobile number (a new number must be verified again by OTP), password change with current-password check, and the latest notifications.
+- **Product photos**: an optional photo when a seller adds a product, and upload / replace / remove on the product page (JPG/PNG up to 2 MB, previewed before upload, checked by content, resized and re-encoded on the server). Photos appear on deal cards (Home, Expiring soon, Flash deals, All deals, shop pages), the deal details page, the cart, checkout and reservations, and on the seller's products, listings and reservations. A product without a photo is shown without a picture area: there are no placeholder or automatic images. Low-data mode never downloads product photos. The demo products carry freely licensed photos from Wikimedia Commons, credited on the deal details page and in `db/product-images/CREDITS.md`.
+- Show / hide password (eye button) on every password field: login, admin login, both registration forms and the change-password form.
 - Notification centre with read/unread status, filters (All, Unread, Expiry alerts, Orders, Account) and "mark as read" per message or for all.
 
 **Admins** (separate login URL)
@@ -130,12 +132,13 @@ Each use is also marked in the source with a one-line comment naming the concept
 
 ## Database
 
-`db/schema.sql` creates 18 tables (all `DATETIME` values are UTC):
+`db/schema.sql` creates 19 tables (all `DATETIME` values are UTC):
 
 | Table | Purpose |
 |-------|---------|
 | `users`, `customers`, `sellers` | one user table with a role column, plus role-specific columns |
 | `shops`, `zones`, `saved_locations` | shops with coordinates and optional opening hours, named pickup zones (with locality and a "popular" flag), customer saved places |
+| `product_images` | at most one photo per product (max 2 MB, `MEDIUMBLOB`); `source_url`, `credit`, `license` are filled only for imported freely licensed photos |
 | `shop_images` | one logo and one cover photo per shop, stored after validation and re-encoding (max 2 MB, `MEDIUMBLOB`) |
 | `products`, `batches` | a product has many batches (quantity, expiry, status); index on `expiry_at` |
 | `listings` | single items and Rescue Boxes; `sell_until` already includes the food-safety cap and stop-selling buffer; index on `(shop_id, status)` |
@@ -150,7 +153,18 @@ A reservation is an order in status `HELD` with `hold_expires_at`, so there is n
 ```bash
 mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/migrations/V4__shop_profile.sql
 ```
+`V5__product_images.sql` adds the `product_images` table (no existing row changes); run it before deploying a build with product photos:
+```bash
+mysql -u sheshbazar -p --default-character-set=utf8mb4 < db/migrations/V5__product_images.sql
+```
 A fresh install gets the same tables from `db/schema.sql`.
+
+**Demo product photos**: `db/product-images/` holds one freely licensed photo per demo product, with `manifest.tsv` (product id, name, file, source, author, licence) and `CREDITS.md`. The importer adds a photo only where the product with that id still has the same name and has no photo yet, so it never replaces a seller's own photo and changes nothing else (prices, stock, batches, listings). It is safe to repeat; `--dry-run` only checks the files:
+```bash
+mvn -q package -DskipTests
+java -cp "target/classes;target/sheshbazar/WEB-INF/lib/*" com.sheshbazar.tools.ImportProductImages db/product-images
+```
+(use `:` instead of `;` in the class path on Linux/macOS). It uses the same `DB_URL` / `DB_USER` / `DB_PASSWORD` or `db.properties` as the app.
 
 ---
 
@@ -245,7 +259,7 @@ A suggested demo flow: register a seller, approve it as admin, add a product and
 mvn test
 ```
 
-115 JUnit 5 tests cover the discount engine (every strategy, the ladder, stock pressure, the price floor), expiry logic and the stop-selling buffer, all food-safety policies, stock reservation (two concurrent buyers for the last unit), state transitions, alert uniqueness (including concurrent scans), Haversine distance and bounding boxes, the no-show policy, validation, order totals, URL role rules, open-redirect protection, shop opening hours (including overnight), image upload validation (type by content, size, pixel limits, metadata removal), account and password-change rules (including the lock after five wrong passwords) and the English/Bangla bundles. `JdbcStockDecrementTest` also runs the real SQL against MySQL when a database is configured, and skips itself otherwise.
+123 JUnit 5 tests cover the discount engine (every strategy, the ladder, stock pressure, the price floor), expiry logic and the stop-selling buffer, all food-safety policies, stock reservation (two concurrent buyers for the last unit), state transitions, alert uniqueness (including concurrent scans), Haversine distance and bounding boxes, the no-show policy, validation, order totals, URL role rules, open-redirect protection, shop opening hours (including overnight), image upload validation (type by content, size, pixel limits, metadata removal), account and password-change rules (including the lock after five wrong passwords), product photos (optional on create, owner-only upload/remove, the safe import of demo photos) and the English/Bangla bundles. `JdbcStockDecrementTest` also runs the real SQL against MySQL when a database is configured, and skips itself otherwise. It inserts a temporary "JUnit stock probe" product and deletes it afterwards, so point `DB_URL` at a test copy of the database (not the one with real data) before running `mvn test`.
 
 ## Security
 
@@ -263,7 +277,8 @@ PBKDF2-HMAC-SHA256 password hashing; prepared statements only; all output escape
 
 - OTP is a development fallback (code shown on screen); no SMS is sent.
 - Online payment is simulated; no real payment gateway.
-- Product images are not uploaded; deal cards use category placeholders (shops can upload a logo and cover photo).
+- One photo per product (no gallery). Product details (name, prices) cannot be edited after creation; only the photo can be changed.
+- Rescue boxes have no product photo and keep their gift tile.
 - Shop opening hours are one daily range (no per-weekday hours or holidays) and are informational: pickup windows are still set per listing.
 - Rejecting a discount suggestion hides it until the next ladder step; there is no "never suggest" option.
 - The demo clock only moves forward; going back to real time does not un-expire items.

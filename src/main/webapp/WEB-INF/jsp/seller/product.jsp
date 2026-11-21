@@ -85,6 +85,35 @@
             </section>
         </div>
         <div class="col-lg-4">
+            <section class="sb-card sb-card-body mb-4" aria-labelledby="pphoto-h" id="product-photo">
+                <h2 class="h5" id="pphoto-h"><i class="bi bi-image text-brand" aria-hidden="true"></i> <fmt:message key="productPhoto.heading"/></h2>
+                <div class="photo-frame photo-product">
+                    <img class="keep" id="pv-product" alt="<c:out value='${product.name}'/>"
+                         <c:choose><c:when test="${product.hasImage}">src="${ctx}/media/product?id=${product.id}&amp;v=${product.imageVersion}"</c:when><c:otherwise>hidden</c:otherwise></c:choose>>
+                    <div class="photo-placeholder" aria-hidden="true"><i class="bi bi-image"></i></div>
+                </div>
+                <c:if test="${not product.hasImage}"><p class="small text-muted mt-2 mb-0"><fmt:message key="productPhoto.none"/></p></c:if>
+                <form method="post" action="${ctx}/seller/product?id=${product.id}" enctype="multipart/form-data" class="mt-2">
+                    <t:csrf/>
+                    <input type="hidden" name="action" value="image">
+                    <label class="form-label small mb-1" for="photo-product"><fmt:message key="photos.choose"/></label>
+                    <input class="form-control form-control-sm" type="file" id="photo-product" name="photo" accept="image/jpeg,image/png" required
+                           data-image-preview="pv-product" data-image-status="ps-product" data-max-bytes="${maxBytes}"
+                           data-t-type="<fmt:message key='error.image.type'/>"
+                           data-t-size="<fmt:message key='error.image.tooLarge'><fmt:param value='${maxImageMb}'/></fmt:message>"
+                           data-t-ready="<fmt:message key='photos.ready'/>" aria-describedby="ph-product ps-product">
+                    <div class="form-text" id="ph-product"><fmt:message key="productPhoto.hint"><fmt:param value="${maxImageMb}"/></fmt:message></div>
+                    <p class="small mb-2" id="ps-product" role="status" aria-live="polite"></p>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-upload" aria-hidden="true"></i><fmt:message key="${product.hasImage ? 'photos.replace' : 'photos.upload'}"/></button>
+                </form>
+                <c:if test="${product.hasImage}">
+                    <form method="post" action="${ctx}/seller/product?id=${product.id}" class="mt-2" data-confirm="<fmt:message key='productPhoto.removeConfirm'/>">
+                        <t:csrf/>
+                        <input type="hidden" name="action" value="removeImage">
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-trash" aria-hidden="true"></i><fmt:message key="photos.remove"/></button>
+                    </form>
+                </c:if>
+            </section>
             <section class="sb-card sb-card-body" aria-labelledby="addbatch-h">
                 <h2 class="h4" id="addbatch-h"><fmt:message key="product.addBatch"/></h2>
                 <form method="post" action="${ctx}/seller/product?id=${product.id}" novalidate>

@@ -10,7 +10,9 @@
         </ol>
     </nav>
     <div class="page-head">
-        <div>
+        <div class="prod-line">
+            <t:thumb productId="${l.imageProductId}" version="${l.imageVersion}" size="lg"/>
+            <div>
             <h1><c:out value="${l.title}"/></h1>
             <p class="text-muted mb-0">
                 <c:choose>
@@ -18,6 +20,7 @@
                     <c:otherwise><fmt:message key="product.batch"/> <c:out value="${l.batch.batchNumber}"/> · <fmt:message key="product.expires"/> ${sb:dateTime(l.batch.expiryAt)}</c:otherwise>
                 </c:choose>
             </p>
+            </div>
         </div>
         <div class="d-flex gap-2 align-items-center"><t:status value="${l.status}" prefix="status.listing"/>
             <c:if test="${open}"><t:countdown end="${l.endsAt}"/></c:if></div>

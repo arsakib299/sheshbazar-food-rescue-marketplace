@@ -31,11 +31,11 @@
                                 <c:if test="${empty next and (b.status == 'ACTIVE' or b.status == 'PAUSED')}"><c:set var="next" value="${b}"/></c:if>
                             </c:forEach>
                             <tr class="${p.active ? '' : 'text-muted'}">
-                                <td>
+                                <td><div class="prod-line"><t:thumb productId="${p.id}" version="${p.imageVersion}" size="sm"/><div>
                                     <a class="fw-semibold" href="${ctx}/seller/product?id=${p.id}"><c:out value="${p.name}"/></a>
                                     <div class="small text-muted"><c:out value="${p.unit}"/> · <fmt:message key="category.${p.category}"/>
                                         <c:if test="${not p.active}"> · <fmt:message key="products.archived"/></c:if></div>
-                                </td>
+                                </div></div></td>
                                 <td><fmt:message key="foodType.${p.foodType}"/></td>
                                 <td class="nowrap">${p.originalPrice}<div class="small text-muted"><fmt:message key="products.floorShort"/> ${p.floorPrice}</div></td>
                                 <td>${p.totalStock}</td>
@@ -58,7 +58,8 @@
     <section class="sb-card sb-card-body mt-4 mw-form" id="add-product" aria-labelledby="add-h" tabindex="-1">
         <h2 class="h4" id="add-h"><fmt:message key="products.add"/></h2>
         <p class="text-muted small"><fmt:message key="products.addText"/></p>
-        <form method="post" action="${ctx}/seller/products" novalidate>
+        <c:if test="${openForm}"><span data-focus-section="add-h" hidden></span></c:if>
+        <form method="post" action="${ctx}/seller/products" enctype="multipart/form-data" novalidate>
             <t:csrf/>
             <t:field name="name" label="products.name" required="true" maxlength="120"/>
             <div class="mb-3">
@@ -93,6 +94,30 @@
                 <div class="col-6 col-md-4"><t:field name="originalPrice" label="products.originalPrice" type="number" min="1" step="0.01" inputmode="decimal" required="true"/></div>
                 <div class="col-6 col-md-4"><t:field name="floorPrice" label="products.floorPrice" type="number" min="0" step="0.01" inputmode="decimal" required="true" hint="products.floorHint"/></div>
             </div>
+            <fieldset class="mb-3">
+                <legend class="form-label mb-1"><fmt:message key="productPhoto.label"/> <span class="text-muted small fw-normal">(<fmt:message key="common.optional"/>)</span></legend>
+                <div class="row g-3 align-items-start">
+                    <div class="col-5 col-sm-4">
+                        <div class="photo-frame photo-product">
+                            <img class="keep" id="pv-new-product" alt="<fmt:message key='productPhoto.previewAlt'/>" hidden>
+                            <div class="photo-placeholder" aria-hidden="true"><i class="bi bi-image"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-7 col-sm-8">
+                        <label class="visually-hidden" for="photo-new-product"><fmt:message key="photos.choose"/></label>
+                        <input class="form-control form-control-sm ${not empty errors.photo ? 'is-invalid' : ''}" type="file" id="photo-new-product" name="photo"
+                               accept="image/jpeg,image/png" data-image-optional
+                               data-image-preview="pv-new-product" data-image-status="ps-new-product" data-max-bytes="${maxBytes}"
+                               data-t-type="<fmt:message key='error.image.type'/>"
+                               data-t-size="<fmt:message key='error.image.tooLarge'><fmt:param value='${maxImageMb}'/></fmt:message>"
+                               data-t-ready="<fmt:message key='productPhoto.ready'/>" aria-describedby="ph-new-product ps-new-product">
+                        <div class="form-text" id="ph-new-product"><fmt:message key="productPhoto.hint"><fmt:param value="${maxImageMb}"/></fmt:message></div>
+                        <t:fieldError name="photo"/>
+                        <p class="small mb-1" id="ps-new-product" role="status" aria-live="polite"></p>
+                        <button type="button" class="btn btn-link btn-sm text-danger p-0" data-image-clear="photo-new-product" hidden><i class="bi bi-x-lg" aria-hidden="true"></i><fmt:message key="productPhoto.clear"/></button>
+                    </div>
+                </div>
+            </fieldset>
             <button type="submit" class="btn btn-primary"><fmt:message key="products.save"/></button>
         </form>
     </section>

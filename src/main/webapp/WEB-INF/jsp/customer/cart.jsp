@@ -31,12 +31,15 @@
                                 <c:forEach items="${group}" var="line">
                                     <li class="sb-card-body border-top py-3">
                                         <div class="d-flex justify-content-between gap-2 flex-wrap">
+                                            <div class="prod-line">
+                                            <t:thumb productId="${line.listing.imageProductId}" version="${line.listing.imageVersion}"/>
                                             <div class="min-w-0">
                                                 <a class="fw-semibold" href="${ctx}/listing?id=${line.listing.id}"><c:out value="${line.listing.title}"/></a>
                                                 <div class="small text-muted">${line.listing.payablePrice}
                                                     <c:if test="${line.listing.discountPercent > 0}"><span class="price-was">${line.listing.originalPrice}</span></c:if>
                                                     · <fmt:message key="listingPage.pickup"/> ${sb:time(line.listing.pickupWindow.start)}–${sb:time(line.listing.pickupWindow.end)}</div>
                                                 <t:countdown end="${line.listing.endsAt}"/>
+                                            </div>
                                             </div>
                                             <div class="d-flex align-items-center gap-2">
                                                 <form method="post" action="${ctx}/cart" class="d-flex align-items-center gap-1">

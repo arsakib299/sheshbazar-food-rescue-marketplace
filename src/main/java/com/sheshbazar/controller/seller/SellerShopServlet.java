@@ -16,10 +16,8 @@ import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.Part;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -104,7 +102,7 @@ public class SellerShopServlet extends BaseServlet {
                     if (kind == null) {
                         throw new BusinessException("error.image.missing");
                     }
-                    app().shopService().saveImage(sellerId, kind, upload(req));
+                    app().shopService().saveImage(sellerId, kind, uploadedPhoto(req, true));
                     flash(req, "success", "flash.image." + kind.name());
                 }
                 case "removeImage" -> {
@@ -178,24 +176,5 @@ public class SellerShopServlet extends BaseServlet {
         req.setAttribute(FLASH, com.sheshbazar.controller.Flash.of("danger", "error.validation"));
         resp.setStatus(422);
         show(req, resp, seller);
-    }
-
-    /** Reads the uploaded photo, refusing files over the allowed size before reading them. */
-    private static byte[] upload(HttpServletRequest req) throws IOException, ServletException {
-        String type = req.getContentType();
-        Part part = type != null && type.startsWith("multipart/") ? req.getPart("photo") : null;
-        if (part == null || part.getSize() == 0) {
-            throw new BusinessException("error.image.missing");
-        }
-        try {
-            if (part.getSize() > ImageProcessor.MAX_UPLOAD_BYTES) {
-                throw new BusinessException("error.image.tooLarge", ImageProcessor.MAX_UPLOAD_BYTES / (1024 * 1024));
-            }
-            try (InputStream in = part.getInputStream()) {
-                return in.readNBytes(ImageProcessor.MAX_UPLOAD_BYTES + 1);
-            }
-        } finally {
-            part.delete();
-        }
     }
 }

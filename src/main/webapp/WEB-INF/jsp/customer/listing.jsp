@@ -7,15 +7,33 @@
         </ol>
     </nav>
     <div class="row g-4 mt-1">
+        <%-- Photo if the product has one; rescue boxes keep their gift tile; otherwise no picture area. --%>
+        <c:set var="photo" value="${l.hasImage and not lowData}"/>
+        <c:set var="media" value="${photo or l.rescueBox}"/>
+        <c:if test="${media}">
         <div class="col-lg-6">
-            <div class="deal-card">
-                <div class="deal-media cat-${l.category}">
-                    <i class="bi ${l.rescueBox ? 'bi-gift' : 'bi-basket'} placeholder-icon" aria-hidden="true"></i>
-                    <c:if test="${l.discountPercent > 0}"><span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span></c:if>
+            <figure class="mb-0">
+                <div class="deal-card">
+                    <div class="deal-media ${photo ? 'has-photo' : ''} cat-${l.category}">
+                        <c:choose>
+                            <c:when test="${photo}"><img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="<c:out value='${l.title}'/>"></c:when>
+                            <c:otherwise><i class="bi bi-gift placeholder-icon" aria-hidden="true"></i></c:otherwise>
+                        </c:choose>
+                        <c:if test="${l.discountPercent > 0}"><span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span></c:if>
+                    </div>
                 </div>
-            </div>
+                <c:if test="${photo and not empty l.imageCredit}">
+                    <%-- Attribution required by the photo's free licence (imported demo photos only). --%>
+                    <figcaption class="photo-credit"><fmt:message key="photoCredit.by"/>
+                        <c:choose><c:when test="${not empty l.imageSourceUrl}"><a href="<c:out value='${l.imageSourceUrl}'/>" target="_blank" rel="noopener noreferrer"><c:out value="${l.imageCredit}"/></a></c:when><c:otherwise><c:out value="${l.imageCredit}"/></c:otherwise></c:choose>
+                        <c:if test="${not empty l.imageLicense}"> · <c:choose><c:when test="${not empty l.imageLicenseUrl}"><a href="<c:out value='${l.imageLicenseUrl}'/>" target="_blank" rel="noopener noreferrer license"><c:out value="${l.imageLicense}"/></a></c:when><c:otherwise><c:out value="${l.imageLicense}"/></c:otherwise></c:choose></c:if>
+                        · <fmt:message key="photoCredit.source"/></figcaption>
+                </c:if>
+            </figure>
         </div>
-        <div class="col-lg-6">
+        </c:if>
+        <div class="${media ? 'col-lg-6' : 'col-lg-8'}">
+            <c:if test="${not media and l.discountPercent > 0}"><span class="deal-badge is-inline mb-2 d-inline-block"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span></c:if>
             <h1 class="mb-1"><c:out value="${l.title}"/></h1>
             <p class="deal-shop mb-2">
                 <i class="bi bi-shop" aria-hidden="true"></i>

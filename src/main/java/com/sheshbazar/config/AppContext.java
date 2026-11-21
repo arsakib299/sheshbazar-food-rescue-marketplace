@@ -23,6 +23,7 @@ import com.sheshbazar.repository.jdbc.JdbcOrderRepository;
 import com.sheshbazar.repository.jdbc.JdbcProductRepository;
 import com.sheshbazar.repository.jdbc.JdbcSavedLocationRepository;
 import com.sheshbazar.repository.jdbc.JdbcSettingsRepository;
+import com.sheshbazar.repository.jdbc.JdbcProductImageRepository;
 import com.sheshbazar.repository.jdbc.JdbcShopImageRepository;
 import com.sheshbazar.repository.jdbc.JdbcShopRepository;
 import com.sheshbazar.repository.jdbc.JdbcUserRepository;
@@ -138,7 +139,7 @@ public final class AppContext implements AutoCloseable {
         this.sellerAdminService = new SellerAdminService(users, shops, audit, notifier, tx, clock);
         this.shopService = new ShopService(users, shops, zones, new JdbcShopImageRepository(tx), notifier, tx, clock);
         this.accountService = new AccountService(users, notifier, tx, clock);
-        this.catalogService = new CatalogService(products, batches, listings, shopService, tx, clock);
+        this.catalogService = new CatalogService(products, batches, listings, new JdbcProductImageRepository(tx), shopService, tx, clock);
         this.listingService = new ListingService(listings, batches, products, shopService, catalogService, settingsService, tx, clock);
 
         DiscountEngine engine = new DiscountEngine();

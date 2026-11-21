@@ -24,6 +24,13 @@ public abstract class Listing {
     /** View-only data filled by queries. */
     private Shop shop;
     private Double distanceKm;
+    /** Photo of the listed product (single-item listings only); version 0 means no photo. */
+    private long imageProductId;
+    private long imageVersion;
+    private String imageCredit;
+    private String imageLicense;
+    private String imageLicenseUrl;
+    private String imageSourceUrl;
 
     /** Polymorphism: price the customer pays per unit right now. */
     public abstract Money getPayablePrice();
@@ -193,5 +200,43 @@ public abstract class Listing {
 
     public void setDistanceKm(Double distanceKm) {
         this.distanceKm = distanceKm;
+    }
+
+    public long getImageProductId() {
+        return imageProductId;
+    }
+
+    public long getImageVersion() {
+        return imageVersion;
+    }
+
+    public boolean isHasImage() {
+        return imageVersion > 0 && imageProductId > 0;
+    }
+
+    /** Sets the photo reference; the attribution values are null for a seller's own upload. */
+    public void setImage(long productId, long version, String credit, String license, String licenseUrl, String sourceUrl) {
+        this.imageProductId = productId;
+        this.imageVersion = version;
+        this.imageCredit = credit;
+        this.imageLicense = license;
+        this.imageLicenseUrl = licenseUrl;
+        this.imageSourceUrl = sourceUrl;
+    }
+
+    public String getImageCredit() {
+        return imageCredit;
+    }
+
+    public String getImageLicense() {
+        return imageLicense;
+    }
+
+    public String getImageLicenseUrl() {
+        return imageLicenseUrl;
+    }
+
+    public String getImageSourceUrl() {
+        return imageSourceUrl;
     }
 }

@@ -8,16 +8,20 @@ import com.sheshbazar.model.FoodType;
 import com.sheshbazar.model.Money;
 import com.sheshbazar.model.Product;
 import com.sheshbazar.model.ProductCategory;
+import com.sheshbazar.model.ProductImage;
 import com.sheshbazar.repository.BatchRepository;
 import com.sheshbazar.repository.ListingRepository;
+import com.sheshbazar.repository.ProductImageRepository;
 import com.sheshbazar.repository.ProductRepository;
 import com.sheshbazar.util.FormValidator;
+import com.sheshbazar.util.ImageProcessor;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -26,15 +30,17 @@ public class CatalogService {
     private final ProductRepository products;
     private final BatchRepository batches;
     private final ListingRepository listings;
+    private final ProductImageRepository images;
     private final ShopService shopService;
     private final TransactionManager tx;
     private final Clock clock;
 
-    public CatalogService(ProductRepository products, BatchRepository batches, ListingRepository listings,
+    public CatalogService(ProductRepository products, BatchRepository batches, ListingRepository listings, ProductImageRepository images,
                           ShopService shopService, TransactionManager tx, Clock clock) {
         this.products = products;
         this.batches = batches;
         this.listings = listings;
+        this.images = images;
         this.shopService = shopService;
         this.tx = tx;
         this.clock = clock;
@@ -64,6 +70,27 @@ public class CatalogService {
     }
 
     public Product addProduct(long sellerId, Map<String, String> form) {
+        return addProduct(sellerId, form, null);
+    }
+
+    /**
+     * Adds a product with an optional photo. The form is validated first, then the photo (type by content, size,
+     * pixel limits), so nothing is saved unless both are valid; product and photo are stored in one transaction.
+     */
+    public Product addProduct(long sellerId, Map<String, String> form, byte[] photo) {
+        Product p = validProduct(sellerId, form);
+        ImageProcessor.Result image = photo == null ? null : ImageProcessor.process(photo, ImageProcessor.PRODUCT);
+        return tx.inTransaction(() -> {
+            products.insert(p);
+            if (image != null) {
+                images.save(ProductImage.upload(p.getId(), image.contentType(), image.data(), p.getCreatedAt()));
+                p.setImageVersion(p.getCreatedAt().toEpochMilli());
+            }
+            return p;
+        });
+    }
+
+    private Product validProduct(long sellerId, Map<String, String> form) {
         FormValidator v = new FormValidator();
         Product p = new Product();
         p.setShopId(shopId(sellerId));
@@ -80,8 +107,54 @@ public class CatalogService {
         v.throwIfInvalid();
         p.setPricing(original, floor);
         p.setCreatedAt(clock.instant());
-        products.insert(p);
         return p;
+    }
+
+    /** Uploads or replaces the photo of one of the seller's own products. */
+    public void saveImage(long sellerId, long productId, byte[] upload) {
+        product(sellerId, productId);
+        ImageProcessor.Result r = ImageProcessor.process(upload, ImageProcessor.PRODUCT);
+        images.save(ProductImage.upload(productId, r.contentType(), r.data(), clock.instant()));
+    }
+
+    /** Removes the photo of one of the seller's own products; the product is then shown without a picture. */
+    public void removeImage(long sellerId, long productId) {
+        product(sellerId, productId);
+        images.delete(productId);
+    }
+
+    public Optional<ProductImage> image(long productId) {
+        return images.find(productId);
+    }
+
+    /** The shop a product belongs to (used to decide who may see its photo). */
+    public Optional<Long> shopIdOf(long productId) {
+        return products.findById(productId).map(Product::getShopId);
+    }
+
+    /** Result of importing one freely licensed photo for an existing product. */
+    public enum ImportResult { SAVED, ALREADY_HAS_IMAGE, NO_SUCH_PRODUCT, NAME_MISMATCH }
+
+    /**
+     * Assigns an imported photo to an existing product, but only if the product still has the expected name and
+     * has no photo yet: a seller's own upload is never overwritten, and nothing else about the product changes.
+     */
+    public ImportResult importImage(long productId, String expectedName, byte[] photo,
+                                    String sourceUrl, String credit, String license, String licenseUrl) {
+        Optional<Product> found = products.findById(productId);
+        if (found.isEmpty()) {
+            return ImportResult.NO_SUCH_PRODUCT;
+        }
+        if (!found.get().getName().equals(expectedName)) {
+            return ImportResult.NAME_MISMATCH;
+        }
+        if (found.get().isHasImage()) {
+            return ImportResult.ALREADY_HAS_IMAGE;
+        }
+        ImageProcessor.Result r = ImageProcessor.process(photo, ImageProcessor.PRODUCT);
+        boolean saved = images.saveIfAbsent(new ProductImage(productId, r.contentType(), r.data(), clock.instant(),
+                sourceUrl, credit, license, licenseUrl));
+        return saved ? ImportResult.SAVED : ImportResult.ALREADY_HAS_IMAGE;
     }
 
     public Batch addBatch(long sellerId, long productId, Map<String, String> form) {

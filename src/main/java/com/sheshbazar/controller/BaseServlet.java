@@ -10,13 +10,16 @@ import com.sheshbazar.model.Cart;
 import com.sheshbazar.model.GeoPoint;
 import com.sheshbazar.model.LocationContext;
 import com.sheshbazar.model.SessionUser;
+import com.sheshbazar.util.ImageProcessor;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Part;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -130,6 +133,31 @@ public abstract class BaseServlet extends HttpServlet {
             throws IOException {
         flash(req, "danger", e.getMessageKey(), e.getArgs());
         redirect(req, resp, path);
+    }
+
+    /**
+     * Reads the "photo" part of a multipart form, refusing files over the allowed size before reading them.
+     * Returns null when no file was chosen and the photo is optional. The servlet needs {@code @MultipartConfig}.
+     */
+    protected static byte[] uploadedPhoto(HttpServletRequest req, boolean required) throws IOException, ServletException {
+        String type = req.getContentType();
+        Part part = type != null && type.startsWith("multipart/") ? req.getPart("photo") : null;
+        if (part == null || part.getSize() == 0) {
+            if (required) {
+                throw new BusinessException("error.image.missing");
+            }
+            return null;
+        }
+        try {
+            if (part.getSize() > ImageProcessor.MAX_UPLOAD_BYTES) {
+                throw new BusinessException("error.image.tooLarge", ImageProcessor.MAX_UPLOAD_BYTES / (1024 * 1024));
+            }
+            try (InputStream in = part.getInputStream()) {
+                return in.readNBytes(ImageProcessor.MAX_UPLOAD_BYTES + 1);
+            }
+        } finally {
+            part.delete();
+        }
     }
 
     protected Map<String, String> form(HttpServletRequest req, String... names) {

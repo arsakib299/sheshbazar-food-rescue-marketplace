@@ -1,6 +1,7 @@
 package com.sheshbazar.controller;
 
 import com.sheshbazar.exception.NotFoundException;
+import com.sheshbazar.model.ProductImage;
 import com.sheshbazar.model.SessionUser;
 import com.sheshbazar.model.Shop;
 import com.sheshbazar.model.ShopImage;
@@ -10,29 +11,50 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Optional;
 
-/** Serves shop logos and cover photos stored in the database: /media/shop?id=1&kind=logo. */
-@WebServlet("/media/shop")
+/**
+ * Serves pictures stored in the database: shop logos and cover photos (/media/shop?id=1&amp;kind=logo) and
+ * product photos (/media/product?id=7). Pictures of verified shops are public; others only for the owner and admins.
+ */
+@WebServlet({"/media/shop", "/media/product"})
 public class MediaServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        ShopImageKind kind = ShopImageKind.parse(req.getParameter("kind"));
-        long shopId;
+        long id;
         try {
-            shopId = Long.parseLong(req.getParameter("id"));
+            id = Long.parseLong(req.getParameter("id"));
         } catch (NumberFormatException e) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
-        Optional<ShopImage> found = mayView(req, shopId) ? app().shopService().image(shopId, kind) : Optional.empty();
+        if ("/media/product".equals(req.getServletPath())) {
+            Optional<Long> shopId = app().catalogService().shopIdOf(id);
+            Optional<ProductImage> found = shopId.isPresent() && mayView(req, shopId.get())
+                    ? app().catalogService().image(id) : Optional.empty();
+            if (found.isEmpty()) {
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            ProductImage image = found.get();
+            send(req, resp, "p" + id, image.updatedAt(), image.contentType(), image.data());
+            return;
+        }
+        ShopImageKind kind = ShopImageKind.parse(req.getParameter("kind"));
+        Optional<ShopImage> found = mayView(req, id) ? app().shopService().image(id, kind) : Optional.empty();
         if (found.isEmpty()) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
         ShopImage image = found.get();
-        String etag = "\"" + shopId + "-" + kind.name() + "-" + image.updatedAt().toEpochMilli() + "\"";
+        send(req, resp, id + "-" + kind.name(), image.updatedAt(), image.contentType(), image.data());
+    }
+
+    private static void send(HttpServletRequest req, HttpServletResponse resp, String key, Instant updatedAt,
+                             String contentType, byte[] data) throws IOException {
+        String etag = "\"" + key + "-" + updatedAt.toEpochMilli() + "\"";
         // Pages add ?v=<updated time> so a new upload gets a new URL; the ETag covers plain URLs.
         resp.setHeader("Cache-Control", req.getParameter("v") != null ? "private, max-age=604800" : "no-cache");
         resp.setHeader("ETag", etag);
@@ -44,9 +66,9 @@ public class MediaServlet extends BaseServlet {
         }
         // The site-wide UTF-8 filter would otherwise add ";charset=UTF-8" to the image type.
         resp.setCharacterEncoding((String) null);
-        resp.setContentType(image.contentType());
-        resp.setContentLength(image.data().length);
-        resp.getOutputStream().write(image.data());
+        resp.setContentType(contentType);
+        resp.setContentLength(data.length);
+        resp.getOutputStream().write(data);
     }
 
     /** Pictures of verified shops are public; others only for the owner and admins (pending review). */

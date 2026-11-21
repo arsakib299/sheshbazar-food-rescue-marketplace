@@ -6,13 +6,25 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <article class="deal-card">
-    <div class="deal-media cat-${l.category}">
-        <i class="bi ${l.rescueBox ? 'bi-gift' : 'bi-basket'} placeholder-icon" aria-hidden="true"></i>
-        <c:if test="${l.discountPercent > 0}">
-            <span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span>
-        </c:if>
-    </div>
+    <%-- Product photo when the seller (or the demo import) added one; rescue boxes keep their gift tile.
+         A product without a photo gets no picture area at all, and low-data mode never loads photos. --%>
+    <c:set var="photo" value="${l.hasImage and not lowData}"/>
+    <c:set var="media" value="${photo or l.rescueBox}"/>
+    <c:if test="${media}">
+        <div class="deal-media ${photo ? 'has-photo' : ''} cat-${l.category}">
+            <c:choose>
+                <c:when test="${photo}"><img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="" loading="lazy" decoding="async"></c:when>
+                <c:otherwise><i class="bi bi-gift placeholder-icon" aria-hidden="true"></i></c:otherwise>
+            </c:choose>
+            <c:if test="${l.discountPercent > 0}">
+                <span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span>
+            </c:if>
+        </div>
+    </c:if>
     <div class="deal-body">
+        <c:if test="${not media and l.discountPercent > 0}">
+            <span class="deal-badge is-inline"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span>
+        </c:if>
         <h3 class="deal-title"><a href="${ctx}/listing?id=${l.id}"><c:out value="${l.title}"/></a></h3>
         <div class="deal-shop">
             <i class="bi bi-shop" aria-hidden="true"></i>

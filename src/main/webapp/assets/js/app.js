@@ -203,6 +203,27 @@
     input.addEventListener('blur', function () { setTimeout(close, 150); });
   });
 
+  /* ---------- Show / hide password (every password field rendered by t:field) ---------- */
+  document.querySelectorAll('[data-pw-toggle]').forEach(function (btn) {
+    var input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+    if (!input) { return; }
+    var icon = btn.querySelector('i');
+    function set(show) {
+      input.type = show ? 'text' : 'password';
+      // Fixed accessible name ("Show password") + aria-pressed carries the state; the tooltip says what a click does.
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.title = btn.getAttribute(show ? 'data-t-hide' : 'data-t-show');
+      if (icon) { icon.className = 'bi ' + (show ? 'bi-eye-slash' : 'bi-eye'); }
+    }
+    btn.addEventListener('click', function () {
+      set(input.type === 'password');
+      input.focus({ preventScroll: true });
+    });
+    // Always submit as a password field so browsers do not keep the value in plain-text form history.
+    if (input.form) { input.form.addEventListener('submit', function () { set(false); }); }
+    window.addEventListener('pageshow', function () { set(false); });
+  });
+
   /* ---------- After a failed form on a long page, bring its first error into view ---------- */
   var focusMark = document.querySelector('[data-focus-section]');
   if (focusMark) {
@@ -213,11 +234,14 @@
     if (section) { section.scrollIntoView({ block: 'start' }); }
   }
 
-  /* ---------- Shop photo preview (server validates, resizes and re-encodes on upload) ---------- */
+  /* ---------- Shop / product photo preview (server validates, resizes and re-encodes on upload) ---------- */
   document.querySelectorAll('input[type=file][data-image-preview]').forEach(function (input) {
     var img = document.getElementById(input.getAttribute('data-image-preview'));
     var msg = document.getElementById(input.getAttribute('data-image-status'));
-    var submit = input.form.querySelector('[type=submit]');
+    // An optional photo (new product form) must never block the form's own submit button.
+    var optional = input.hasAttribute('data-image-optional');
+    var submit = optional ? null : input.form.querySelector('[type=submit]');
+    var clear = document.querySelector('[data-image-clear="' + input.id + '"]');
     var maxBytes = Number(input.getAttribute('data-max-bytes')) || 0;
     var original = img ? img.getAttribute('src') : null;
     function fail(text) {
@@ -225,14 +249,27 @@
       input.value = '';
       input.classList.add('is-invalid');
       if (submit) { submit.disabled = true; }
-      if (img) { if (original) { img.src = original; } else { img.hidden = true; } }
+      restore();
+    }
+    function restore() {
+      if (img) { if (original) { img.src = original; } else { img.hidden = true; } img.classList.remove('is-preview'); }
+      if (clear) { clear.hidden = true; }
+    }
+    if (clear) {
+      clear.addEventListener('click', function () {
+        input.value = '';
+        input.classList.remove('is-invalid');
+        if (msg) { msg.textContent = ''; msg.classList.remove('text-danger'); }
+        restore();
+        input.focus();
+      });
     }
     if (submit) { submit.disabled = true; }
     input.addEventListener('change', function () {
       var file = input.files && input.files[0];
       input.classList.remove('is-invalid');
       if (msg) { msg.textContent = ''; msg.classList.remove('text-danger'); }
-      if (!file) { if (submit) { submit.disabled = true; } return; }
+      if (!file) { if (submit) { submit.disabled = true; } restore(); return; }
       if (['image/jpeg', 'image/png'].indexOf(file.type) < 0) { fail(input.getAttribute('data-t-type')); return; }
       if (maxBytes && file.size > maxBytes) { fail(input.getAttribute('data-t-size')); return; }
       var reader = new FileReader();
@@ -241,6 +278,7 @@
         if (img) { img.src = reader.result; img.hidden = false; img.classList.add('is-preview'); }
         if (msg) { msg.textContent = input.getAttribute('data-t-ready'); }
         if (submit) { submit.disabled = false; }
+        if (clear) { clear.hidden = false; }
       };
       reader.onerror = function () { fail(input.getAttribute('data-t-type')); };
       reader.readAsDataURL(file);

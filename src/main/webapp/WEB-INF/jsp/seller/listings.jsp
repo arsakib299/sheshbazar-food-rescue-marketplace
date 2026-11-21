@@ -29,7 +29,7 @@
                         <tbody>
                         <c:forEach items="${listings}" var="l">
                             <tr>
-                                <td>
+                                <td><div class="prod-line"><t:thumb productId="${l.imageProductId}" version="${l.imageVersion}" size="sm"/><div>
                                     <a class="fw-semibold" href="${ctx}/seller/listing?id=${l.id}"><c:out value="${l.title}"/></a>
                                     <div class="small text-muted">
                                         <c:choose>
@@ -38,7 +38,7 @@
                                         </c:choose>
                                         <c:if test="${l.reportCount > 0}"> · <span class="text-danger"><i class="bi bi-flag" aria-hidden="true"></i> <fmt:message key="listings.reports"><fmt:param value="${l.reportCount}"/></fmt:message></span></c:if>
                                     </div>
-                                </td>
+                                </div></div></td>
                                 <td><t:status value="${l.status}" prefix="status.listing"/>
                                     <c:if test="${l.status == 'ACTIVE' and l.soldOut}"><span class="sb-badge tone-neutral"><fmt:message key="listings.soldOut"/></span></c:if></td>
                                 <td class="nowrap"><strong>${l.payablePrice}</strong>
