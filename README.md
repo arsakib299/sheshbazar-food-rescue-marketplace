@@ -169,7 +169,9 @@ Requirements: JDK 17+, Maven 3.9+, MySQL 8, Apache Tomcat 10.1.
 
 **Demo product photos** (optional): freely licensed photos for the demo products can be imported with
 `java -cp "target/classes;target/sheshbazar/WEB-INF/lib/*" com.sheshbazar.tools.ImportProductImages db/product-images`
-(use `:` instead of `;` on Linux/macOS). It only adds missing photos and never replaces a seller's own.
+(use `:` instead of `;` on Linux/macOS; add `--dry-run` to check the files first). It only adds missing photos and never replaces a seller's own.
+A database upgraded with migration V5 starts with no photos, so run the import there too. See
+[Demo product photos in docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#demo-product-photos) for the dry run, import and verification steps.
 
 ---
 

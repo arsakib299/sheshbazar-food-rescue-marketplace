@@ -53,6 +53,42 @@ The startup log confirms the mode: `SheshBazar started (devMode=false)`.
 Every migration file starts with `USE sheshbazar;`, so it always targets the database named `sheshbazar`.
 Run DDL with a short lock timeout, e.g. `--init-command="SET SESSION lock_wait_timeout=10"`.
 
+### Demo product photos
+
+`V5` creates an **empty** `product_images` table. On a site that uses the demo seed data, load the freely licensed
+demo photos from `db/product-images/` (43 photos, listed in `manifest.tsv`) **after** `V5`, or every deal card
+falls back to the layout without a picture. A production database without the demo seed data does not need this:
+sellers upload their own photos.
+
+The importer is `com.sheshbazar.tools.ImportProductImages`. It uses the same database settings as the application
+(`DB_URL`, `DB_USER`, `DB_PASSWORD` or `db.properties`), so check which database they point to before running it.
+It needs a build (`mvn package`) for `target/classes` and `target/sheshbazar/WEB-INF/lib`. Use `;` in the class
+path on Windows and `:` on Linux/macOS.
+
+1. **Back up the database** (section 4, step 1).
+2. **Dry run**: checks that `manifest.tsv` and every photo file can be read. It writes nothing and does not open the products:
+   ```bash
+   java -cp "target/classes;target/sheshbazar/WEB-INF/lib/*" com.sheshbazar.tools.ImportProductImages db/product-images --dry-run
+   ```
+   Expect 43 `CHECK` lines and no `REJECTED` or `SKIP` lines.
+3. **Import**:
+   ```bash
+   java -cp "target/classes;target/sheshbazar/WEB-INF/lib/*" com.sheshbazar.tools.ImportProductImages db/product-images
+   ```
+   Each photo prints one result: `SAVED` (added), `ALREADY_HAS_IMAGE` (the product already has a photo; a seller's
+   own photo is never replaced), `NAME_MISMATCH` (the product with that id has a different name; skipped) or
+   `NO_SUCH_PRODUCT`. On a freshly seeded database expect `Summary: {SAVED=43}`. Only `product_images` is written:
+   prices, stock, batches and listings are not touched. Running it again is safe (`ALREADY_HAS_IMAGE`).
+4. **Verify**:
+   ```sql
+   SELECT COUNT(*) FROM product_images;   -- 43 on a seeded demo database
+   ```
+   Then open `/deals`: every card shows its own product's photo, and each deal page shows the photo credit.
+   Photos of shops that are not verified yet are hidden from the public by design; they appear once the shop is approved.
+
+To undo an import on a database that had no photos before, delete the imported rows from `product_images` or
+restore the backup.
+
 ## 4. Release procedure
 
 1. **Back up the database** to a file and test that it restores:
@@ -62,10 +98,12 @@ Run DDL with a short lock timeout, e.g. `--init-command="SET SESSION lock_wait_t
 2. **Keep a copy of the currently deployed `webapps/ROOT.war`** for an application rollback.
 3. Apply any new migrations (section 3).
 4. Build: `mvn clean package` (runs the unit tests; point `DB_URL` at a test database, see the README).
-5. Stop Tomcat, delete `webapps/ROOT` and `work/Catalina/localhost/ROOT` (this also clears saved sessions),
+5. **Demo sites only**: if `product_images` is empty after `V5`, import the demo product photos
+   (section 3, "Demo product photos": dry run, import, verify).
+6. Stop Tomcat, delete `webapps/ROOT` and `work/Catalina/localhost/ROOT` (this also clears saved sessions),
    copy `target/sheshbazar.war` to `webapps/ROOT.war`, start Tomcat.
-6. Smoke test: home, deals, a deal page, customer / seller / admin login and dashboards, and the Tomcat logs
-   (`catalina.*.log`, `localhost.*.log`) for `SEVERE` entries.
+7. Smoke test: home, deals (including product photos on the cards), a deal page, customer / seller / admin login
+   and dashboards, and the Tomcat logs (`catalina.*.log`, `localhost.*.log`) for `SEVERE` entries.
 
 **Rollback**: stop Tomcat, put the saved `ROOT.war` back, delete the unpacked folders, start Tomcat.
 Additive migrations can normally stay (older builds ignore new tables). Restore the database backup only if data was damaged.
