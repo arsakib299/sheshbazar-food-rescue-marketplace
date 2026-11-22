@@ -1,0 +1,33 @@
+# Render Blueprint: one free Docker web service (Tomcat 10.1 + the SheshBazar WAR, built from ./Dockerfile).
+# The database is external (MySQL 8 or TiDB Cloud). Values marked "sync: false" are secrets: Render asks for them
+# in the dashboard when the Blueprint is created; they are never stored in this repository.
+services:
+  - type: web
+    name: sheshbazar
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    # Static file: checks that Tomcat serves requests without spending database requests on every probe.
+    healthCheckPath: /assets/img/favicon.svg
+    envVars:
+      - key: PORT
+        value: "8080"
+      # e.g. jdbc:mysql://<host>:4000/sheshbazar?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectionTimeZone=UTC&characterEncoding=UTF-8
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: APP_DEV_MODE
+        value: "false"
+      - key: APP_SECURE_COOKIES
+        value: "true"
+      - key: GEOCODER_USER_AGENT
+        value: "SheshBazar/1.0 (food-rescue marketplace; https://github.com/arsakib299/sheshbazar-food-rescue-marketplace)"

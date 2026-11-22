@@ -13,9 +13,21 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/tomcat/webapps/*
+# Production Tomcat settings (no application change):
+#  - RemoteIpValve: behind a TLS-terminating proxy (Render, a load balancer) requests report https and the client IP;
+#  - no stack traces or server version on Tomcat's own error pages (the app has its own error page);
+#  - shutdown port disabled (the container is stopped with a signal).
+RUN sed -i \
+      -e 's|<Server port="8005" shutdown="SHUTDOWN">|<Server port="-1" shutdown="SHUTDOWN">|' \
+      -e 's|\(<Valve className="org.apache.catalina.valves.AccessLogValve"\)|<Valve className="org.apache.catalina.valves.RemoteIpValve" remoteIpHeader="x-forwarded-for" protocolHeader="x-forwarded-proto" />\n        <Valve className="org.apache.catalina.valves.ErrorReportValve" showReport="false" showServerInfo="false" />\n        \1|' \
+      /usr/local/tomcat/conf/server.xml \
+    && grep -q 'RemoteIpValve' /usr/local/tomcat/conf/server.xml \
+    && grep -q '<Server port="-1"' /usr/local/tomcat/conf/server.xml
 COPY --from=build /build/target/sheshbazar.war /usr/local/tomcat/webapps/ROOT.war
-ENV JAVA_OPTS="-Xmx512m -XX:+UseSerialGC -Duser.timezone=UTC"
+# Memory is sized relative to the container limit, so the same image fits a 512 MB free instance and bigger hosts.
+# Override with JAVA_OPTS at run time if needed.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=50 -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -XX:TieredStopAtLevel=1 -Xss512k -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -Djava.awt.headless=true -Duser.timezone=UTC"
 EXPOSE 8080
-HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \
-    CMD curl -fs http://localhost:8080/ > /dev/null || exit 1
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
+    CMD curl -fs http://localhost:8080/assets/img/favicon.svg > /dev/null || exit 1
 CMD ["catalina.sh", "run"]

@@ -108,7 +108,30 @@ restore the backup.
 **Rollback**: stop Tomcat, put the saved `ROOT.war` back, delete the unpacked folders, start Tomcat.
 Additive migrations can normally stay (older builds ignore new tables). Restore the database backup only if data was damaged.
 
-## 5. Production security checklist
+## 5. Hosting on Render with TiDB Cloud
+
+The repository contains a [Render Blueprint](../render.yaml): one free Docker web service built from the
+[Dockerfile](../Dockerfile). The database is external, e.g. a TiDB Cloud Starter cluster (MySQL-compatible).
+
+- **Create**: Render dashboard → *New* → *Blueprint* → select this repository. Render asks for the three secret
+  values (`DB_URL`, `DB_USER`, `DB_PASSWORD`); the other variables come from `render.yaml`.
+- **`DB_URL` for TiDB Cloud** (TLS with certificate and host-name verification; TiDB Cloud's certificate is signed
+  by a public CA that the Java runtime already trusts, so no certificate file is needed):
+  `jdbc:mysql://<host>:4000/sheshbazar?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectionTimeZone=UTC&characterEncoding=UTF-8`
+- **Memory**: the image sizes the Java heap from the container limit (`-XX:MaxRAMPercentage=50`), so it fits a
+  512 MB instance. Override with a `JAVA_OPTS` environment variable on larger plans.
+- **HTTPS**: Render terminates TLS; Tomcat's `RemoteIpValve` (added in the Dockerfile) reads `X-Forwarded-Proto`.
+  Keep `APP_SECURE_COOKIES=true`.
+- **Deploys**: every push to `main` rebuilds and redeploys (`autoDeploy`). Unit tests run during the image build;
+  the build has no database access, so the JDBC test skips itself.
+- **Free-plan behaviour**: the service sleeps after about 15 minutes without visitors and the next visit takes
+  about a minute. Background jobs (expiry scan, hold release) pause while it sleeps and catch up when it wakes.
+  Sessions are kept in memory, so a restart or redeploy signs everyone out.
+- **TiDB notes**: CHECK constraints are not enforced unless `tidb_enable_check_constraint` is on (the application
+  validates the same rules); auto-increment ids are unique but may jump (e.g. 1, 2, 30001). Back up with `mysqldump`
+  over TLS like any MySQL server.
+
+## 6. Production security checklist
 
 - [ ] `APP_DEV_MODE=false` and the startup log shows `devMode=false`.
 - [ ] **Change every seed/demo password** (admin included) or do not load seed data at all. Seed passwords are known to developers and must never work on a public site.

@@ -189,6 +189,10 @@ public final class AppContext implements AutoCloseable {
         hc.addDataSourceProperty("useServerPrepStmts", "true");
         // Do not fail fast so the container can start before MySQL is ready (Docker).
         hc.setInitializationFailTimeout(-1);
+        // Retire connections well before cloud databases / proxies drop idle ones (e.g. TiDB Cloud, ~30 min)
+        // and ping idle connections so a pooled connection is never silently dead after a quiet period.
+        hc.setMaxLifetime(Duration.ofMinutes(10).toMillis());
+        hc.setKeepaliveTime(Duration.ofMinutes(2).toMillis());
         return new HikariDataSource(hc);
     }
 
