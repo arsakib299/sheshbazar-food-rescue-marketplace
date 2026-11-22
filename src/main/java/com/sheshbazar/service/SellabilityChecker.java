@@ -35,6 +35,10 @@ public class SellabilityChecker {
         if (listing.getShop() != null && !listing.getShop().isVerified()) {
             throw new BusinessException("error.shopUnavailable");
         }
+        // Full instants (stored in UTC) are compared, so overnight windows that end the next day stay open until then.
+        if (listing.getPickupWindow().hasEnded(now)) {
+            throw new BusinessException("error.pickupEnded", listing.getTitle());
+        }
         if (listing instanceof SingleItemListing single) {
             requireBatchSafe(single, now);
         }

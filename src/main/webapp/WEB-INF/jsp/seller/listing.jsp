@@ -135,7 +135,7 @@
             <c:if test="${open}">
                 <section class="sb-card sb-card-body" aria-labelledby="win-h">
                     <h2 class="h5" id="win-h"><i class="bi bi-clock text-brand" aria-hidden="true"></i> <fmt:message key="listing.pickupWindow"/></h2>
-                    <p class="small text-muted mb-2">${sb:dateTime(l.pickupWindow.start)} – ${sb:dateTime(l.pickupWindow.end)}</p>
+                    <p class="small text-muted mb-2">${sb:pickupWindow(l.pickupWindow)}</p>
                     <form method="post" action="${ctx}/seller/listing?id=${l.id}" novalidate>
                         <t:csrf/>
                         <input type="hidden" name="action" value="window">

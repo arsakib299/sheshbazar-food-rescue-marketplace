@@ -37,7 +37,7 @@
                                                 <a class="fw-semibold" href="${ctx}/listing?id=${line.listing.id}"><c:out value="${line.listing.title}"/></a>
                                                 <div class="small text-muted">${line.listing.payablePrice}
                                                     <c:if test="${line.listing.discountPercent > 0}"><span class="price-was">${line.listing.originalPrice}</span></c:if>
-                                                    · <fmt:message key="listingPage.pickup"/> ${sb:time(line.listing.pickupWindow.start)}–${sb:time(line.listing.pickupWindow.end)}</div>
+                                                    · <fmt:message key="listingPage.pickup"/> ${sb:pickupWindow(line.listing.pickupWindow)}</div>
                                                 <t:countdown end="${line.listing.endsAt}"/>
                                             </div>
                                             </div>

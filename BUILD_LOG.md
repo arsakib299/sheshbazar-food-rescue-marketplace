@@ -130,3 +130,10 @@ Run against an isolated copy of the live database (`sheshbazar_qa`, refreshed fr
 - Account: "Your Impact", "Total Money Saved", "Items Saved", "Completed Orders", "My Saved Locations" with the requested Bangla. Calculations unchanged.
 - No database schema or data change.
 - Tests (QA 8081 + `sheshbazar_qa` only): 133 unit tests (new `OrderCancellationTest`, `GeoSuggestTest`); new customer-experience browser suite (109 checks, temporary QA-TEMP listings created through the seller UI and removed afterwards, stock of every other batch verified unchanged); All Deals 43, site crawl 605, product photos 100 + 39.
+
+## Pickup window validation
+- QA report: order placed 22 Nov 8:25 AM showed a pickup window of "21 Nov, 2:00 PM – 10:30 AM". The stored window was 21 Nov 2:00 PM – **22 Nov** 10:30 AM (UTC instants, Asia/Dhaka for display), so the order was valid; pages printed the end as a time only and hid the next-day date.
+- Display: new `TimeUtil.formatWindow` / `sb:pickupWindow` shows both dates when a window crosses midnight in Dhaka time; used on the product page, cart, order review, order details, seller listing and seller orders.
+- Validation: add-to-cart and checkout give a specific "pickup window has ended" error (`error.pickupEnded`). Payment, which issues the pickup code, now re-checks the order's and the listing's pickup window, releases the hold (stock back) and shows `error.orderPickupEnded` if pickup is over, so an old open page cannot confirm an expired order.
+- Sellers still enter full date-times; an end before the start is rejected, with a hint to set the next-day date for overnight pickups.
+- No database changes. Tests: 138 unit (new `PickupWindowTest`); pickup-window QA check 31/31 (same-day, overnight, future, expired, late payment, shortened window, temporary rows removed); customer-experience suite 109/109; all-roles crawl clean.

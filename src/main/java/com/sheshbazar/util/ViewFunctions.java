@@ -31,6 +31,11 @@ public final class ViewFunctions {
         return TimeUtil.formatTime(instant);
     }
 
+    /** Pickup window with both dates when it crosses midnight (Dhaka time). */
+    public static String pickupWindow(com.sheshbazar.model.PickupWindow window) {
+        return window == null ? "" : TimeUtil.formatWindow(window.getStart(), window.getEnd());
+    }
+
     public static String inputValue(Instant instant) {
         return TimeUtil.toLocalInput(instant);
     }

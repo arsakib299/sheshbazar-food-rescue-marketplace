@@ -49,6 +49,18 @@ public final class TimeUtil {
         return instant == null ? "" : TIME.format(instant.atZone(DHAKA));
     }
 
+    /**
+     * A pickup window in Dhaka time. The end date is repeated whenever the window ends on a different
+     * calendar day than it starts (overnight windows), e.g. "21 Nov, 2:00 PM – 22 Nov, 10:30 AM".
+     */
+    public static String formatWindow(Instant start, Instant end) {
+        if (start == null || end == null) {
+            return "";
+        }
+        boolean sameDay = start.atZone(DHAKA).toLocalDate().equals(end.atZone(DHAKA).toLocalDate());
+        return formatDateTime(start) + " – " + (sameDay ? formatTime(end) : formatDateTime(end));
+    }
+
     /** Compact countdown text such as "2d 4h", "3h 05m" or "12m". */
     public static String formatDuration(Duration d) {
         if (d == null || d.isNegative() || d.isZero()) {

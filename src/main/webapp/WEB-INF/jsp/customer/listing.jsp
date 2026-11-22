@@ -62,7 +62,7 @@
 
             <dl class="sb-card sb-card-body dl-tight mb-3">
                 <dt><i class="bi bi-clock" aria-hidden="true"></i> <fmt:message key="listingPage.pickup"/></dt>
-                <dd>${sb:dateTime(l.pickupWindow.start)} – ${sb:time(l.pickupWindow.end)}</dd>
+                <dd>${sb:pickupWindow(l.pickupWindow)}</dd>
                 <dt><i class="bi bi-geo-alt" aria-hidden="true"></i> <fmt:message key="listingPage.address"/></dt>
                 <dd><c:out value="${l.shop.address}"/> <span class="text-muted">(<c:out value="${l.shop.zoneName}"/>)</span></dd>
                 <c:if test="${not l.rescueBox}">

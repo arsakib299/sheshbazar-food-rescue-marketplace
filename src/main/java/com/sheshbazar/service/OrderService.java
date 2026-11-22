@@ -24,6 +24,7 @@ import com.sheshbazar.service.payment.PaymentMethod;
 import com.sheshbazar.service.payment.PaymentMethodFactory;
 import com.sheshbazar.service.payment.PaymentResult;
 import com.sheshbazar.util.SecureCodes;
+import com.sheshbazar.util.TimeUtil;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -150,8 +151,17 @@ public class OrderService {
             releaseHold(order, OrderStatus.EXPIRED);
             throw new BusinessException("error.holdExpired");
         }
+        // A page left open must not confirm an order (and hand out a pickup code) once pickup is over.
+        if (order.getPickupWindow().hasEnded(now)) {
+            releaseHold(order, OrderStatus.EXPIRED);
+            throw new BusinessException("error.orderPickupEnded", TimeUtil.formatDateTime(order.getPickupWindow().getEnd()));
+        }
         for (OrderItem item : order.getItems()) {
             Listing listing = listings.findById(item.getListingId()).orElseThrow(NotFoundException::new);
+            if (listing.getPickupWindow().hasEnded(now)) { // the seller may have shortened the window since
+                releaseHold(order, OrderStatus.EXPIRED);
+                throw new BusinessException("error.orderPickupEnded", TimeUtil.formatDateTime(listing.getPickupWindow().getEnd()));
+            }
             if (listing instanceof SingleItemListing single) {
                 try {
                     sellability.requireBatchSafe(single, now);

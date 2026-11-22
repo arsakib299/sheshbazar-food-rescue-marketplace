@@ -49,3 +49,10 @@ Baseline when the audit started: commit `c3118b7`, clean tree, :8080 PID 15080, 
 - [x] Account dashboard labels (EN + BN)
 - [x] Tests: 133 unit, 109 customer-experience browser checks, 43 All Deals, 605 crawl, 100 + 39 product photos
 - [x] 8080 and the live database untouched
+
+## 8. Pickup window validation
+- [x] Both dates shown for windows crossing midnight (Dhaka time) on every pickup display
+- [x] Orders refused after the pickup window ends: add-to-cart, checkout and payment (old pages included)
+- [x] Clear EN + BN error messages
+- [x] Tests: 138 unit, 31 pickup-window QA checks, 109 customer-experience checks, all-roles crawl
+- [x] Existing orders, stock and pickup codes unchanged; 8080 and the live database untouched

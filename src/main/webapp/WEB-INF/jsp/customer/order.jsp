@@ -107,7 +107,7 @@
                 <h2 class="h5"><i class="bi bi-shop text-brand" aria-hidden="true"></i> <c:out value="${o.shopName}"/></h2>
                 <dl class="dl-tight mb-0">
                     <dt><fmt:message key="listingPage.address"/></dt><dd><c:out value="${o.shopAddress}"/></dd>
-                    <dt><fmt:message key="listingPage.pickup"/></dt><dd>${sb:dateTime(o.pickupWindow.start)} – ${sb:time(o.pickupWindow.end)}</dd>
+                    <dt><fmt:message key="listingPage.pickup"/></dt><dd>${sb:pickupWindow(o.pickupWindow)}</dd>
                     <c:if test="${not empty o.paymentType}">
                         <dt><fmt:message key="order.payment"/></dt>
                         <dd><fmt:message key="payment.${o.paymentType}"/> · <t:status value="${o.paymentStatus}" prefix="status.payment"/>

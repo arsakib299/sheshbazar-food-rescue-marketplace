@@ -26,7 +26,7 @@
                                 </c:forEach>
                             </ul>
                             <p class="small mb-0"><i class="bi bi-clock" aria-hidden="true"></i> <fmt:message key="listingPage.pickup"/>:
-                                <c:forEach items="${group}" var="line" varStatus="st"><c:if test="${st.first}">${sb:dateTime(line.listing.pickupWindow.start)} – ${sb:time(line.listing.pickupWindow.end)}</c:if></c:forEach></p>
+                                <c:forEach items="${group}" var="line" varStatus="st"><c:if test="${st.first}">${sb:pickupWindow(line.listing.pickupWindow)}</c:if></c:forEach></p>
                         </section>
                     </c:forEach>
                 </div>
