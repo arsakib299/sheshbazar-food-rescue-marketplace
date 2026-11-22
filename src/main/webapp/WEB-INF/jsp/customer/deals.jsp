@@ -13,7 +13,7 @@
         <div class="input-group mb-2">
             <label class="visually-hidden" for="q"><fmt:message key="search.label"/></label>
             <input class="form-control" id="q" name="q" type="search" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-list" data-suggest="${ctx}/api/suggest" value="<c:out value='${criteria.text}'/>" placeholder="<fmt:message key='search.placeholder'/>">
-            <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i><span class="d-none d-sm-inline"><fmt:message key="search.go"/></span></button>
+            <button class="btn btn-primary" type="submit" aria-label="<fmt:message key='search.go'/>"><i class="bi bi-search" aria-hidden="true"></i><span class="d-none d-sm-inline"><fmt:message key="search.go"/></span></button>
         </div>
         <ul class="suggest-list" id="q-list" role="listbox" hidden
             aria-label="<fmt:message key='suggest.label'/>" data-t-deal="<fmt:message key='suggest.deal'/>"

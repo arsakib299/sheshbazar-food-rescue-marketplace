@@ -96,8 +96,10 @@
                             <strong>${i.lineTotal}</strong>
                         </li>
                     </c:forEach>
-                    <li class="sb-card-body border-top py-2 d-flex justify-content-between"><span><fmt:message key="cart.regular"/></span><span class="price-was">${o.originalTotal}</span></li>
-                    <li class="sb-card-body border-top py-2 d-flex justify-content-between text-accent"><span><fmt:message key="cart.youSave"/></span><strong>${o.savings}</strong></li>
+                    <c:if test="${not o.savings.zero}">
+                        <li class="sb-card-body border-top py-2 d-flex justify-content-between"><span><fmt:message key="cart.regular"/></span><span class="price-was">${o.originalTotal}</span></li>
+                        <li class="sb-card-body border-top py-2 d-flex justify-content-between text-accent"><span><fmt:message key="cart.youSave"/></span><strong>${o.savings}</strong></li>
+                    </c:if>
                     <li class="sb-card-body border-top py-2 d-flex justify-content-between fs-5"><span><fmt:message key="common.total"/></span><strong>${o.total}</strong></li>
                 </ul>
             </section>

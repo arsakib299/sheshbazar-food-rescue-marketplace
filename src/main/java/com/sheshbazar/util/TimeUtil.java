@@ -57,8 +57,16 @@ public final class TimeUtil {
         if (start == null || end == null) {
             return "";
         }
+        return formatDateTime(start) + " – " + formatWindowEnd(start, end);
+    }
+
+    /** The end of a pickup window: time only on the same Dhaka day, date and time when it ends on a later day. */
+    public static String formatWindowEnd(Instant start, Instant end) {
+        if (start == null || end == null) {
+            return "";
+        }
         boolean sameDay = start.atZone(DHAKA).toLocalDate().equals(end.atZone(DHAKA).toLocalDate());
-        return formatDateTime(start) + " – " + (sameDay ? formatTime(end) : formatDateTime(end));
+        return sameDay ? formatTime(end) : formatDateTime(end);
     }
 
     /** Compact countdown text such as "2d 4h", "3h 05m" or "12m". */

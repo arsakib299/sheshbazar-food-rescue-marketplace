@@ -6,7 +6,7 @@
                 <p class="text-muted"><fmt:message key="adminLogin.sub"/></p>
                 <c:if test="${not empty loginError}">
                     <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i>
-                        <div><fmt:message key="${loginError.messageKey}"><c:forEach items="${loginError.args}" var="a"><fmt:param value="${a}"/></c:forEach></fmt:message></div>
+                        <div><fmt:message key="${loginError.messageKey}"><c:forEach items="${loginError.args}" var="a"><fmt:param value="${sb:arg(a)}"/></c:forEach></fmt:message></div>
                     </div>
                 </c:if>
                 <form method="post" action="${pageContext.request.contextPath}/admin-login" novalidate>

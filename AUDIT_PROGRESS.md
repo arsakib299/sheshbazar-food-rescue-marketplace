@@ -56,3 +56,10 @@ Baseline when the audit started: commit `c3118b7`, clean tree, :8080 PID 15080, 
 - [x] Clear EN + BN error messages
 - [x] Tests: 138 unit, 31 pickup-window QA checks, 109 customer-experience checks, all-roles crawl
 - [x] Existing orders, stock and pickup codes unchanged; 8080 and the live database untouched
+
+## 9. XSS fix and UI/UX polish (after the final audit)
+- [x] Message arguments and names HTML-escaped (notifications, flash, login errors, greetings, shop logo alt)
+- [x] CSP limited to the exact CDN files and folders in use
+- [x] Regular price / savings rows only with a saving; seller order table layout; saved-location placeholder; home search on phones; "Order holds"
+- [x] Tests: 142 unit, XSS 15/15, customer experience 109/109, pickup window 31/31, role access 123/123
+- [x] QA only (8081 redeployed with approval); 8080 and the live database untouched; no migrations run

@@ -31,6 +31,8 @@ class PickupWindowTest {
         assertTrue(w.hasEnded(dhaka("2026-11-22T10:30")));
         assertTrue(w.hasEnded(dhaka("2026-11-23T08:25")), "a clock time alone must never reopen it a day later");
         assertEquals("21 Nov, 2:00 PM – 22 Nov, 10:30 AM", TimeUtil.formatWindow(w.getStart(), w.getEnd()));
+        assertEquals("22 Nov, 10:30 AM", TimeUtil.formatWindowEnd(w.getStart(), w.getEnd()), "two-line seller layout");
+        assertEquals("8:30 PM", TimeUtil.formatWindowEnd(dhaka("2026-11-22T14:00"), dhaka("2026-11-22T20:30")));
     }
 
     @Test

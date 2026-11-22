@@ -16,7 +16,7 @@
         <div class="sb-card-body shop-hero-body">
             <div class="shop-logo">
                 <c:choose>
-                    <c:when test="${sh.hasLogo}"><img class="keep" src="${ctx}/media/shop?id=${sh.id}&amp;kind=logo&amp;v=${sh.logoVersion}" alt="<fmt:message key='shop.logoAlt'><fmt:param value='${sh.name}'/></fmt:message>"></c:when>
+                    <c:when test="${sh.hasLogo}"><img class="keep" src="${ctx}/media/shop?id=${sh.id}&amp;kind=logo&amp;v=${sh.logoVersion}" alt="<fmt:message key='shop.logoAlt'><fmt:param value='${fn:escapeXml(sh.name)}'/></fmt:message>"></c:when>
                     <c:otherwise><i class="bi bi-shop" aria-hidden="true"></i></c:otherwise>
                 </c:choose>
             </div>
@@ -165,7 +165,7 @@
                             <c:forEach items="${recentNotifications}" var="n">
                                 <li class="${n.read ? '' : 'is-unread'}">
                                     <c:if test="${not n.read}"><span class="visually-hidden"><fmt:message key="notifications.unread"/></span></c:if>
-                                    <div class="small"><fmt:message key="${n.messageKey}"><c:forEach items="${n.argList}" var="a"><fmt:param value="${a}"/></c:forEach></fmt:message></div>
+                                    <div class="small"><fmt:message key="${n.messageKey}"><c:forEach items="${n.argList}" var="a"><fmt:param value="${sb:arg(a)}"/></c:forEach></fmt:message></div>
                                     <div class="small text-muted">${sb:dateTime(n.createdAt)}</div>
                                 </li>
                             </c:forEach>

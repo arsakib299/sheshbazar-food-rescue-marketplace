@@ -66,8 +66,10 @@
                 <div class="col-lg-4">
                     <aside class="sb-card sb-card-body" aria-labelledby="sum-h">
                         <h2 class="h5" id="sum-h"><fmt:message key="cart.summary"/></h2>
-                        <dl class="d-flex justify-content-between mb-1"><dt class="fw-normal"><fmt:message key="cart.regular"/></dt><dd class="mb-0 price-was">${view.originalTotal}</dd></dl>
-                        <dl class="d-flex justify-content-between mb-1 text-accent"><dt class="fw-normal"><fmt:message key="cart.youSave"/></dt><dd class="mb-0 fw-semibold">${view.savings}</dd></dl>
+                        <c:if test="${not view.savings.zero}">
+                            <dl class="d-flex justify-content-between mb-1"><dt class="fw-normal"><fmt:message key="cart.regular"/></dt><dd class="mb-0 price-was">${view.originalTotal}</dd></dl>
+                            <dl class="d-flex justify-content-between mb-1 text-accent"><dt class="fw-normal"><fmt:message key="cart.youSave"/></dt><dd class="mb-0 fw-semibold">${view.savings}</dd></dl>
+                        </c:if>
                         <dl class="d-flex justify-content-between fs-5"><dt><fmt:message key="common.total"/></dt><dd class="mb-0 fw-bold">${view.total}</dd></dl>
                         <p class="small text-muted"><i class="bi bi-info-circle" aria-hidden="true"></i> <fmt:message key="cart.note"/></p>
                         <c:if test="${view.checkoutReady}">

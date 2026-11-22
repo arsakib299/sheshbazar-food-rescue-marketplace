@@ -299,7 +299,8 @@ body.has-bottom-nav { padding-bottom: 64px; }
   border-bottom-width: 1px; white-space: nowrap; background: var(--sb-surface-2);
 }
 .sb-table td, .sb-table th { padding: .7rem .8rem; vertical-align: middle; }
-.table-responsive { border-radius: var(--sb-radius); position: relative; }
+/* Tables scroll sideways only: a 1px rounding overflow must not add an inner vertical scrollbar. */
+.table-responsive { border-radius: var(--sb-radius); position: relative; overflow-y: hidden; }
 
 /* ----- Alerts ----- */
 .alert { border-radius: var(--sb-radius); border: 0; display: flex; gap: .6rem; align-items: flex-start; }
@@ -549,3 +550,8 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 .deal-card .deal-shop > i { flex: none; }
 .deal-card .deal-shop > span:not(.visually-hidden) { min-width: 0; flex: 0 1 auto; overflow-wrap: anywhere; }
 .deal-card .deal-shop > span:not(:first-of-type) { flex: none; white-space: nowrap; }
+
+/* Home search on phones: 16px text (no iOS zoom) and an icon button leave room for the whole placeholder. */
+@media (max-width: 575.98px) {
+  .home-search .input-group-lg > .form-control { font-size: 1rem; }
+}

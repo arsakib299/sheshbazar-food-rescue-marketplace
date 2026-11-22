@@ -35,25 +35,24 @@
                             <th scope="col"><fmt:message key="listingPage.pickup"/></th>
                             <th scope="col"><fmt:message key="common.total"/></th>
                             <th scope="col"><fmt:message key="common.status"/></th>
-                            <th scope="col"><span class="visually-hidden"><fmt:message key="common.actions"/></span></th>
                         </tr></thead>
                         <tbody>
                         <c:forEach items="${orders}" var="o">
                             <tr>
                                 <td><strong>#${o.id}</strong><div class="small text-muted"><c:out value="${o.customerName}"/></div></td>
                                 <td class="small"><c:forEach items="${o.items}" var="i" varStatus="s"><div class="prod-line ${s.last ? '' : 'mb-1'}"><t:thumb productId="${i.imageProductId}" version="${i.imageVersion}" size="sm"/><span>${i.quantity} × <c:out value="${i.title}"/></span></div></c:forEach></td>
-                                <td class="small">${sb:pickupWindow(o.pickupWindow)}</td>
+                                <td class="small"><span class="text-nowrap">${sb:dateTime(o.pickupWindow.start)} –</span> <span class="text-nowrap">${sb:pickupEnd(o.pickupWindow)}</span></td>
                                 <td class="nowrap"><strong>${o.total}</strong>
                                     <c:if test="${not empty o.paymentStatus}"><div><t:status value="${o.paymentStatus}" prefix="status.payment"/></div></c:if></td>
                                 <td><t:status value="${o.status}" prefix="status.order"/>
-                                    <c:if test="${o.status == 'HELD'}"><div class="mt-1"><t:countdown end="${o.holdExpiresAt}"/></div></c:if></td>
-                                <td class="text-end">
+                                    <c:if test="${o.status == 'HELD'}"><div class="mt-1"><t:countdown end="${o.holdExpiresAt}"/></div></c:if>
+                                    <%-- The no-show action sits under the status so it stays visible on tablets and phones. --%>
                                     <c:if test="${o.status == 'CONFIRMED' and o.pickupWindow.hasEnded(now)}">
-                                        <form method="post" action="${ctx}/seller/orders" data-confirm="<fmt:message key='sellerOrders.noShowConfirm'/>">
+                                        <form class="mt-2" method="post" action="${ctx}/seller/orders" data-confirm="<fmt:message key='sellerOrders.noShowConfirm'/>">
                                             <t:csrf/>
                                             <input type="hidden" name="action" value="noshow">
                                             <input type="hidden" name="orderId" value="${o.id}">
-                                            <button class="btn btn-sm btn-outline-danger"><fmt:message key="sellerOrders.noShow"/></button>
+                                            <button class="btn btn-sm btn-outline-danger text-nowrap"><fmt:message key="sellerOrders.noShow"/></button>
                                         </form>
                                     </c:if>
                                 </td>

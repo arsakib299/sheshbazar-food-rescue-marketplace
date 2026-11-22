@@ -11,7 +11,7 @@
         <c:if test="${s.hasCover}"><div class="shop-cover"><img src="${ctx}/media/shop?id=${s.id}&amp;kind=cover&amp;v=${s.coverVersion}" alt=""></div></c:if>
         <div class="sb-card-body d-flex gap-3 align-items-start ${s.hasCover ? 'shop-hero-body' : ''}">
             <c:choose>
-                <c:when test="${s.hasLogo}"><div class="shop-logo ${s.hasCover ? '' : 'shop-logo-inline'}"><img src="${ctx}/media/shop?id=${s.id}&amp;kind=logo&amp;v=${s.logoVersion}" alt="<fmt:message key='shop.logoAlt'><fmt:param value='${s.name}'/></fmt:message>"><i class="bi bi-shop" aria-hidden="true"></i></div></c:when>
+                <c:when test="${s.hasLogo}"><div class="shop-logo ${s.hasCover ? '' : 'shop-logo-inline'}"><img src="${ctx}/media/shop?id=${s.id}&amp;kind=logo&amp;v=${s.logoVersion}" alt="<fmt:message key='shop.logoAlt'><fmt:param value='${fn:escapeXml(s.name)}'/></fmt:message>"><i class="bi bi-shop" aria-hidden="true"></i></div></c:when>
                 <c:otherwise><div class="store-icon flex-shrink-0"><i class="bi bi-shop" aria-hidden="true"></i></div></c:otherwise>
             </c:choose>
             <div class="min-w-0">

@@ -31,9 +31,43 @@ public final class ViewFunctions {
         return TimeUtil.formatTime(instant);
     }
 
+    /**
+     * A message argument for {@code <fmt:param>}. {@code <fmt:message>} does not escape its output, and arguments
+     * often carry text other people typed (shop names, product titles, customer names), so text is HTML-escaped.
+     * Numbers are passed through unchanged so they keep the page language's digits.
+     */
+    public static Object arg(Object value) {
+        return value instanceof CharSequence text ? escapeHtml(text.toString()) : value;
+    }
+
+    /** Same escaping as JSTL's fn:escapeXml (safe in element content and in quoted attributes). */
+    public static String escapeHtml(String text) {
+        if (text == null) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder(text.length() + 16);
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            switch (c) {
+                case '&' -> out.append("&amp;");
+                case '<' -> out.append("&lt;");
+                case '>' -> out.append("&gt;");
+                case '"' -> out.append("&#034;");
+                case '\'' -> out.append("&#039;");
+                default -> out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
     /** Pickup window with both dates when it crosses midnight (Dhaka time). */
     public static String pickupWindow(com.sheshbazar.model.PickupWindow window) {
         return window == null ? "" : TimeUtil.formatWindow(window.getStart(), window.getEnd());
+    }
+
+    /** End part of a pickup window (for two-line layouts such as the seller order table). */
+    public static String pickupEnd(com.sheshbazar.model.PickupWindow window) {
+        return window == null ? "" : TimeUtil.formatWindowEnd(window.getStart(), window.getEnd());
     }
 
     public static String inputValue(Instant instant) {

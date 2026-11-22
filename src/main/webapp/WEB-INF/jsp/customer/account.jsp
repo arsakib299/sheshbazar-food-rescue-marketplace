@@ -2,7 +2,7 @@
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <c:set var="cu" value="${account.customer}"/>
     <div class="page-head">
-        <h1><fmt:message key="nav.hello"><fmt:param value="${cu.firstName}"/></fmt:message></h1>
+        <h1><fmt:message key="nav.hello"><fmt:param value="${fn:escapeXml(cu.firstName)}"/></fmt:message></h1>
         <form method="post" action="${ctx}/logout"><t:csrf/><button class="btn btn-sm btn-outline-primary"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><fmt:message key="nav.logout"/></button></form>
     </div>
 
@@ -29,7 +29,9 @@
                         <input type="hidden" name="label" value="${lab}">
                         <div class="col-12 col-sm-7">
                             <label class="form-label" for="z-${lab}"><fmt:message key="label.${lab}"/></label>
-                            <select class="form-select" id="z-${lab}" name="zoneId">
+                            <select class="form-select" id="z-${lab}" name="zoneId" required>
+                                <%-- Not saved yet: show a placeholder instead of pre-selecting the first zone as if it were saved. --%>
+                                <c:if test="${empty current}"><option value="" selected disabled><fmt:message key="common.choose"/></option></c:if>
                                 <c:forEach items="${account.zones}" var="z"><option value="${z.id}" ${current.zone.id == z.id ? 'selected' : ''}><c:out value="${z.displayName(lang)}"/></option></c:forEach>
                             </select>
                         </div>

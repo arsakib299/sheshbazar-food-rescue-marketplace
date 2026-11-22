@@ -11,12 +11,12 @@
         </a>
         <c:if test="${home.totalAvailable > 0}"><span class="small text-muted"><fmt:message key="home.liveCount"><fmt:param value="${home.totalAvailable}"/></fmt:message></span></c:if>
     </div>
-    <form class="mb-3 position-relative" method="get" action="${ctx}/deals" role="search">
+    <form class="mb-3 position-relative home-search" method="get" action="${ctx}/deals" role="search">
         <label class="visually-hidden" for="home-q"><fmt:message key="search.label"/></label>
         <div class="input-group input-group-lg">
-            <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <span class="input-group-text bg-white d-none d-sm-flex"><i class="bi bi-search" aria-hidden="true"></i></span>
             <input class="form-control" id="home-q" name="q" type="search" maxlength="60" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="home-q-list" data-suggest="${ctx}/api/suggest" placeholder="<fmt:message key='search.placeholder'/>">
-            <button class="btn btn-primary" type="submit"><fmt:message key="search.go"/></button>
+            <button class="btn btn-primary" type="submit" aria-label="<fmt:message key='search.go'/>"><i class="bi bi-search d-sm-none" aria-hidden="true"></i><span class="d-none d-sm-inline"><fmt:message key="search.go"/></span></button>
         </div>
         <ul class="suggest-list" id="home-q-list" role="listbox" hidden
             aria-label="<fmt:message key='suggest.label'/>" data-t-deal="<fmt:message key='suggest.deal'/>"

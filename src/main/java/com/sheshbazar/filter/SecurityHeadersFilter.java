@@ -10,21 +10,35 @@ import java.io.IOException;
 
 /** UTF-8 everywhere plus defensive HTTP headers (CSP, clickjacking and MIME-sniffing protection). */
 public class SecurityHeadersFilter extends HttpFilter {
+    /*
+     * Only the exact CDN files the pages load (page.tag). Allowing the whole of cdn.jsdelivr.net would let any
+     * injected <script> tag load any npm package from it and bypass the policy.
+     */
+    static final String BOOTSTRAP = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/";
+    static final String ICONS = "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/";
+    static final String LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/";
+    static final String SCRIPTS = BOOTSTRAP + "dist/js/bootstrap.bundle.min.js " + LEAFLET + "dist/leaflet.js";
+
     private String csp;
 
     /** The image source for map tiles comes from the configured tile provider (MAP_TILE_URL). */
     @Override
     public void init() {
-        csp = String.join("; ",
+        csp = policy(new com.sheshbazar.config.AppConfig().mapTileCspSource());
+    }
+
+    static String policy(String tileSource) {
+        return String.join("; ",
             "default-src 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net",
-            "style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
-            "img-src 'self' data: " + new com.sheshbazar.config.AppConfig().mapTileCspSource(),
+            "script-src 'self' " + SCRIPTS,
+            "style-src 'self' " + BOOTSTRAP + " " + ICONS + " " + LEAFLET + " https://fonts.googleapis.com",
+            "font-src 'self' https://fonts.gstatic.com " + ICONS,
+            "img-src 'self' data: " + tileSource,
             "connect-src 'self'",
             "form-action 'self'",
             "frame-ancestors 'none'",
-            "base-uri 'self'");
+            "base-uri 'self'",
+            "object-src 'none'");
     }
 
     @Override

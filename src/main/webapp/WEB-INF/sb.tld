@@ -28,6 +28,16 @@
         <function-signature>java.lang.String time(java.time.Instant)</function-signature>
     </function>
     <function>
+        <name>arg</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.Object arg(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <name>pickupEnd</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String pickupEnd(com.sheshbazar.model.PickupWindow)</function-signature>
+    </function>
+    <function>
         <name>pickupWindow</name>
         <function-class>com.sheshbazar.util.ViewFunctions</function-class>
         <function-signature>java.lang.String pickupWindow(com.sheshbazar.model.PickupWindow)</function-signature>

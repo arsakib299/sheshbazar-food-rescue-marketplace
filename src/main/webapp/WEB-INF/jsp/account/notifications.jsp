@@ -26,7 +26,7 @@
                         <i class="bi ${n.read ? 'bi-bell' : 'bi-bell-fill text-accent'} mt-1" aria-hidden="true"></i>
                         <div class="flex-grow-1 min-w-0">
                             <c:if test="${not n.read}"><span class="visually-hidden"><fmt:message key="notifications.unread"/></span></c:if>
-                            <div><fmt:message key="${n.messageKey}"><c:forEach items="${n.argList}" var="a"><fmt:param value="${a}"/></c:forEach></fmt:message></div>
+                            <div><fmt:message key="${n.messageKey}"><c:forEach items="${n.argList}" var="a"><fmt:param value="${sb:arg(a)}"/></c:forEach></fmt:message></div>
                             <div class="small text-muted d-flex flex-wrap align-items-center gap-2 mt-1">
                                 <span>${sb:dateTime(n.createdAt)}</span>
                                 <span class="sb-badge ${n.read ? 'tone-neutral' : 'tone-accent'}"><fmt:message key="${n.read ? 'notifications.read' : 'notifications.new'}"/></span>

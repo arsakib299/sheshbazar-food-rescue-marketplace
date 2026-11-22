@@ -77,7 +77,7 @@
             <c:if test="${not empty me}">
                 <form method="post" action="${ctx}/logout" class="d-flex align-items-center gap-2 my-2 my-${bp}-0 ms-${bp}-2">
                     <t:csrf/>
-                    <span class="small text-muted d-none ${me.admin ? 'd-xxl-inline' : 'd-xl-inline'} text-nowrap"><fmt:message key="nav.hello"><fmt:param value="${me.name}"/></fmt:message></span>
+                    <span class="small text-muted d-none ${me.admin ? 'd-xxl-inline' : 'd-xl-inline'} text-nowrap"><fmt:message key="nav.hello"><fmt:param value="${fn:escapeXml(me.name)}"/></fmt:message></span>
                     <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><fmt:message key="nav.logout"/></button>
                 </form>
             </c:if>
