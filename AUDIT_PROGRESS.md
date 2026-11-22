@@ -63,3 +63,10 @@ Baseline when the audit started: commit `c3118b7`, clean tree, :8080 PID 15080, 
 - [x] Regular price / savings rows only with a saving; seller order table layout; saved-location placeholder; home search on phones; "Order holds"
 - [x] Tests: 142 unit, XSS 15/15, customer experience 109/109, pickup window 31/31, role access 123/123
 - [x] QA only (8081 redeployed with approval); 8080 and the live database untouched; no migrations run
+
+## 10. Blocker B3: published demo passwords
+- [x] All 16 live account passwords rotated (password_hash only; IDs, roles, relationships unchanged)
+- [x] Verified before and after: new passwords work, published passwords no longer work on live
+- [x] Rollback copy of the old hashes kept outside the repository
+- [x] README and V3 comment no longer publish passwords; local credentials git-ignored
+- [x] No reset or reseed, no V5, no deploy or restart; nothing pushed

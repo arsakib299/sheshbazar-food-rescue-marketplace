@@ -3,7 +3,8 @@
 --   * Sellers, shops and products are created once (matched by e-mail / shop / product name).
 --   * Batches are numbered by the UTC date of the run, so running it again on the same day adds nothing,
 --     and running it on a later day adds a fresh day's batches and listings (old ones simply expire).
--- All demo shops have "(Demo)" in their name and demo.* e-mail addresses. Password: not published (see the git-ignored DEMO_CREDENTIALS.local.md).
+-- All demo shops have "(Demo)" in their name and demo.* e-mail addresses. Their development password is in the
+-- git-ignored DEMO_CREDENTIALS.local.md (never published here; production uses different passwords).
 -- Shop coordinates are real OpenStreetMap points near the campus (Paragram - Khagan Bazar road, Sapphire Resort Road,
 -- Khagan Bazar, Akran Bazar); expiry times are relative to the moment this file runs.
 USE sheshbazar;

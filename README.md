@@ -213,24 +213,26 @@ Open <http://localhost:8080/>. MySQL data is kept in the `db-data` volume; schem
 
 ## Seed accounts (development only)
 
-| Role | Login | Password | Notes |
-|------|-------|----------|-------|
-| Admin | `sakib@sheshbazar.test` | *not published* | log in at **/admin-login** |
-| Seller | `seller@sheshbazar.test` | *not published* | Golden Crust Bakery (verified); has a waiting pickup with code **482913** |
-| Seller | `shirin@sheshbazar.test` | *not published* | Nobanno Grocery (verified) |
-| Seller | `tanvir@sheshbazar.test` | *not published* | FreshMart Supermarket (verified) |
-| Seller | `kamal@sheshbazar.test` | *not published* | Ruchi Kitchen, restaurant near the campus zone (verified) |
-| Seller | `nasima@sheshbazar.test` | *not published* | Moynamoti Sweets (verified) |
-| Seller | `jahid@sheshbazar.test` | *not published* | Bhai Bhai Store (**pending** verification) |
-| Customer | `customer@sheshbazar.test` | *not published* | has savings history |
-| Customer | `nafis@sheshbazar.test` | *not published* | |
-| Customer | `sumaiya@sheshbazar.test` | *not published* | |
-| Customer | `arif@sheshbazar.test` | *not published* | |
-| Customer | `farhana@sheshbazar.test` | *not published* | 3 no-shows: Cash on Pickup turned off |
-| Demo seller (DIU area) | `demo.smartcitybakery@sheshbazar.test` | *not published* | Smart City Bakery (Demo), ~0.45 km from DIU |
-| Demo seller (DIU area) | `demo.campusbites@sheshbazar.test` | *not published* | Campus Bites Kitchen (Demo), ~0.5 km |
-| Demo seller (DIU area) | `demo.khaganfresh@sheshbazar.test` | *not published* | Khagan Bazar Fresh Grocery (Demo), ~1.1 km |
-| Demo seller (DIU area) | `demo.akranmishti@sheshbazar.test` | *not published* | Akran Bazar Mishti Ghar (Demo), ~2.6 km |
+| Role | Login | Notes |
+|------|-------|-------|
+| Admin | `sakib@sheshbazar.test` | log in at **/admin-login** |
+| Seller | `seller@sheshbazar.test` | Golden Crust Bakery (verified); has a waiting pickup with code **482913** |
+| Seller | `shirin@sheshbazar.test` | Nobanno Grocery (verified) |
+| Seller | `tanvir@sheshbazar.test` | FreshMart Supermarket (verified) |
+| Seller | `kamal@sheshbazar.test` | Ruchi Kitchen, restaurant near the campus zone (verified) |
+| Seller | `nasima@sheshbazar.test` | Moynamoti Sweets (verified) |
+| Seller | `jahid@sheshbazar.test` | Bhai Bhai Store (**pending** verification) |
+| Customer | `customer@sheshbazar.test` | has savings history |
+| Customer | `nafis@sheshbazar.test` | |
+| Customer | `sumaiya@sheshbazar.test` | |
+| Customer | `arif@sheshbazar.test` | |
+| Customer | `farhana@sheshbazar.test` | 3 no-shows: Cash on Pickup turned off |
+| Demo seller (DIU area) | `demo.smartcitybakery@sheshbazar.test` | Smart City Bakery (Demo), ~0.45 km from DIU |
+| Demo seller (DIU area) | `demo.campusbites@sheshbazar.test` | Campus Bites Kitchen (Demo), ~0.5 km |
+| Demo seller (DIU area) | `demo.khaganfresh@sheshbazar.test` | Khagan Bazar Fresh Grocery (Demo), ~1.1 km |
+| Demo seller (DIU area) | `demo.akranmishti@sheshbazar.test` | Akran Bazar Mishti Ghar (Demo), ~2.6 km |
+
+**Passwords are not published here.** The passwords for local and QA seed data are kept in `DEMO_CREDENTIALS.local.md` in the project folder, which is git-ignored (ask the maintainer for a copy). Production passwords are different, are never stored in this repository, and are kept outside the project.
 
 The four DIU-area demo shops come from `db/migrations/V3__diu_demo_shops.sql`: real OpenStreetMap points around Daffodil Smart City (Paragram - Khagan Bazar road, Sapphire Resort Road, Khagan Bazar, Akran Bazar), 15 products and discounted listings. It only adds rows, never changes existing ones, and is safe to repeat: the same day it adds nothing; on a later day it adds a fresh day's batches (older ones simply expire). Choose **Daffodil International University** as your location to see them.
 

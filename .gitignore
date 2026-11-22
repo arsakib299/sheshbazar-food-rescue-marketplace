@@ -15,6 +15,9 @@ target/
 db.properties
 src/main/resources/db.properties
 .env
+# Local credentials (demo/QA passwords); never commit
+*.local.md
+credentials*.txt
 
 # Logs
 logs/
