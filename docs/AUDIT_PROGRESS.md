@@ -3,7 +3,7 @@
 Resume point for interrupted sessions. Rules: test only on `sheshbazar_qa` + scratch Tomcat :8081;
 never deploy/restart :8080; never write to the live `sheshbazar` database; keep QA DB and backups.
 
-Baseline when the audit started: commit `c3118b7`, clean tree, :8080 PID 15080, :8081 running on `sheshbazar_qa`.
+Baseline when the audit started: commit `b9a1f82`, clean tree, :8080 PID 15080, :8081 running on `sheshbazar_qa`.
 
 ## 1. Map (My Shop + location page)
 - [x] Root cause: site-wide `Referrer-Policy: same-origin` stripped the Referer from tile requests; the My Shop
@@ -26,7 +26,7 @@ Baseline when the audit started: commit `c3118b7`, clean tree, :8080 PID 15080, 
 - [x] Live vs pre-testing dump (sb_audit_snapshot, read-only diff): no unexpected change
 
 ## 4. Bugs found / fixed
-- Map tiles blocked (missing Referer) -> fixed, commit 6c5a1bf (+ config test)
+- Map tiles blocked (missing Referer) -> fixed, commit 2398a56 (+ config test)
 - Test-quality gap: earlier map test accepted placeholder tiles -> now byte-compares tiles
 
 ## 5. Final report

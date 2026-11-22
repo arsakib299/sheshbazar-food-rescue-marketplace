@@ -10,6 +10,7 @@ A batch-aware food rescue and discount marketplace for Bangladesh, built with ob
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![Tests](https://img.shields.io/badge/JUnit%205-142%20tests-25A162)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20বাংলা-orange)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 SheshBazar ("shesh" means "last" in Bangla) helps shops sell food that is close to its expiry date instead of throwing it away.
 Sellers list individual **batches** with real expiry times, the system **suggests a discount** as time runs out, and the seller decides.
@@ -123,6 +124,7 @@ SheshBazar/
 ├── db/                 schema.sql, seed.sql, migrations/, product-images/
 ├── docs/               architecture, deployment, screenshots, project logs
 ├── Dockerfile, docker-compose.yml
+├── LICENSE             MIT
 └── pom.xml
 ```
 
@@ -269,4 +271,4 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; maps by [Leaflet](https://leafletjs.com/).
 - UI built with [Bootstrap](https://getbootstrap.com/) and [Bootstrap Icons](https://icons.getbootstrap.com/); fonts Inter and Hind Siliguri.
 
-**Licence**: no licence has been chosen for the source code yet, so all rights are reserved by the author until a `LICENSE` file is added. The demo photos keep their own Creative Commons licences.
+**Licence**: the source code is released under the [MIT License](LICENSE). The demo product photos are **not** covered by it: they keep their own Creative Commons licences (see the credits above).
