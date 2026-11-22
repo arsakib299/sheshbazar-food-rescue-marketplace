@@ -15,13 +15,45 @@ target/
 db.properties
 src/main/resources/db.properties
 .env
+.env.*
+!.env.example
 # Local credentials (demo/QA passwords); never commit
 *.local.md
+*.local.*
 credentials*.txt
+password_hashes*
+secrets/
+*Secrets/
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
 
-# Logs
+# Database backups and dumps (db/schema.sql, db/seed.sql and db/migrations/ stay tracked)
+backups/
+*Backups/
+*backup*.sql
+*_pre_*.sql
+*.dump
+*.sql.gz
+*.sql.zip
+*.bak
+
+# Build artifacts outside target/
+*.war
+
+# Logs and JVM crash files
 logs/
 *.log
+hs_err_pid*
+replay_pid*
+
+# Local tool settings
+.claude/settings.local.json
+Thumbs.db
 
 # Misc
 .dist/

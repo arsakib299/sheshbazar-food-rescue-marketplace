@@ -1,0 +1,82 @@
+# Deploying SheshBazar to production
+
+A checklist for running SheshBazar on Apache Tomcat 10.1 with MySQL 8. It assumes you have already run the app
+locally (see the [README](../README.md)). Nothing here contains real hosts or credentials: use your own.
+
+---
+
+## 1. Requirements
+
+| Component | Version | Notes |
+|---|---|---|
+| Java | 17 or newer | the WAR is compiled with `--release 17` |
+| Apache Tomcat | 10.1.x | Jakarta Servlet 6; Tomcat 9 and older will **not** work |
+| MySQL | 8.0 | InnoDB, `utf8mb4` / `utf8mb4_unicode_ci` |
+| Memory | 384–512 MB heap for Tomcat | photo uploads are resized in memory |
+| Internet access | for OpenStreetMap tiles and place search | zones and deals still work without it |
+
+## 2. Configuration
+
+Settings come from environment variables first, then from `src/main/resources/db.properties` packaged in the WAR
+(copy `db.properties.example`; the file is git-ignored). Prefer environment variables in production, so the WAR
+contains no credentials.
+
+| Variable | Property | Production value |
+|---|---|---|
+| `DB_URL` | `db.url` | JDBC URL of the production database |
+| `DB_USER` / `DB_PASSWORD` | `db.user` / `db.password` | a dedicated account (see section 5) |
+| `DB_POOL_SIZE` | `db.poolSize` | default 10 |
+| `APP_DEV_MODE` | `app.devMode` | **`false`** (in dev mode the mobile verification code is shown on screen) |
+| `APP_SECURE_COOKIES` | `app.secureCookies` | `true` when the site is served over HTTPS |
+| `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION`, `MAP_TILE_MAX_ZOOM` | `map.*` | a tile provider account for busy sites (the CSP follows `MAP_TILE_URL`) |
+| `GEOCODER_URL`, `GEOCODER_USER_AGENT` | `geocoder.url`, `geocoder.userAgent` | your own Nominatim-compatible service for heavier use; a user agent that identifies your site |
+| `APP_SCANNER_SECONDS` | `app.scannerSeconds` | how often the expiry / hold scanner runs (default 30) |
+
+On a Windows Tomcat service the variables are set with Procrun, for example
+`Tomcat10.exe //US//Tomcat10 ++Environment APP_DEV_MODE=false`; they take effect at the next service start.
+The startup log confirms the mode: `SheshBazar started (devMode=false)`.
+
+## 3. Database
+
+- **New installation**: run `db/schema.sql`. Load `db/seed.sql` and `db/migrations/V3__diu_demo_shops.sql`
+  **only** for a demo site: they create demo accounts whose passwords are known to developers.
+- **Existing installation**: apply the migrations in `db/migrations/` that the database does not have yet, in order,
+  **before** deploying a WAR that needs them. All of them are additive and safe to run twice:
+
+| Migration | Adds | Needed by |
+|---|---|---|
+| `V2__zone_locality_popular_diu.sql` | zone locality / popular columns, DIU zone | the map and popular places |
+| `V3__diu_demo_shops.sql` | demo shops near DIU (data only) | demo sites only |
+| `V4__shop_profile.sql` | shop opening hours, `shop_images` | My Shop photos and hours |
+| `V5__product_images.sql` | `product_images` | product photos (deal, order and product pages) |
+
+Every migration file starts with `USE sheshbazar;`, so it always targets the database named `sheshbazar`.
+Run DDL with a short lock timeout, e.g. `--init-command="SET SESSION lock_wait_timeout=10"`.
+
+## 4. Release procedure
+
+1. **Back up the database** to a file and test that it restores:
+   `mysqldump --single-transaction --routines --triggers --events --hex-blob --default-character-set=utf8mb4 --set-gtid-purged=OFF sheshbazar > backup.sql`
+   (omit `--databases`, so the file has no `USE` line and every restore names its target).
+   Restore it into a scratch database, compare row counts and `CHECKSUM TABLE`, then drop the scratch database.
+2. **Keep a copy of the currently deployed `webapps/ROOT.war`** for an application rollback.
+3. Apply any new migrations (section 3).
+4. Build: `mvn clean package` (runs the unit tests; point `DB_URL` at a test database, see the README).
+5. Stop Tomcat, delete `webapps/ROOT` and `work/Catalina/localhost/ROOT` (this also clears saved sessions),
+   copy `target/sheshbazar.war` to `webapps/ROOT.war`, start Tomcat.
+6. Smoke test: home, deals, a deal page, customer / seller / admin login and dashboards, and the Tomcat logs
+   (`catalina.*.log`, `localhost.*.log`) for `SEVERE` entries.
+
+**Rollback**: stop Tomcat, put the saved `ROOT.war` back, delete the unpacked folders, start Tomcat.
+Additive migrations can normally stay (older builds ignore new tables). Restore the database backup only if data was damaged.
+
+## 5. Production security checklist
+
+- [ ] `APP_DEV_MODE=false` and the startup log shows `devMode=false`.
+- [ ] **Change every seed/demo password** (admin included) or do not load seed data at all. Seed passwords are known to developers and must never work on a public site.
+- [ ] Production passwords and database credentials are kept outside the repository (password manager, environment variables). `.gitignore` already excludes `db.properties`, `.env`, `*.local.md`, keys and SQL backups.
+- [ ] A dedicated database account with only `SELECT, INSERT, UPDATE, DELETE` on the application database (run migrations with a separate administrative account).
+- [ ] HTTPS in front of Tomcat and `APP_SECURE_COOKIES=true`.
+- [ ] Tomcat's `manager`, `host-manager`, `docs` and `examples` applications removed or locked down.
+- [ ] The Demo Clock (admin menu) is meant for demonstrations; avoid using it on real data.
+- [ ] Regular database backups (the database also holds shop and product photos).
