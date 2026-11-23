@@ -18,6 +18,13 @@ Customers nearby order the food, pay in cash at pickup or with a simulated onlin
 
 > A solo university Java OOP course project: plain Jakarta Servlets, JSP and JDBC, with no Spring, no JPA/Hibernate and no front-end framework.
 
+### 🌐 Live Demo: **[sheshbazar.onrender.com](https://sheshbazar.onrender.com)**
+
+[Home](https://sheshbazar.onrender.com) · [Browse deals](https://sheshbazar.onrender.com/deals) · [Log in](https://sheshbazar.onrender.com/login) · [Admin login](https://sheshbazar.onrender.com/admin-login)
+
+Hosted on Render's free plan with a TiDB Cloud (MySQL-compatible) database. After about 15 minutes without visitors the
+site sleeps, so the first visit can take up to a minute to load.
+
 ---
 
 ## Contents
