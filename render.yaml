@@ -33,8 +33,14 @@ services:
       # Public demo only: list ended demo deals again so the demo never shows "0 deals". Never on a real marketplace.
       - key: APP_DEMO_RESTOCK
         value: "true"
-      # E-mail verification codes through Brevo's HTTPS API (SMTP is blocked on the free plan). Optional: without
+      # E-mail verification codes over HTTPS (SMTP is blocked on the free plan): Gmail API (GMAIL_*) or Brevo. Optional: without
       # them the codes go to the in-app notifications.
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
       - key: BREVO_API_KEY
         sync: false
       - key: MAIL_FROM

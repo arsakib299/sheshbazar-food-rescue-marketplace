@@ -31,8 +31,9 @@ contains no credentials.
 | `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION`, `MAP_TILE_MAX_ZOOM` | `map.*` | a tile provider account for busy sites (the CSP follows `MAP_TILE_URL`) |
 | `GEOCODER_URL`, `GEOCODER_USER_AGENT` | `geocoder.url`, `geocoder.userAgent` | your own Nominatim-compatible service for heavier use; a user agent that identifies your site |
 | `APP_SCANNER_SECONDS` | `app.scannerSeconds` | how often the expiry / hold scanner runs (default 30) |
+| `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` | `mail.gmail*` | Gmail API: OAuth client of a Google Cloud project and a refresh token for the `gmail.send` scope (send only). Preferred over Brevo when set. Secrets: environment only |
 | `BREVO_API_KEY` | `mail.brevoApiKey` | API key from Brevo (free plan: 300 e-mails a day) for e-mail verification codes. Secret: environment only |
-| `MAIL_FROM` / `MAIL_FROM_NAME` | `mail.from` / `mail.fromName` | sender address verified in Brevo (*Senders*); name defaults to SheshBazar. Without key and sender, codes go to the in-app notifications |
+| `MAIL_FROM` / `MAIL_FROM_NAME` | `mail.from` / `mail.fromName` | the Gmail account (Gmail API) or the sender address verified in Brevo (*Senders*); name defaults to SheshBazar. Without key and sender, codes go to the in-app notifications |
 | `APP_DEMO_RESTOCK` | `app.demoRestock` | **`false`** for a real marketplace (default). `true` only on a public demo: ended demo deals are listed again (see section 5) |
 
 On a Windows Tomcat service the variables are set with Procrun, for example
@@ -123,10 +124,16 @@ The repository contains a [Render Blueprint](../render.yaml): one free Docker we
   under *Environment* (`APP_SECURE_COOKIES`, `APP_DEV_MODE`, `DB_POOL_SIZE`, `APP_DEMO_RESTOCK` on a demo, ...) and set
   *Settings* → *Build & Deploy* → *Auto-Deploy* to **After CI Checks Pass**. Without `APP_SECURE_COOKIES=true` the
   login cookie lacks the `Secure` flag.
-- **E-mail**: Render's free plan blocks outgoing SMTP ports (25, 465, 587), so verification codes use Brevo's HTTPS
-  API. Create a free Brevo account, verify the sender address under *Senders*, create an API key, then set
-  `BREVO_API_KEY` and `MAIL_FROM` in *Environment*. Messages from a free-mail sender (e.g. Gmail) can land in Spam;
-  the verify page says so.
+- **E-mail**: Render's free plan blocks outgoing SMTP ports (25, 465, 587), so verification codes use an HTTPS API.
+  **Gmail API** (free, about 500 e-mails a day, good delivery because the mail really comes from Gmail): in Google
+  Cloud create a project, enable the Gmail API, set up the OAuth consent screen (External) and publish it (*In
+  production*, so the refresh token does not expire after 7 days), create an OAuth client of type *Web application*
+  with the redirect URI `https://developers.google.com/oauthplayground`; in the OAuth 2.0 Playground use your own
+  credentials, authorise the scope `https://www.googleapis.com/auth/gmail.send` with the site's Gmail and exchange the
+  code for a refresh token. Set `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` and `MAIL_FROM`.
+  **Brevo** is the alternative: a free account (it asks to verify a phone number), a verified sender under *Senders*
+  and an API key with only *Transactional email* access, then `BREVO_API_KEY` and `MAIL_FROM`. Mail can still land
+  in Spam; the verify page says so.
 - **`DB_URL` for TiDB Cloud** (TLS with certificate and host-name verification; TiDB Cloud's certificate is signed
   by a public CA that the Java runtime already trusts, so no certificate file is needed):
   `jdbc:mysql://<host>:4000/sheshbazar?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectionTimeZone=UTC&characterEncoding=UTF-8`
