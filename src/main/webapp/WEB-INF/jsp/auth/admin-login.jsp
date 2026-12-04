@@ -15,6 +15,7 @@
                     <t:field name="identifier" label="field.email" value="${identifier}" required="true" autocomplete="username"/>
                     <t:field name="password" label="field.password" type="password" required="true" autocomplete="current-password"/>
                     <button type="submit" class="btn btn-primary w-100"><fmt:message key="login.submit"/></button>
+                    <p class="text-end small mt-2 mb-0"><a href="${pageContext.request.contextPath}/forgot-password"><fmt:message key="login.forgot"/></a></p>
                 </form>
             </div>
         </div>

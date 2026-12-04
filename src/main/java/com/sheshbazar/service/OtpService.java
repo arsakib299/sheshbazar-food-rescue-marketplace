@@ -4,13 +4,11 @@ import com.sheshbazar.service.notification.EmailSender;
 import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.util.SecureCodes;
 
-import java.text.MessageFormat;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
-import java.util.ResourceBundle;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -83,21 +81,8 @@ public class OtpService {
     }
 
     private boolean mail(String toEmail, String code, Locale locale) {
-        ResourceBundle b = ResourceBundle.getBundle("messages", locale == null ? Locale.ENGLISH : locale);
-        long minutes = VALIDITY.toMinutes();
-        String subject = MessageFormat.format(b.getString("mail.otp.subject"), code);
-        String text = MessageFormat.format(b.getString("mail.otp.text"), code, minutes);
-        String html = "<div style=\"font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#1f2937\">"
-                + "<h2 style=\"color:#1b6f41;margin:0 0 12px\">SheshBazar</h2>"
-                + "<p>" + escape(b.getString("mail.otp.intro")) + "</p>"
-                + "<p style=\"font-size:32px;font-weight:bold;letter-spacing:6px;margin:16px 0\">" + code + "</p>"
-                + "<p>" + escape(MessageFormat.format(b.getString("mail.otp.validity"), minutes)) + "</p>"
-                + "<p style=\"color:#6b7280;font-size:13px\">" + escape(b.getString("mail.otp.ignore")) + "</p></div>";
-        return email.send(toEmail, subject, text, html);
-    }
-
-    private static String escape(String s) {
-        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+        String[] m = CodeEmail.build("mail.otp", code, VALIDITY.toMinutes(), locale);
+        return email.send(toEmail, m[0], m[1], m[2]);
     }
 
     private record Pending(String code, Instant expiresAt, int attempts) {

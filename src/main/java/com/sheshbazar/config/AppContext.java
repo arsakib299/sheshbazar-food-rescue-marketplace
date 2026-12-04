@@ -37,6 +37,7 @@ import com.sheshbazar.service.CatalogService;
 import com.sheshbazar.service.CustomerAccountService;
 import com.sheshbazar.service.DemoClockService;
 import com.sheshbazar.service.AdminAlertService;
+import com.sheshbazar.service.PasswordResetService;
 import com.sheshbazar.service.DemoRestockService;
 import com.sheshbazar.service.GeoService;
 import com.sheshbazar.service.DiscountService;
@@ -95,6 +96,7 @@ public final class AppContext implements AutoCloseable {
     private final AuthService authService;
     private final OtpService otpService;
     private final AdminAlertService adminAlertService;
+    private final PasswordResetService passwordResetService;
     private final ActionTokens actionTokens;
     private final LocationService locationService;
     private final SellerAdminService sellerAdminService;
@@ -158,6 +160,7 @@ public final class AppContext implements AutoCloseable {
         }
         this.otpService = new OtpService(notifier, email, clock, config.devMode());
         this.adminAlertService = new AdminAlertService(email, config.adminNotifyEmail());
+        this.passwordResetService = new PasswordResetService(users, email, notifier, Clock.systemUTC());
         this.actionTokens = new ActionTokens(ActionTokens.keyFrom(config.actionSecret()), Clock.systemUTC());
         this.locationService = new LocationService(zones, savedLocations);
         this.sellerAdminService = new SellerAdminService(users, shops, audit, notifier, tx, clock);
@@ -283,6 +286,10 @@ public final class AppContext implements AutoCloseable {
 
     public AdminAlertService adminAlertService() {
         return adminAlertService;
+    }
+
+    public PasswordResetService passwordResetService() {
+        return passwordResetService;
     }
 
     public ActionTokens actionTokens() {
