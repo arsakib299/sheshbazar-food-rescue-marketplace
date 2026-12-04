@@ -9,7 +9,7 @@ A batch-aware food rescue and discount marketplace for Bangladesh, built with ob
 ![Tomcat 10.1](https://img.shields.io/badge/Tomcat-10.1-F8DC75?logo=apachetomcat&logoColor=black)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 [![CI](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/JUnit%205-142%20tests-25A162)
+![Tests](https://img.shields.io/badge/JUnit%205-156%20tests-25A162)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20বাংলা-orange)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
@@ -56,6 +56,10 @@ site sleeps, so the first visit can take up to a minute to load.
 | ![Seller dashboard](docs/screenshots/07-seller-dashboard.png) | ![Admin dashboard](docs/screenshots/08-admin-dashboard.png) |
 | **Pickup location** on OpenStreetMap (map © OpenStreetMap contributors) | **Your Impact** tracker |
 | ![Location picker with map](docs/screenshots/04-location-map.png) | ![Customer account](docs/screenshots/06-customer-impact.png) |
+
+**Flash rescue deals and Rescue Boxes**: 40%+ discounts, and fixed-price surprise boxes drawn in their category colour
+
+![Flash rescue deals and Rescue Boxes on the home page](docs/screenshots/11-flash-deals-rescue-boxes.png)
 
 <p>
   <img src="docs/screenshots/09-mobile-home-bangla.png" alt="Mobile home page in Bangla" width="260">
@@ -229,7 +233,7 @@ Maps use OpenStreetMap's volunteer tile server and Nominatim, following their us
 mvn test
 ```
 
-142 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
+156 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
 
 > `JdbcStockDecrementTest` runs real SQL when a database is configured (it adds and removes a temporary probe product). Point `DB_URL` at a **test** database before running the tests; without a database it skips itself.
 
