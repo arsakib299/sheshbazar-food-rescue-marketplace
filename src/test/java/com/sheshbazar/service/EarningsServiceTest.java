@@ -1,0 +1,46 @@
+package com.sheshbazar.service;
+
+import com.sheshbazar.exception.ValidationException;
+import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class EarningsServiceTest {
+
+    @Test
+    void ratesFromZeroToThirtyWithOneDecimalAreAccepted() {
+        assertEquals("10", EarningsService.parsePercent("10").toPlainString());
+        assertEquals("7.5", EarningsService.parsePercent(" 7.5 ").toPlainString());
+        assertEquals("0", EarningsService.parsePercent("0").toPlainString());
+        assertEquals("30", EarningsService.parsePercent("30.0").toPlainString());
+        for (String bad : new String[] {"-1", "31", "7.25", "abc", "", null}) {
+            assertThrows(ValidationException.class, () -> EarningsService.parsePercent(bad), String.valueOf(bad));
+        }
+    }
+
+    @Test
+    void monthsRunMidnightToMidnightBangladeshTime() {
+        // 1 December 00:00 in Dhaka (UTC+6) is 30 November 18:00 UTC.
+        assertEquals(Instant.parse("2026-11-30T18:00:00Z"), EarningsService.start(YearMonth.of(2026, 12)));
+        assertEquals(Instant.parse("2026-12-31T18:00:00Z"), EarningsService.end(YearMonth.of(2026, 12)));
+    }
+
+    @Test
+    void theMonthPickerNeverGoesIntoTheFuture() {
+        // 4 December 20:00 UTC is already 5 December in Dhaka, still December.
+        Clock clock = Clock.fixed(Instant.parse("2026-12-04T20:00:00Z"), ZoneOffset.UTC);
+        EarningsService s = new EarningsService(null, null, null, null, clock);
+        assertEquals(YearMonth.of(2026, 12), s.month(null));
+        assertEquals(YearMonth.of(2026, 11), s.month("2026-11"));
+        assertEquals(YearMonth.of(2026, 12), s.month("2027-03"), "future months show the current month");
+        assertEquals(YearMonth.of(2026, 12), s.month("not-a-month"));
+        assertEquals(12, s.recentMonths().size());
+        assertEquals(YearMonth.of(2026, 1), s.recentMonths().get(11));
+    }
+}

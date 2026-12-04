@@ -11,6 +11,9 @@ public class SettingsService {
     public static final String NO_SHOW_LIMIT = "no_show_limit";
     public static final String REPORT_THRESHOLD = "report_pause_threshold";
     public static final String HOLD_MINUTES = "hold_minutes";
+    public static final String COMMISSION_PERCENT = "commission_percent";
+    /** Default platform commission: below food-delivery apps (20-25%), since there is no delivery to pay for. */
+    public static final java.math.BigDecimal DEFAULT_COMMISSION = new java.math.BigDecimal("10");
 
     private final SettingsRepository repository;
 
@@ -50,6 +53,23 @@ public class SettingsService {
 
     public void saveClockOffset(Duration offset) {
         repository.put(CLOCK_OFFSET, String.valueOf(offset.getSeconds()));
+    }
+
+    /** Platform commission in percent (0-30), taken from the seller's share of each completed order. */
+    public java.math.BigDecimal commissionPercent() {
+        return repository.get(COMMISSION_PERCENT).map(v -> {
+            try {
+                java.math.BigDecimal p = new java.math.BigDecimal(v.trim());
+                return p.signum() < 0 || p.compareTo(com.sheshbazar.model.CommissionPolicy.MAX_PERCENT) > 0
+                        ? DEFAULT_COMMISSION : p;
+            } catch (NumberFormatException e) {
+                return DEFAULT_COMMISSION;
+            }
+        }).orElse(DEFAULT_COMMISSION);
+    }
+
+    public void saveCommissionPercent(java.math.BigDecimal percent) {
+        repository.put(COMMISSION_PERCENT, percent.toPlainString());
     }
 
     public void saveStopSellingBuffer(int minutes) {

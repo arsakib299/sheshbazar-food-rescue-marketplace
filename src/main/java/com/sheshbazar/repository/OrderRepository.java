@@ -25,6 +25,9 @@ public interface OrderRepository extends Repository<Order> {
      */
     boolean updateState(Order order, OrderStatus expected);
 
+    /** Fixes the commission charged on a completed order (rate in percent, amount in taka). */
+    void recordCommission(long orderId, java.math.BigDecimal rate, com.sheshbazar.model.Money amount);
+
     List<Order> findExpiredHolds(Instant now);
 
     Optional<Order> findConfirmedByShopAndCode(long shopId, String pickupCode);

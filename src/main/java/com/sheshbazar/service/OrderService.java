@@ -5,6 +5,7 @@ import com.sheshbazar.exception.BusinessException;
 import com.sheshbazar.exception.ExpiredBatchException;
 import com.sheshbazar.exception.NotFoundException;
 import com.sheshbazar.model.Cart;
+import com.sheshbazar.model.CommissionPolicy;
 import com.sheshbazar.model.Customer;
 import com.sheshbazar.model.Listing;
 import com.sheshbazar.model.Order;
@@ -303,6 +304,9 @@ public class OrderService {
             if (!orders.updateState(order, OrderStatus.CONFIRMED)) {
                 throw new BusinessException("error.orderChanged");
             }
+            // The platform earns its commission when the food is handed over; the rate is fixed on the order.
+            CommissionPolicy commission = new CommissionPolicy(settings.commissionPercent());
+            orders.recordCommission(order.getId(), commission.getPercent(), commission.commissionOn(order.getTotal()));
             notifier.send(order.getCustomerId(), "notify.pickupDone", "/customer/account",
                     order.getShopName(), order.getSavings());
         });

@@ -98,6 +98,11 @@ public class JdbcOrderRepository extends JdbcSupport implements OrderRepository 
     }
 
     @Override
+    public void recordCommission(long orderId, java.math.BigDecimal rate, com.sheshbazar.model.Money amount) {
+        update("UPDATE orders SET commission_rate = ?, commission = ? WHERE id = ?", rate, amount, orderId);
+    }
+
+    @Override
     public List<Order> findExpiredHolds(Instant now) {
         return withItems(query(SELECT + " WHERE o.status = 'HELD' AND o.hold_expires_at <= ?",
                 JdbcOrderRepository::map, now));

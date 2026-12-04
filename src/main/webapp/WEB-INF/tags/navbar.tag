@@ -53,6 +53,7 @@
                         <t:navItem href="/seller/products" label="nav.products" name="products" active="${active}" icon="box-seam"/>
                         <t:navItem href="/seller/listings" label="nav.listings" name="listings" active="${active}" icon="tags"/>
                         <t:navItem href="/seller/orders" label="nav.sellerOrders" name="sorders" active="${active}" icon="bag-check"/>
+                        <t:navItem href="/seller/earnings" label="nav.earnings" name="earnings" active="${active}" icon="wallet2"/>
                         <t:navItem href="/seller/shop" label="nav.shop" name="shop" active="${active}" icon="shop"/>
                     </c:when>
                     <c:when test="${not empty me and me.admin}">
@@ -61,6 +62,7 @@
                         <t:navItem href="/admin/customers" label="nav.customers" name="customers" active="${active}" icon="people"/>
                         <t:navItem href="/admin/listings" label="nav.moderation" name="moderation" active="${active}" icon="flag"/>
                         <t:navItem href="/admin/orders" label="nav.orders" name="aorders" active="${active}" icon="receipt"/>
+                        <t:navItem href="/admin/revenue" label="nav.revenue" name="revenue" active="${active}" icon="graph-up-arrow"/>
                         <t:navItem href="/admin/audit" label="nav.audit" name="audit" active="${active}" icon="journal-text"/>
                         <t:navItem href="/admin/clock" label="nav.clock" name="clock" active="${active}" icon="clock-history"/>
                     </c:when>

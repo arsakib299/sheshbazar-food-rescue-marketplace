@@ -56,6 +56,7 @@ The startup log confirms the mode: `SheshBazar started (devMode=false)`.
 | `V4__shop_profile.sql` | shop opening hours, `shop_images` | My Shop photos and hours |
 | `V5__product_images.sql` | `product_images` | product photos (deal, order and product pages) |
 | `V6__email_verified.sql` | `users.email_verified` (accounts that verified their mobile keep a verified status) | e-mail verification; apply **before** deploying the WAR that reads it |
+| `V7__commission.sql` | `orders.commission_rate`, `orders.commission` (NULL for orders completed before) | platform commission; apply **before** deploying the WAR that reads it |
 
 Every migration file starts with `USE sheshbazar;`, so it always targets the database named `sheshbazar`.
 Run DDL with a short lock timeout, e.g. `--init-command="SET SESSION lock_wait_timeout=10"`.

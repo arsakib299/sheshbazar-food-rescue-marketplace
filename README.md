@@ -9,7 +9,7 @@ A batch-aware food rescue and discount marketplace for Bangladesh, built with ob
 ![Tomcat 10.1](https://img.shields.io/badge/Tomcat-10.1-F8DC75?logo=apachetomcat&logoColor=black)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 [![CI](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/JUnit%205-177%20tests-25A162)
+![Tests](https://img.shields.io/badge/JUnit%205-184%20tests-25A162)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20বাংলা-orange)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
@@ -84,6 +84,7 @@ site sleeps, so the first visit can take up to a minute to load.
 
 **Sellers**
 - Registration with e-mail verification (a one-time 6-digit code); publishing unlocks after admin approval. The admin is e-mailed when a new seller is ready and can approve from the e-mail (signed link, confirmed with a button).
+- **Platform commission** (default 10%, admin-configurable 0-30%): taken from the seller's share when an order is completed and fixed on the order. Sellers get a monthly Earnings statement; the admin Revenue page shows commission today / this month / all time and each shop's monthly settlement (online payments are paid out minus commission, commission on cash is owed by the seller).
 - Forgot password for customers and sellers (never for the admin): a one-time code is e-mailed, then the code and a new password set it (the page never reveals who has an account; a new code at most once a minute).
 - Products with many batches, each with its own quantity and expiry; expired batches disappear automatically.
 - Expiry alerts (3 days, 1 day, 12 h, 6 h), sent once per batch and threshold.
@@ -235,7 +236,7 @@ Maps use OpenStreetMap's volunteer tile server and Nominatim, following their us
 mvn test
 ```
 
-177 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
+184 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
 
 > `JdbcStockDecrementTest` runs real SQL when a database is configured (it adds and removes a temporary probe product). Point `DB_URL` at a **test** database before running the tests; without a database it skips itself.
 

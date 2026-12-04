@@ -198,6 +198,8 @@ CREATE TABLE orders (
     payment_ref      VARCHAR(40) NULL,
     total            DECIMAL(10,2) NOT NULL,
     original_total   DECIMAL(10,2) NOT NULL,
+    commission_rate  DECIMAL(5,2)  NULL,      -- percent charged when completed (V7); NULL = before commission
+    commission       DECIMAL(10,2) NULL,
     pickup_code      CHAR(6) NOT NULL,
     pickup_start     DATETIME(3) NOT NULL,
     pickup_end       DATETIME(3) NOT NULL,

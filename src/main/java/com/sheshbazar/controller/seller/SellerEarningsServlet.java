@@ -1,0 +1,21 @@
+package com.sheshbazar.controller.seller;
+
+import com.sheshbazar.controller.BaseServlet;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+/** The seller's monthly statement: sales, platform commission, net earnings and who owes whom. */
+@WebServlet("/seller/earnings")
+public class SellerEarningsServlet extends BaseServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        var month = app().earningsService().month(req.getParameter("month"));
+        req.setAttribute("st", app().earningsService().sellerStatement(currentUser(req).getId(), month));
+        render(req, resp, "seller/earnings");
+    }
+}

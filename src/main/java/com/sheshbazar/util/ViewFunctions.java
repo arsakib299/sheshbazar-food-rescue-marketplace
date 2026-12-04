@@ -108,4 +108,22 @@ public final class ViewFunctions {
         }
         return value < 1 ? Math.round(value * 1000) + " m" : String.format(Locale.ROOT, "%.1f km", value);
     }
+
+    private static final String[] BN_MONTHS = {"জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট",
+            "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"};
+
+    /** "December 2026", or "ডিসেম্বর ২০২৬" on Bangla pages. */
+    public static String month(java.time.YearMonth month, String lang) {
+        if (month == null) {
+            return "";
+        }
+        if ("bn".equals(lang)) {
+            StringBuilder year = new StringBuilder();
+            for (char c : String.valueOf(month.getYear()).toCharArray()) {
+                year.append((char) ('০' + (c - '0')));
+            }
+            return BN_MONTHS[month.getMonthValue() - 1] + " " + year;
+        }
+        return month.getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH) + " " + month.getYear();
+    }
 }

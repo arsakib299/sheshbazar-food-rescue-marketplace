@@ -8,6 +8,7 @@ import com.sheshbazar.repository.ListingRepository;
 import com.sheshbazar.repository.NotificationRepository;
 import com.sheshbazar.repository.OrderRepository;
 import com.sheshbazar.repository.ProductRepository;
+import com.sheshbazar.repository.jdbc.JdbcEarningsRepository;
 import com.sheshbazar.repository.jdbc.JdbcReportRepository;
 import com.sheshbazar.repository.SavedLocationRepository;
 import com.sheshbazar.repository.ShopRepository;
@@ -38,6 +39,7 @@ import com.sheshbazar.service.CustomerAccountService;
 import com.sheshbazar.service.DemoClockService;
 import com.sheshbazar.service.AdminAlertService;
 import com.sheshbazar.service.PasswordResetService;
+import com.sheshbazar.service.EarningsService;
 import com.sheshbazar.service.DemoRestockService;
 import com.sheshbazar.service.GeoService;
 import com.sheshbazar.service.DiscountService;
@@ -98,6 +100,7 @@ public final class AppContext implements AutoCloseable {
     private final OtpService otpService;
     private final AdminAlertService adminAlertService;
     private final PasswordResetService passwordResetService;
+    private final EarningsService earningsService;
     private final ThumbnailCache thumbnails = new ThumbnailCache(300);
     private final ActionTokens actionTokens;
     private final LocationService locationService;
@@ -187,6 +190,7 @@ public final class AppContext implements AutoCloseable {
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
         this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock);
+        this.earningsService = new EarningsService(new JdbcEarningsRepository(tx), settingsService, shopService, audit, clock);
 
         AlertService alertService = new AlertService(alertLog, expiryEvents);
         ExpiryScanService expiryScan = new ExpiryScanService(batches, listings, alertService, expiryEvents, tx, clock);
@@ -292,6 +296,10 @@ public final class AppContext implements AutoCloseable {
 
     public PasswordResetService passwordResetService() {
         return passwordResetService;
+    }
+
+    public EarningsService earningsService() {
+        return earningsService;
     }
 
     public ThumbnailCache thumbnails() {
