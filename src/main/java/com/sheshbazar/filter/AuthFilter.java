@@ -22,7 +22,7 @@ public class AuthFilter extends HttpFilter {
             throws IOException, ServletException {
         String path = req.getRequestURI().substring(req.getContextPath().length());
         Role required = requiredRole(path);
-        boolean loginOnly = path.startsWith("/account/") || path.equals("/verify-mobile");
+        boolean loginOnly = path.startsWith("/account/") || path.equals("/verify-email") || path.equals("/verify-mobile");
         if (required == null && !loginOnly) {
             chain.doFilter(req, resp);
             return;

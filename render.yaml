@@ -33,5 +33,11 @@ services:
       # Public demo only: list ended demo deals again so the demo never shows "0 deals". Never on a real marketplace.
       - key: APP_DEMO_RESTOCK
         value: "true"
+      # E-mail verification codes through Brevo's HTTPS API (SMTP is blocked on the free plan). Optional: without
+      # them the codes go to the in-app notifications.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
       - key: GEOCODER_USER_AGENT
         value: "SheshBazar/1.0 (food-rescue marketplace; https://github.com/arsakib299/sheshbazar-food-rescue-marketplace)"

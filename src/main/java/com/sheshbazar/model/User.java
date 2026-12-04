@@ -14,6 +14,7 @@ public abstract class User {
     private String mobile;
     private String passwordHash;
     private boolean mobileVerified;
+    private boolean emailVerified;
     private boolean active = true;
     private int failedLogins;
     private Instant lockedUntil;
@@ -93,6 +94,14 @@ public abstract class User {
 
     public boolean isMobileVerified() {
         return mobileVerified;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
     }
 
     public void setMobileVerified(boolean mobileVerified) {

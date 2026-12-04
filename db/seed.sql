@@ -213,3 +213,6 @@ INSERT INTO notifications (user_id, message_key, args, link, is_read, created_at
 (1, 'notify.newSeller', 'Bhai Bhai Store', '/admin/seller?id=7', FALSE, @now - INTERVAL 2880 MINUTE),
 (8, 'notify.orderConfirmed', CONCAT('Golden Crust Bakery', CHAR(31), '482913'), '/customer/order?id=5', FALSE, @now - INTERVAL 18 MINUTE);
 
+
+-- Demo accounts that verified their contact are verified by e-mail too (V6).
+UPDATE users SET email_verified = TRUE WHERE mobile_verified = TRUE;

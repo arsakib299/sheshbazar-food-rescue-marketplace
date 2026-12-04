@@ -56,10 +56,10 @@ public class JdbcUserRepository extends JdbcSupport implements UserRepository {
     @Override
     public long insert(User user) {
         long id = insert("""
-                        INSERT INTO users (role, full_name, email, mobile, password_hash, mobile_verified, active, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                        INSERT INTO users (role, full_name, email, mobile, password_hash, mobile_verified, email_verified, active, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 user.getRole(), user.getFullName(), user.getEmail(), user.getMobile(), user.getPasswordHash(),
-                user.isMobileVerified(), user.isActive(), user.getCreatedAt());
+                user.isMobileVerified(), user.isEmailVerified(), user.isActive(), user.getCreatedAt());
         user.setId(id);
         // Polymorphism: the subtype decides which extra row is written.
         if (user instanceof Customer c) {
@@ -76,6 +76,11 @@ public class JdbcUserRepository extends JdbcSupport implements UserRepository {
     public void updateLoginState(User user) {
         update("UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?",
                 user.getFailedLogins(), user.getLockedUntil(), user.getId());
+    }
+
+    @Override
+    public void markEmailVerified(long userId) {
+        update("UPDATE users SET email_verified = TRUE WHERE id = ?", userId);
     }
 
     @Override
@@ -204,6 +209,7 @@ public class JdbcUserRepository extends JdbcSupport implements UserRepository {
         user.setMobile(rs.getString("mobile"));
         user.setPasswordHash(rs.getString("password_hash"));
         user.setMobileVerified(rs.getBoolean("mobile_verified"));
+        user.setEmailVerified(rs.getBoolean("email_verified"));
         user.setActive(rs.getBoolean("active"));
         user.setFailedLogins(rs.getInt("failed_logins"));
         user.setLockedUntil(instant(rs, "locked_until"));

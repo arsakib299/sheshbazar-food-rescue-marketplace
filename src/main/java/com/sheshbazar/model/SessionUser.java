@@ -3,20 +3,20 @@ package com.sheshbazar.model;
 import java.io.Serializable;
 
 /** Lightweight, serializable principal kept in the HTTP session (never the password hash). */
-public record SessionUser(long id, Role role, String name, boolean mobileVerified, String homePath)
+public record SessionUser(long id, Role role, String name, boolean emailVerified, String homePath)
         implements Serializable {
 
     /** Polymorphism: the landing page comes from the concrete User subclass. */
     public static SessionUser of(User user) {
-        return new SessionUser(user.getId(), user.getRole(), user.getFirstName(), user.isMobileVerified(),
+        return new SessionUser(user.getId(), user.getRole(), user.getFirstName(), user.isEmailVerified(),
                 user.getHomePath());
     }
 
-    public SessionUser withMobileVerified() {
+    public SessionUser withEmailVerified() {
         return new SessionUser(id, role, name, true, homePath);
     }
 
-    /** After the user edits their name or mobile number. */
+    /** After the user edits their name or mobile number (the e-mail address, and so its verification, never changes). */
     public SessionUser withProfile(String fullName, boolean verified) {
         int space = fullName.indexOf(' ');
         return new SessionUser(id, role, space > 0 ? fullName.substring(0, space) : fullName, verified, homePath);
@@ -34,8 +34,8 @@ public record SessionUser(long id, Role role, String name, boolean mobileVerifie
         return name;
     }
 
-    public boolean isMobileVerified() {
-        return mobileVerified;
+    public boolean isEmailVerified() {
+        return emailVerified;
     }
 
     public String getHomePath() {

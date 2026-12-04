@@ -57,6 +57,8 @@ import com.sheshbazar.service.StockReserver;
 import com.sheshbazar.service.event.ExpiryAlertNotifier;
 import com.sheshbazar.service.event.ExpiryEventPublisher;
 import com.sheshbazar.service.event.ListingHider;
+import com.sheshbazar.service.notification.BrevoEmailSender;
+import com.sheshbazar.service.notification.EmailSender;
 import com.sheshbazar.service.notification.InAppNotifier;
 import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.strategy.DiscountEngine;
@@ -136,7 +138,14 @@ public final class AppContext implements AutoCloseable {
         expiryEvents.subscribe(new ExpiryAlertNotifier(notifier));
 
         this.authService = new AuthService(users, shops, zones, notifier, tx, clock);
-        this.otpService = new OtpService(notifier, clock, config.devMode());
+        EmailSender email = EmailSender.DISABLED;
+        if (!config.brevoApiKey().isBlank() && !config.mailFrom().isBlank()) {
+            email = new BrevoEmailSender(config.brevoApiKey(), config.mailFrom(), config.mailFromName());
+            LOG.info("E-mail verification codes are sent through Brevo");
+        } else {
+            LOG.info("No e-mail provider (BREVO_API_KEY / MAIL_FROM): verification codes go to in-app notifications");
+        }
+        this.otpService = new OtpService(notifier, email, clock, config.devMode());
         this.locationService = new LocationService(zones, savedLocations);
         this.sellerAdminService = new SellerAdminService(users, shops, audit, notifier, tx, clock);
         this.shopService = new ShopService(users, shops, zones, new JdbcShopImageRepository(tx), notifier, tx, clock);

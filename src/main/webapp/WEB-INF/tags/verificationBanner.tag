@@ -22,8 +22,8 @@
     <c:when test="${seller.status == 'PENDING'}">
         <div class="alert alert-info" role="status"><i class="bi bi-hourglass-split" aria-hidden="true"></i>
             <div><strong><fmt:message key="verify.pending"/></strong> <fmt:message key="verify.pendingText"/>
-                <c:if test="${not seller.mobileVerified}">
-                    <a href="${ctx}/verify-mobile"><fmt:message key="verify.verifyMobileFirst"/></a>
+                <c:if test="${not seller.emailVerified}">
+                    <a href="${ctx}/verify-email"><fmt:message key="verify.verifyEmailFirst"/></a>
                 </c:if>
             </div>
         </div>

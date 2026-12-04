@@ -9,7 +9,7 @@ A batch-aware food rescue and discount marketplace for Bangladesh, built with ob
 ![Tomcat 10.1](https://img.shields.io/badge/Tomcat-10.1-F8DC75?logo=apachetomcat&logoColor=black)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 [![CI](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/JUnit%205-156%20tests-25A162)
+![Tests](https://img.shields.io/badge/JUnit%205-162%20tests-25A162)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20বাংলা-orange)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
@@ -83,7 +83,7 @@ site sleeps, so the first visit can take up to a minute to load.
 - Order history, **Your Impact** tracker (money saved, items saved, completed orders) and reports about unsafe food or wrong expiry.
 
 **Sellers**
-- Registration with mobile verification; publishing unlocks after admin approval.
+- Registration with e-mail verification (a one-time 6-digit code); publishing unlocks after admin approval.
 - Products with many batches, each with its own quantity and expiry; expired batches disappear automatically.
 - Expiry alerts (3 days, 1 day, 12 h, 6 h), sent once per batch and threshold.
 - **Hybrid discounts**: the system suggests, the seller accepts, adjusts, rejects or sets a custom percentage or amount; the minimum price is never crossed.
@@ -202,7 +202,7 @@ The seed data creates these accounts (all on the reserved `.test` domain):
 | Demo sellers | `demo.smartcitybakery@`, `demo.campusbites@`, `demo.khaganfresh@`, `demo.akranmishti@sheshbazar.test` | four "(Demo)" shops near DIU |
 
 **Passwords are not published in this repository.** Developers get the seed passwords privately (kept in a git-ignored `DEMO_CREDENTIALS.local.md`).
-You can always register your own customer and seller accounts in the app; in development mode the mobile verification code is shown on screen.
+You can always register your own customer and seller accounts in the app; in development mode the e-mail verification code is also shown on screen.
 Login also works with the account's mobile number. Choose **Daffodil International University** as your location to see the DIU demo shops.
 
 > Any public deployment must use different passwords: change every seed password or do not load seed data. See the [production checklist](docs/DEPLOYMENT.md#5-production-security-checklist).
@@ -218,7 +218,8 @@ Environment variables override `db.properties`:
 | Variable | Purpose |
 |---|---|
 | `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_POOL_SIZE` | database connection |
-| `APP_DEV_MODE` | `true` shows the mobile verification code on screen (development only; **`false` in production**) |
+| `APP_DEV_MODE` | `true` shows the e-mail verification code on screen (development only; **`false` in production**) |
+| `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME` | e-mail verification codes through Brevo's free HTTPS API; without them codes go to the in-app notifications |
 | `APP_SECURE_COOKIES` | `true` when served over HTTPS |
 | `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION`, `MAP_TILE_MAX_ZOOM` | map tile provider (the Content-Security-Policy follows it) |
 | `GEOCODER_URL`, `GEOCODER_USER_AGENT` | place search service (OpenStreetMap Nominatim by default) |
@@ -233,7 +234,7 @@ Maps use OpenStreetMap's volunteer tile server and Nominatim, following their us
 mvn test
 ```
 
-156 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
+162 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
 
 > `JdbcStockDecrementTest` runs real SQL when a database is configured (it adds and removes a temporary probe product). Point `DB_URL` at a **test** database before running the tests; without a database it skips itself.
 
@@ -262,7 +263,7 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 ## Known limitations and roadmap
 
 **Limitations**
-- No SMS gateway yet: mobile verification codes are delivered as in-app notifications (and shown on screen in development mode).
+- No SMS gateway (SMS costs money): accounts are verified by e-mail instead. Without an e-mail provider configured, or if sending fails, the code goes to the in-app notifications.
 - Online payment is simulated.
 - One photo per product; product name and prices cannot be edited after creation.
 - Shop opening hours are one daily range and informational only.
@@ -271,7 +272,7 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 - The Docker setup is checked statically but has not been run end to end.
 
 **Roadmap**
-- Real SMS verification and notifications (the `Notifier` interface is ready for an SMS implementation).
+- SMS notifications (the `Notifier` interface is ready for an SMS implementation).
 - bKash and Nagad payments as new `PaymentMethod` implementations.
 - NGO accounts and donations for unsold food.
 - Seller trust score, ratings and reviews.

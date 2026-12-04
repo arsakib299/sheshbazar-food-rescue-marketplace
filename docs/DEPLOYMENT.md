@@ -26,11 +26,13 @@ contains no credentials.
 | `DB_URL` | `db.url` | JDBC URL of the production database |
 | `DB_USER` / `DB_PASSWORD` | `db.user` / `db.password` | a dedicated account (see section 5) |
 | `DB_POOL_SIZE` | `db.poolSize` | default 10 |
-| `APP_DEV_MODE` | `app.devMode` | **`false`** (in dev mode the mobile verification code is shown on screen) |
+| `APP_DEV_MODE` | `app.devMode` | **`false`** (in dev mode the e-mail verification code is also shown on screen) |
 | `APP_SECURE_COOKIES` | `app.secureCookies` | `true` when the site is served over HTTPS |
 | `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION`, `MAP_TILE_MAX_ZOOM` | `map.*` | a tile provider account for busy sites (the CSP follows `MAP_TILE_URL`) |
 | `GEOCODER_URL`, `GEOCODER_USER_AGENT` | `geocoder.url`, `geocoder.userAgent` | your own Nominatim-compatible service for heavier use; a user agent that identifies your site |
 | `APP_SCANNER_SECONDS` | `app.scannerSeconds` | how often the expiry / hold scanner runs (default 30) |
+| `BREVO_API_KEY` | `mail.brevoApiKey` | API key from Brevo (free plan: 300 e-mails a day) for e-mail verification codes. Secret: environment only |
+| `MAIL_FROM` / `MAIL_FROM_NAME` | `mail.from` / `mail.fromName` | sender address verified in Brevo (*Senders*); name defaults to SheshBazar. Without key and sender, codes go to the in-app notifications |
 | `APP_DEMO_RESTOCK` | `app.demoRestock` | **`false`** for a real marketplace (default). `true` only on a public demo: ended demo deals are listed again (see section 5) |
 
 On a Windows Tomcat service the variables are set with Procrun, for example
@@ -50,6 +52,7 @@ The startup log confirms the mode: `SheshBazar started (devMode=false)`.
 | `V3__diu_demo_shops.sql` | demo shops near DIU (data only) | demo sites only |
 | `V4__shop_profile.sql` | shop opening hours, `shop_images` | My Shop photos and hours |
 | `V5__product_images.sql` | `product_images` | product photos (deal, order and product pages) |
+| `V6__email_verified.sql` | `users.email_verified` (accounts that verified their mobile keep a verified status) | e-mail verification; apply **before** deploying the WAR that reads it |
 
 Every migration file starts with `USE sheshbazar;`, so it always targets the database named `sheshbazar`.
 Run DDL with a short lock timeout, e.g. `--init-command="SET SESSION lock_wait_timeout=10"`.
@@ -120,6 +123,10 @@ The repository contains a [Render Blueprint](../render.yaml): one free Docker we
   under *Environment* (`APP_SECURE_COOKIES`, `APP_DEV_MODE`, `DB_POOL_SIZE`, `APP_DEMO_RESTOCK` on a demo, ...) and set
   *Settings* → *Build & Deploy* → *Auto-Deploy* to **After CI Checks Pass**. Without `APP_SECURE_COOKIES=true` the
   login cookie lacks the `Secure` flag.
+- **E-mail**: Render's free plan blocks outgoing SMTP ports (25, 465, 587), so verification codes use Brevo's HTTPS
+  API. Create a free Brevo account, verify the sender address under *Senders*, create an API key, then set
+  `BREVO_API_KEY` and `MAIL_FROM` in *Environment*. Messages from a free-mail sender (e.g. Gmail) can land in Spam;
+  the verify page says so.
 - **`DB_URL` for TiDB Cloud** (TLS with certificate and host-name verification; TiDB Cloud's certificate is signed
   by a public CA that the Java runtime already trusts, so no certificate file is needed):
   `jdbc:mysql://<host>:4000/sheshbazar?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectionTimeZone=UTC&characterEncoding=UTF-8`

@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Map;
 
-/** Customer sign-up; afterwards the customer is logged in and asked to verify the mobile number. */
+/** Customer sign-up; afterwards the customer is logged in and asked to verify the e-mail address. */
 @WebServlet("/register")
 public class RegisterCustomerServlet extends BaseServlet {
     private static final String VIEW = "auth/register-customer";
@@ -35,7 +35,7 @@ public class RegisterCustomerServlet extends BaseServlet {
             Customer customer = app().authService().registerCustomer(values);
             startSession(req, SessionUser.of(customer));
             flash(req, "success", "flash.welcome", customer.getFirstName());
-            redirect(req, resp, "/verify-mobile");
+            redirect(req, resp, "/verify-email");
         } catch (ValidationException e) {
             values.remove("password");
             values.remove("confirmPassword");

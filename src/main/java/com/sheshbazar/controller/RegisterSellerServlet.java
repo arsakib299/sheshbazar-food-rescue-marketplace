@@ -43,7 +43,7 @@ public class RegisterSellerServlet extends BaseServlet {
             Seller seller = app().authService().registerSeller(values);
             startSession(req, SessionUser.of(seller));
             flash(req, "success", "flash.sellerRegistered");
-            redirect(req, resp, "/verify-mobile");
+            redirect(req, resp, "/verify-email");
         } catch (ValidationException e) {
             values.remove("password");
             values.remove("confirmPassword");

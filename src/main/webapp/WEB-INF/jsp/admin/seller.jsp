@@ -18,9 +18,10 @@
                 <dl class="row dl-tight mb-0">
                     <dt class="col-sm-4"><fmt:message key="adminSellers.owner"/></dt><dd class="col-sm-8"><c:out value="${s.fullName}"/></dd>
                     <dt class="col-sm-4"><fmt:message key="field.mobile"/></dt>
-                    <dd class="col-sm-8"><c:out value="${s.mobile}"/>
-                        <span class="sb-badge ${s.mobileVerified ? 'tone-success' : 'tone-danger'}"><fmt:message key="${s.mobileVerified ? 'shop.mobileVerified' : 'adminSellers.mobileUnverified'}"/></span></dd>
-                    <dt class="col-sm-4"><fmt:message key="field.email"/></dt><dd class="col-sm-8"><c:out value="${s.email}"/></dd>
+                    <dd class="col-sm-8"><c:out value="${s.mobile}"/></dd>
+                    <dt class="col-sm-4"><fmt:message key="field.email"/></dt>
+                    <dd class="col-sm-8"><c:out value="${s.email}"/>
+                        <span class="sb-badge ${s.emailVerified ? 'tone-success' : 'tone-danger'}"><fmt:message key="${s.emailVerified ? 'shop.emailVerified' : 'adminSellers.emailUnverified'}"/></span></dd>
                     <dt class="col-sm-4"><fmt:message key="field.shopCategory"/></dt><dd class="col-sm-8"><fmt:message key="shopCategory.${s.shop.category}"/></dd>
                     <dt class="col-sm-4"><fmt:message key="field.shopAddress"/></dt>
                     <dd class="col-sm-8"><c:out value="${s.shop.address}"/>, <c:out value="${s.shop.area}"/>, <c:out value="${s.shop.district}"/>, <c:out value="${s.shop.division}"/></dd>
@@ -53,8 +54,8 @@
         <div class="col-lg-5">
             <section class="sb-card sb-card-body next-panel ${s.status == 'PENDING' ? '' : 'calm'}" aria-labelledby="decide-h">
                 <h2 class="h4" id="decide-h"><fmt:message key="adminSeller.decide"/></h2>
-                <c:if test="${s.status == 'PENDING' and not s.mobileVerified}">
-                    <div class="alert alert-warning"><i class="bi bi-phone" aria-hidden="true"></i><div><fmt:message key="adminSeller.needsMobile"/></div></div>
+                <c:if test="${s.status == 'PENDING' and not s.emailVerified}">
+                    <div class="alert alert-warning"><i class="bi bi-envelope" aria-hidden="true"></i><div><fmt:message key="adminSeller.needsEmail"/></div></div>
                 </c:if>
                 <form method="post" action="${ctx}/admin/seller?id=${s.id}" novalidate>
                     <t:csrf/>
@@ -68,7 +69,7 @@
                     <div class="d-grid gap-2">
                         <c:choose>
                             <c:when test="${s.status == 'PENDING'}">
-                                <button class="btn btn-primary" name="decision" value="APPROVE" ${s.mobileVerified ? '' : 'disabled'}><i class="bi bi-check2-circle" aria-hidden="true"></i><fmt:message key="decision.APPROVE"/></button>
+                                <button class="btn btn-primary" name="decision" value="APPROVE" ${s.emailVerified ? '' : 'disabled'}><i class="bi bi-check2-circle" aria-hidden="true"></i><fmt:message key="decision.APPROVE"/></button>
                                 <button class="btn btn-outline-primary" name="decision" value="REQUEST_INFO"><i class="bi bi-chat-left-text" aria-hidden="true"></i><fmt:message key="decision.REQUEST_INFO"/></button>
                                 <button class="btn btn-outline-danger" name="decision" value="REJECT"><i class="bi bi-x-circle" aria-hidden="true"></i><fmt:message key="decision.REJECT"/></button>
                             </c:when>

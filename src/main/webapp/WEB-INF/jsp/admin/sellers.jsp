@@ -32,7 +32,7 @@
                                 <td><strong><c:out value="${s.shop.name}"/></strong>
                                     <div class="small text-muted"><c:if test="${not empty s.shop}"><fmt:message key="shopCategory.${s.shop.category}"/></c:if></div></td>
                                 <td><c:out value="${s.fullName}"/><div class="small text-muted"><c:out value="${s.mobile}"/>
-                                    <c:if test="${not s.mobileVerified}"> · <span class="text-danger"><fmt:message key="adminSellers.mobileUnverified"/></span></c:if></div></td>
+                                    <c:if test="${not s.emailVerified}"> · <span class="text-danger"><fmt:message key="adminSellers.emailUnverified"/></span></c:if></div></td>
                                 <td><c:out value="${s.shop.zoneName}"/></td>
                                 <td><t:status value="${s.status}" prefix="status.seller"/></td>
                                 <td class="small">${sb:dateTime(s.statusChangedAt)}</td>

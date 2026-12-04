@@ -123,7 +123,7 @@ public class SellerShopServlet extends BaseServlet {
                     }
                     SessionUser me = currentUser(req);
                     req.getSession().setAttribute(SESSION_USER,
-                            me.withProfile(change.user().getFullName(), change.user().isMobileVerified()));
+                            me.withProfile(change.user().getFullName(), change.user().isEmailVerified()));
                     if (change.mobileChanged()) {
                         flash(req, "warning", "flash.mobileChanged");
                         redirect(req, resp, "/verify-mobile");

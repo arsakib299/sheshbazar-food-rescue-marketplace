@@ -156,7 +156,12 @@ public class AuthService {
         return user;
     }
 
-    public void markMobileVerified(long userId) {
-        users.markMobileVerified(userId);
+    public void markEmailVerified(long userId) {
+        users.markEmailVerified(userId);
+    }
+
+    /** The account's e-mail address, where its verification code is sent. */
+    public String emailOf(long userId) {
+        return users.findById(userId).map(User::getEmail).orElse(null);
     }
 }

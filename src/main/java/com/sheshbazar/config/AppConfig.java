@@ -111,6 +111,20 @@ public final class AppConfig {
         return Boolean.parseBoolean(get("APP_DEMO_RESTOCK", "app.demoRestock", "false"));
     }
 
+    /** Brevo API key for e-mail verification codes; empty = no e-mail (codes go to the in-app notifications). */
+    public String brevoApiKey() {
+        return get("BREVO_API_KEY", "mail.brevoApiKey", "");
+    }
+
+    /** Sender address, verified in Brevo (Senders). */
+    public String mailFrom() {
+        return get("MAIL_FROM", "mail.from", "");
+    }
+
+    public String mailFromName() {
+        return get("MAIL_FROM_NAME", "mail.fromName", "SheshBazar");
+    }
+
     public int scannerIntervalSeconds() {
         return Integer.parseInt(get("APP_SCANNER_SECONDS", "app.scannerSeconds", "30"));
     }

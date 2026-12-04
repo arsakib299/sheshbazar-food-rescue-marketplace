@@ -47,12 +47,13 @@
                 <dl class="dl-tight mb-0">
                     <dt><fmt:message key="field.fullName"/></dt><dd><c:out value="${cu.fullName}"/></dd>
                     <dt><fmt:message key="field.mobile"/></dt>
-                    <dd><c:out value="${cu.mobile}"/>
+                    <dd><c:out value="${cu.mobile}"/></dd>
+                    <dt><fmt:message key="field.email"/></dt>
+                    <dd><c:out value="${cu.email}"/>
                         <c:choose>
-                            <c:when test="${cu.mobileVerified}"><span class="sb-badge tone-success"><fmt:message key="shop.mobileVerified"/></span></c:when>
-                            <c:otherwise><a class="sb-badge tone-warning" href="${ctx}/verify-mobile"><fmt:message key="shop.verifyMobile"/></a></c:otherwise>
+                            <c:when test="${cu.emailVerified}"><span class="sb-badge tone-success"><fmt:message key="shop.emailVerified"/></span></c:when>
+                            <c:otherwise><a class="sb-badge tone-warning" href="${ctx}/verify-email"><fmt:message key="shop.verifyEmail"/></a></c:otherwise>
                         </c:choose></dd>
-                    <dt><fmt:message key="field.email"/></dt><dd><c:out value="${cu.email}"/></dd>
                     <dt><fmt:message key="payment.CASH_ON_PICKUP"/></dt>
                     <dd class="mb-0"><c:choose>
                         <c:when test="${cu.codAllowed}"><span class="sb-badge tone-success"><fmt:message key="account.codOn"/></span></c:when>

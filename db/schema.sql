@@ -16,6 +16,7 @@ CREATE TABLE users (
     mobile           VARCHAR(20)  NOT NULL,
     password_hash    VARCHAR(200) NOT NULL,
     mobile_verified  BOOLEAN NOT NULL DEFAULT FALSE,
+    email_verified   BOOLEAN NOT NULL DEFAULT FALSE,
     active           BOOLEAN NOT NULL DEFAULT TRUE,
     failed_logins    INT NOT NULL DEFAULT 0,
     locked_until     DATETIME(3) NULL,

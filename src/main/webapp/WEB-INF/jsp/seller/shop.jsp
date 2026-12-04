@@ -202,8 +202,8 @@
                     <t:field name="mobile" label="field.mobile" required="true" maxlength="20" inputmode="tel" autocomplete="tel" hint="account.mobileHint"/>
                     <p class="small mb-3">
                         <c:choose>
-                            <c:when test="${seller.mobileVerified}"><span class="sb-badge tone-success"><i class="bi bi-patch-check" aria-hidden="true"></i><fmt:message key="shop.mobileVerified"/></span></c:when>
-                            <c:otherwise><a class="sb-badge tone-warning" href="${ctx}/verify-mobile"><fmt:message key="shop.verifyMobile"/></a></c:otherwise>
+                            <c:when test="${seller.emailVerified}"><span class="sb-badge tone-success"><i class="bi bi-patch-check" aria-hidden="true"></i><fmt:message key="shop.emailVerified"/></span></c:when>
+                            <c:otherwise><a class="sb-badge tone-warning" href="${ctx}/verify-email"><fmt:message key="shop.verifyEmail"/></a></c:otherwise>
                         </c:choose>
                     </p>
                     <div class="mb-3">

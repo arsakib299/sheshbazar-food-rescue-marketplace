@@ -63,8 +63,8 @@ public class SellerAdminService {
                     || (decision == SellerDecision.REINSTATE && seller.getStatus() != SellerStatus.SUSPENDED)) {
                 throw new BusinessException("error.invalidTransition", seller.getStatus().name(), decision.getTarget().name());
             }
-            if (decision == SellerDecision.APPROVE && !seller.isMobileVerified()) {
-                throw new BusinessException("error.mobileNotVerified");
+            if (decision == SellerDecision.APPROVE && !seller.isEmailVerified()) {
+                throw new BusinessException("error.emailNotVerified");
             }
             if (decision == SellerDecision.REQUEST_INFO) {
                 if (seller.getStatus() != SellerStatus.PENDING) {
