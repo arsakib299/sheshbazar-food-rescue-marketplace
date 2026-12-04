@@ -40,11 +40,13 @@ class NoShowPolicyTest {
     @Test
     void paymentMethodsFollowThePolicy() {
         Customer c = new Customer();
-        assertEquals(2, PaymentMethodFactory.availableFor(c).size());
+        assertEquals(1, PaymentMethodFactory.availableFor(c).size(), "only Cash on Pickup is offered");
+        assertEquals(null, PaymentMethodFactory.forType(com.sheshbazar.model.PaymentType.SIMULATED_ONLINE),
+                "simulated online payment is not offered");
         c.revokeCashOnPickup();
         assertFalse(new CashOnPickup().isAvailableFor(c));
         assertTrue(new SimulatedOnline().isAvailableFor(c));
-        assertEquals(1, PaymentMethodFactory.availableFor(c).size());
+        assertEquals(0, PaymentMethodFactory.availableFor(c).size(), "after repeated no-shows there is no way to pay");
     }
 
     @Test

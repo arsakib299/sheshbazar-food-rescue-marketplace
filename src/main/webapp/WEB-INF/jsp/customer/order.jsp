@@ -22,24 +22,27 @@
                             <span class="small"><fmt:message key="order.heldFor"/> <t:countdown end="${o.holdExpiresAt}" disables="pay-btn"/></span>
                         </div>
                         <p class="small text-muted"><fmt:message key="order.heldText"/></p>
-                        <form method="post" action="${ctx}/customer/order?id=${o.id}">
-                            <t:csrf/>
-                            <input type="hidden" name="action" value="pay">
-                            <fieldset class="d-grid gap-2 mb-3">
-                                <legend class="visually-hidden"><fmt:message key="order.choosePayment"/></legend>
-                                <label class="sb-choice ${customer.codAllowed ? '' : 'opacity-50'}">
-                                    <input class="form-check-input" type="radio" name="payment" value="CASH_ON_PICKUP" ${customer.codAllowed ? 'checked' : 'disabled'}>
-                                    <span><strong><i class="bi bi-cash-coin" aria-hidden="true"></i> <fmt:message key="payment.CASH_ON_PICKUP"/></strong>
-                                        <span class="d-block small text-muted"><fmt:message key="${customer.codAllowed ? 'payment.codText' : 'payment.codBlocked'}"/></span></span>
-                                </label>
-                                <label class="sb-choice">
-                                    <input class="form-check-input" type="radio" name="payment" value="SIMULATED_ONLINE" ${customer.codAllowed ? '' : 'checked'}>
-                                    <span><strong><i class="bi bi-phone" aria-hidden="true"></i> <fmt:message key="payment.SIMULATED_ONLINE"/></strong>
-                                        <span class="d-block small text-muted"><fmt:message key="payment.simText"/></span></span>
-                                </label>
-                            </fieldset>
-                            <button type="submit" class="btn btn-primary btn-lg w-100" id="pay-btn"><fmt:message key="order.confirm"/></button>
-                        </form>
+                        <c:choose>
+                            <c:when test="${customer.codAllowed}">
+                                <form method="post" action="${ctx}/customer/order?id=${o.id}">
+                                    <t:csrf/>
+                                    <input type="hidden" name="action" value="pay">
+                                    <fieldset class="d-grid gap-2 mb-3">
+                                        <legend class="visually-hidden"><fmt:message key="order.choosePayment"/></legend>
+                                        <label class="sb-choice">
+                                            <input class="form-check-input" type="radio" name="payment" value="CASH_ON_PICKUP" checked>
+                                            <span><strong><i class="bi bi-cash-coin" aria-hidden="true"></i> <fmt:message key="payment.CASH_ON_PICKUP"/></strong>
+                                                <span class="d-block small text-muted"><fmt:message key="payment.codText"/></span></span>
+                                        </label>
+                                    </fieldset>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100" id="pay-btn"><fmt:message key="order.confirm"/></button>
+                                </form>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="alert alert-warning" role="status"><i class="bi bi-slash-circle" aria-hidden="true"></i>
+                                    <div><fmt:message key="payment.codBlocked"/></div></div>
+                            </c:otherwise>
+                        </c:choose>
                         <c:if test="${cancellable}">
                             <div class="cancel-box mt-3 pt-3 border-top">
                                 <p class="small text-muted mb-2"><fmt:message key="order.cancelHeld"/></p>

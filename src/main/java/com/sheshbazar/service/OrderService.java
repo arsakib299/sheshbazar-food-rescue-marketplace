@@ -83,6 +83,10 @@ public class OrderService {
         if (!customer.isActive()) {
             throw new BusinessException("error.accountDisabled");
         }
+        // No way to pay (Cash on Pickup turned off after repeated no-shows): stop before stock is reserved.
+        if (PaymentMethodFactory.availableFor(customer).isEmpty()) {
+            throw new BusinessException("error.noPaymentMethod");
+        }
         Instant now = clock.instant();
         List<Order> created = tx.inTransaction(() -> {
             Map<Long, Order> byShop = new LinkedHashMap<>();
