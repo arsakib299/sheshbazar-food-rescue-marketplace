@@ -36,6 +36,7 @@ import com.sheshbazar.service.CartService;
 import com.sheshbazar.service.CatalogService;
 import com.sheshbazar.service.CustomerAccountService;
 import com.sheshbazar.service.DemoClockService;
+import com.sheshbazar.service.DemoRestockService;
 import com.sheshbazar.service.GeoService;
 import com.sheshbazar.service.DiscountService;
 import com.sheshbazar.service.ExpiryScanService;
@@ -66,6 +67,7 @@ import jakarta.servlet.ServletContext;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -161,9 +163,17 @@ public final class AppContext implements AutoCloseable {
 
         AlertService alertService = new AlertService(alertLog, expiryEvents);
         ExpiryScanService expiryScan = new ExpiryScanService(batches, listings, alertService, expiryEvents, tx, clock);
-        this.jobs = new BackgroundJobs(List.of(
+        List<BackgroundJobs.NamedJob> jobList = new ArrayList<>(List.of(
                 new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
                 new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds)));
+        if (config.demoRestock()) {
+            // Runs after the expiry scan, so deals that just ended are already marked EXPIRED.
+            DemoRestockService demoRestock = new DemoRestockService(users, listings, products, listingService, clock,
+                    Duration.ofMinutes(10));
+            jobList.add(new BackgroundJobs.NamedJob("demo-restock", demoRestock::runIfDue));
+            LOG.info("Demo restock is ON (APP_DEMO_RESTOCK=true): ended demo deals are listed again");
+        }
+        this.jobs = new BackgroundJobs(jobList);
         this.notificationService = new NotificationService(notifications);
         this.demoClockService = new DemoClockService(clock, settingsService, listingService, audit, jobs::runNow);
     }

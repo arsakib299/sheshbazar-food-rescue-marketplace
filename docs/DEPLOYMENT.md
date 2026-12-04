@@ -31,6 +31,7 @@ contains no credentials.
 | `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION`, `MAP_TILE_MAX_ZOOM` | `map.*` | a tile provider account for busy sites (the CSP follows `MAP_TILE_URL`) |
 | `GEOCODER_URL`, `GEOCODER_USER_AGENT` | `geocoder.url`, `geocoder.userAgent` | your own Nominatim-compatible service for heavier use; a user agent that identifies your site |
 | `APP_SCANNER_SECONDS` | `app.scannerSeconds` | how often the expiry / hold scanner runs (default 30) |
+| `APP_DEMO_RESTOCK` | `app.demoRestock` | **`false`** for a real marketplace (default). `true` only on a public demo: ended demo deals are listed again (see section 5) |
 
 On a Windows Tomcat service the variables are set with Procrun, for example
 `Tomcat10.exe //US//Tomcat10 ++Environment APP_DEV_MODE=false`; they take effect at the next service start.
@@ -129,6 +130,14 @@ The repository contains a [Render Blueprint](../render.yaml): one free Docker we
 - **Free-plan behaviour**: the service sleeps after about 15 minutes without visitors and the next visit takes
   about a minute. Background jobs (expiry scan, hold release) pause while it sleeps and catch up when it wakes.
   Sessions are kept in memory, so a restart or redeploy signs everyone out.
+- **Demo restock** (`APP_DEMO_RESTOCK=true`, set in `render.yaml`): demo food is close to expiry by design, so seeded
+  deals end within hours or days. Every 10 minutes a background job lists again, for each verified shop, every active
+  product (and Rescue Box title) whose listings have all expired and that has no open listing. It uses the normal
+  seller relist / Rescue Box paths, so validation and food-safety caps apply; the new deal lives as long as the
+  original (at least a day, at most a week, within the food-type cap). Nothing is deleted or changed: each restock adds
+  a batch (`DEMO-<yyMMddHHmm>`) and a listing, and ended listings stay as history. Products the seller deactivated,
+  removed listings are never used as templates, and a paused listing counts as open (no restock). To stop a product
+  being restocked, the seller deactivates the product. The startup log says `Demo restock is ON` when it is enabled.
 - **TiDB notes**: CHECK constraints are not enforced unless `tidb_enable_check_constraint` is on (the application
   validates the same rules); auto-increment ids are unique but may jump (e.g. 1, 2, 30001). Back up with `mysqldump`
   over TLS like any MySQL server.

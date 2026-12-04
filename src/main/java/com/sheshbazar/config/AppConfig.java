@@ -103,6 +103,14 @@ public final class AppConfig {
         return url.substring(0, end < 0 ? url.length() : end).replace("{s}", "*");
     }
 
+    /**
+     * Public demo sites only: list ended demo deals again so the demo never runs empty (see DemoRestockService).
+     * Off by default; never enable it for a real marketplace.
+     */
+    public boolean demoRestock() {
+        return Boolean.parseBoolean(get("APP_DEMO_RESTOCK", "app.demoRestock", "false"));
+    }
+
     public int scannerIntervalSeconds() {
         return Integer.parseInt(get("APP_SCANNER_SECONDS", "app.scannerSeconds", "30"));
     }

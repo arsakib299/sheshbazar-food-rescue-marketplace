@@ -30,5 +30,8 @@ services:
         value: "false"
       - key: APP_SECURE_COOKIES
         value: "true"
+      # Public demo only: list ended demo deals again so the demo never shows "0 deals". Never on a real marketplace.
+      - key: APP_DEMO_RESTOCK
+        value: "true"
       - key: GEOCODER_USER_AGENT
         value: "SheshBazar/1.0 (food-rescue marketplace; https://github.com/arsakib299/sheshbazar-food-rescue-marketplace)"
