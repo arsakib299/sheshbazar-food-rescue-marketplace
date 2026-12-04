@@ -3,6 +3,7 @@ package com.sheshbazar.service;
 import com.sheshbazar.config.TransactionManager;
 import com.sheshbazar.exception.BusinessException;
 import com.sheshbazar.exception.NotFoundException;
+import com.sheshbazar.exception.ValidationException;
 import com.sheshbazar.model.AuditEntry;
 import com.sheshbazar.model.Customer;
 import com.sheshbazar.model.Listing;
@@ -31,9 +32,12 @@ public class AdminService {
     private final Notifier notifier;
     private final TransactionManager tx;
     private final Clock clock;
+    private final OrderService orderService;
 
     public AdminService(UserRepository users, ListingRepository listings, OrderRepository orders,
-                        AuditLogRepository audit, Notifier notifier, TransactionManager tx, Clock clock) {
+                        AuditLogRepository audit, Notifier notifier, TransactionManager tx, Clock clock,
+                        OrderService orderService) {
+        this.orderService = orderService;
         this.users = users;
         this.listings = listings;
         this.orders = orders;
@@ -58,6 +62,19 @@ public class AdminService {
     }
 
     /** Gives Cash on Pickup back to a customer who lost it through the no-show policy. */
+    /** Cancels an open order with a reason (required), recorded in the audit log. */
+    public void cancelOrder(long adminId, long orderId, String reason) {
+        String note = reason == null ? "" : reason.trim();
+        if (note.isEmpty()) {
+            throw ValidationException.of("reason", "validation.reasonRequired");
+        }
+        if (note.length() > 300) {
+            throw ValidationException.of("reason", "validation.tooLong");
+        }
+        orderService.cancelByAdmin(orderId, note);
+        audit.insert(adminId, "ORDER_CANCEL", "ORDER", orderId, note, clock.instant());
+    }
+
     public void resetNoShows(long adminId, long customerId, String reason) {
         tx.run(() -> {
             Customer c = users.findById(customerId).filter(Customer.class::isInstance).map(Customer.class::cast)

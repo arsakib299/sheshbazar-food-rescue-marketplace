@@ -192,7 +192,7 @@ public final class AppContext implements AutoCloseable {
         this.customerAccountService = new CustomerAccountService(orderService, locationService);
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
-        this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock);
+        this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock, orderService);
         this.earningsService = new EarningsService(new JdbcEarningsRepository(tx), settingsService, shopService, audit, clock);
 
         AlertService alertService = new AlertService(alertLog, expiryEvents);

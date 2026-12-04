@@ -221,6 +221,27 @@ public class OrderService {
     }
 
     /**
+     * Admin cancels an open order (held or confirmed), e.g. a mistaken or test order, even after pickup has started.
+     * Stock goes back, an online payment is refunded, and both the shop and the customer are told why.
+     */
+    public Order cancelByAdmin(long orderId, String reason) {
+        Order order = orders.findById(orderId).orElseThrow(NotFoundException::new);
+        if (order.getStatus() != OrderStatus.HELD && order.getStatus() != OrderStatus.CONFIRMED) {
+            throw new BusinessException("error.orderNotCancellable");
+        }
+        boolean wasConfirmed = order.getStatus() == OrderStatus.CONFIRMED;
+        if (!releaseHold(order, OrderStatus.CANCELLED)) {
+            throw new BusinessException("error.orderChanged");
+        }
+        if (wasConfirmed) {
+            notifier.send(sellerIdOf(order), "notify.orderCancelledByAdmin", "/seller/orders", orderId, reason);
+        }
+        notifier.send(order.getCustomerId(), "notify.orderCancelledByAdminCustomer", "/customer/order?id=" + orderId,
+                orderId, order.getShopName(), reason);
+        return order;
+    }
+
+    /**
      * Moves an open order to a closed state and returns its stock, in one transaction.
      * Uses a conditional status update, so the scheduler and the customer cannot both release it.
      */

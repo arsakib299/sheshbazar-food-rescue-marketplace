@@ -20,6 +20,7 @@
                             <th scope="col"><fmt:message key="order.payment"/></th>
                             <th scope="col"><fmt:message key="common.status"/></th>
                             <th scope="col"><fmt:message key="common.date"/></th>
+                            <th scope="col"><fmt:message key="common.actions"/></th>
                         </tr></thead>
                         <tbody>
                         <c:forEach items="${orders}" var="o">
@@ -31,6 +32,19 @@
                                 <td class="small"><c:if test="${not empty o.paymentType}"><fmt:message key="payment.${o.paymentType}"/><br></c:if><t:status value="${o.paymentStatus}" prefix="status.payment"/></td>
                                 <td><t:status value="${o.status}" prefix="status.order"/></td>
                                 <td class="small nowrap">${sb:dateTime(o.createdAt)}</td>
+                                <td>
+                                    <c:if test="${o.status == 'HELD' or o.status == 'CONFIRMED'}">
+                                        <form method="post" action="${ctx}/admin/orders" class="d-flex gap-1 align-items-center"
+                                              data-confirm="<fmt:message key='adminOrders.cancelConfirm'><fmt:param value='${o.id}'/></fmt:message>">
+                                            <t:csrf/>
+                                            <input type="hidden" name="orderId" value="${o.id}">
+                                            <label class="visually-hidden" for="f-reason-${o.id}"><fmt:message key="adminOrders.reason"/></label>
+                                            <input class="form-control form-control-sm" id="f-reason-${o.id}" name="reason" maxlength="300" required
+                                                   placeholder="<fmt:message key='adminOrders.reason'/>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger nowrap"><fmt:message key="adminOrders.cancel"/></button>
+                                        </form>
+                                    </c:if>
+                                </td>
                             </tr>
                         </c:forEach>
                         </tbody>
