@@ -3,6 +3,8 @@
 <%@ attribute name="active" required="false" description="Active navigation item" %>
 <%@ attribute name="map" required="false" type="java.lang.Boolean" description="Load the interactive map (Leaflet)" %>
 <%@ attribute name="mapScript" required="false" description="Map script under /assets/js (default location-map)" %>
+<%@ attribute name="shareTitle" required="false" description="plain-text title for link previews (default: the page title)" %>
+<%@ attribute name="shareImage" required="false" description="path of the link preview picture (default: /assets/img/og-image.png)" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -16,6 +18,21 @@
     <meta name="description" content="<fmt:message key='app.tagline'/>">
     <meta name="theme-color" content="#1b6f41">
     <title><fmt:message key="${title}"/> · SheshBazar</title>
+    <%-- Link previews (Facebook, Messenger, WhatsApp, X): absolute URLs; RemoteIpValve makes the scheme https. --%>
+    <c:set var="siteBase" value="${pageContext.request.scheme}://${header.host}${ctx}"/>
+    <fmt:message key="${title}" var="pageTitle"/>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SheshBazar">
+    <meta property="og:title" content="<c:out value='${empty shareTitle ? pageTitle : shareTitle}'/> · SheshBazar">
+    <meta property="og:description" content="<fmt:message key='app.shareDescription'/>">
+    <meta property="og:image" content="<c:out value='${siteBase}${empty shareImage ? "/assets/img/og-image.png" : shareImage}'/>">
+    <c:if test="${empty shareImage}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+    </c:if>
+    <c:set var="shareQuery" value='${requestScope["jakarta.servlet.forward.query_string"]}'/>
+    <meta property="og:url" content="<c:out value='${siteBase}${requestScope["jakarta.servlet.forward.servlet_path"]}${empty shareQuery ? "" : "?"}${shareQuery}'/>">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="${ctx}/assets/img/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

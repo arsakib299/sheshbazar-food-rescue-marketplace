@@ -538,6 +538,12 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 .deal-media.has-photo { background: var(--sb-surface-2); }
 .deal-media.has-photo img { position: absolute; inset: 0; }
 .deal-badge.is-inline { position: static; align-self: flex-start; }
+/* Rescue box: no photo of its own, so a drawn box in its category colour (CSS only). */
+.deal-media.box-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+  background-image: radial-gradient(circle at 25% 20%, rgba(255,255,255,.75) 0 18%, transparent 19%),
+                    radial-gradient(circle at 80% 85%, rgba(255,255,255,.55) 0 14%, transparent 15%); }
+.deal-media.box-art .placeholder-icon { font-size: 3.4rem; opacity: .9; line-height: 1; }
+.box-art-label { font-weight: 700; font-size: var(--sb-fs-sm); letter-spacing: .02em; opacity: .85; }
 .prod-thumb { flex: 0 0 auto; object-fit: cover; border-radius: var(--sb-radius-sm); border: 1px solid var(--sb-border); background: var(--sb-surface-2); }
 .prod-line { display: flex; align-items: center; gap: .65rem; min-width: 0; }
 .prod-line > div { min-width: 0; }

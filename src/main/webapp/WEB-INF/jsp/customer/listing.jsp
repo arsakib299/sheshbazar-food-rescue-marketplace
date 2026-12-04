@@ -1,4 +1,5 @@
-<t:page title="listingPage.title" active="deals">
+<t:page title="listingPage.title" active="deals" shareTitle="${l.title}"
+        shareImage="${l.hasImage ? '/media/product?id=' += l.imageProductId += '&v=' += l.imageVersion : ''}">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <nav aria-label="breadcrumb" class="mt-2">
         <ol class="breadcrumb small mb-0">

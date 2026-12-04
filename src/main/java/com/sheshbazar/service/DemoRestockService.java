@@ -50,6 +50,8 @@ public class DemoRestockService {
     /** A restocked deal lives as long as the original did, but at least a day and at most a week. */
     static final Duration MIN_LIFETIME = Duration.ofHours(24);
     static final Duration MAX_LIFETIME = Duration.ofDays(7);
+    /** Longest pause between a deal ending and the same product being listed again. */
+    static final Duration MAX_RESTOCK_DELAY = Duration.ofHours(3);
     private static final DateTimeFormatter BATCH_STAMP =
             DateTimeFormatter.ofPattern("yyMMddHHmm", Locale.ROOT).withZone(TimeUtil.DHAKA);
 
@@ -173,7 +175,7 @@ public class DemoRestockService {
         List<Plan> plans = new ArrayList<>();
         String batchNumber = "DEMO-" + BATCH_STAMP.format(now);
         lastEndedSingle.forEach((productId, template) -> {
-            if (!openProducts.contains(productId)) {
+            if (!openProducts.contains(productId) && waitedLongEnough(template, "p" + productId, now)) {
                 Batch b = template.getBatch();
                 Instant expiry = now.plus(lifetime(b.getCreatedAt(), b.getExpiryAt()));
                 Map<String, String> form = new HashMap<>();
@@ -190,7 +192,7 @@ public class DemoRestockService {
             }
         });
         lastEndedBox.forEach((key, template) -> {
-            if (!openBoxes.contains(key)) {
+            if (!openBoxes.contains(key) && waitedLongEnough(template, "b" + key, now)) {
                 Instant listedAt = template.getExpiryWindow() == null ? null : template.getExpiryWindow().getListedAt();
                 Instant pickupEnd = template.getPickupWindow() == null ? null : template.getPickupWindow().getEnd();
                 Instant end = now.plus(lifetime(listedAt, pickupEnd));
@@ -220,6 +222,22 @@ public class DemoRestockService {
             d = MAX_LIFETIME;
         }
         return d.truncatedTo(ChronoUnit.MINUTES);
+    }
+
+    /**
+     * Each product (or box title) waits its own fixed pause after its deal ends before it is listed again, between 0
+     * and {@link #MAX_RESTOCK_DELAY}. Deals that ended together therefore come back, and later end, at different
+     * times, so the demo does not show every countdown at the same value.
+     */
+    static Duration restockDelay(String key) {
+        return Duration.ofMinutes(Math.floorMod(key.hashCode() * 31L + 7, MAX_RESTOCK_DELAY.toMinutes() + 1));
+    }
+
+    private static boolean waitedLongEnough(Listing template, String key, Instant now) {
+        if (template.getExpiryWindow() == null || template.getPickupWindow() == null) {
+            return true;
+        }
+        return !now.isBefore(template.getEndsAt().plus(restockDelay(key)));
     }
 
     private static boolean hasDiscount(SingleItemListing l) {

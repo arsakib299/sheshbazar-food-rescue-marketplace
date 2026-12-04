@@ -6,9 +6,11 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <article class="deal-card">
-    <%-- Only a real product photo (seller upload or the demo import) gets a picture area. Products without a
-         photo and rescue boxes (no photo of their own) show no image and no placeholder; low-data mode loads none. --%>
+    <%-- Only a real product photo (seller upload or the demo import) gets a picture. A rescue box has no photo of its
+         own (its contents are a surprise), so it gets a drawn box in its category colour instead: CSS only, no
+         download. Products without a photo show no picture area; low-data mode loads no photos. --%>
     <c:set var="media" value="${l.hasImage and not lowData}"/>
+    <c:set var="boxArt" value="${not media and l.rescueBox and not lowData}"/>
     <c:if test="${media}">
         <div class="deal-media has-photo">
             <img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="" loading="lazy" decoding="async">
@@ -17,8 +19,17 @@
             </c:if>
         </div>
     </c:if>
+    <c:if test="${boxArt}">
+        <div class="deal-media box-art cat-${l.category}" aria-hidden="true">
+            <i class="bi bi-gift-fill placeholder-icon"></i>
+            <span class="box-art-label"><fmt:message key="deal.boxArt"/></span>
+            <c:if test="${l.discountPercent > 0}">
+                <span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span>
+            </c:if>
+        </div>
+    </c:if>
     <div class="deal-body">
-        <c:if test="${not media and l.discountPercent > 0}">
+        <c:if test="${not media and not boxArt and l.discountPercent > 0}">
             <span class="deal-badge is-inline"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span>
         </c:if>
         <h3 class="deal-title"><a href="${ctx}/listing?id=${l.id}"><c:out value="${l.title}"/></a></h3>

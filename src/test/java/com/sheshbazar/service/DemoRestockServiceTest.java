@@ -115,6 +115,29 @@ class DemoRestockServiceTest {
     }
 
     @Test
+    void eachProductWaitsItsOwnPauseAfterItsDealEnds() {
+        Duration delay = DemoRestockService.restockDelay("p1");
+        assertTrue(!delay.isNegative() && delay.compareTo(DemoRestockService.MAX_RESTOCK_DELAY) <= 0);
+        SingleItemListing ended = single(10, 1, ListingStatus.EXPIRED, NOW.minus(Duration.ofHours(30)),
+                Duration.ofHours(30), 5);
+        Instant endedAt = NOW.minus(Duration.ofHours(1));
+        ended.setExpiryWindow(new ExpiryWindow(endedAt.minus(Duration.ofHours(10)), endedAt));
+        ended.setPickupWindow(new PickupWindow(endedAt.minus(Duration.ofHours(10)), endedAt));
+
+        Instant due = endedAt.plus(delay);
+        if (delay.compareTo(Duration.ofMinutes(1)) >= 0) {
+            assertTrue(DemoRestockService.plan(List.of(ended), due.minus(Duration.ofMinutes(1))).isEmpty(), "too early");
+        }
+        assertEquals(1, DemoRestockService.plan(List.of(ended), due).size(), "listed again once the pause is over");
+
+        java.util.Set<Duration> delays = new java.util.HashSet<>();
+        for (int p = 1; p <= 40; p++) {
+            delays.add(DemoRestockService.restockDelay("p" + p));
+        }
+        assertTrue(delays.size() > 20, "products get different pauses: " + delays.size());
+    }
+
+    @Test
     void openOrPausedListingMeansNoRestock() {
         Listing expired = single(10, 1, ListingStatus.EXPIRED, WEEK_AGO, Duration.ofHours(30), 5);
         assertTrue(DemoRestockService.plan(

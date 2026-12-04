@@ -116,6 +116,10 @@ The repository contains a [Render Blueprint](../render.yaml): one free Docker we
 
 - **Create**: Render dashboard → *New* → *Blueprint* → select this repository. Render asks for the three secret
   values (`DB_URL`, `DB_USER`, `DB_PASSWORD`); the other variables come from `render.yaml`.
+- **A service created by hand** (*New* → *Web Service*) does not read `render.yaml`: add every variable listed there
+  under *Environment* (`APP_SECURE_COOKIES`, `APP_DEV_MODE`, `DB_POOL_SIZE`, `APP_DEMO_RESTOCK` on a demo, ...) and set
+  *Settings* → *Build & Deploy* → *Auto-Deploy* to **After CI Checks Pass**. Without `APP_SECURE_COOKIES=true` the
+  login cookie lacks the `Secure` flag.
 - **`DB_URL` for TiDB Cloud** (TLS with certificate and host-name verification; TiDB Cloud's certificate is signed
   by a public CA that the Java runtime already trusts, so no certificate file is needed):
   `jdbc:mysql://<host>:4000/sheshbazar?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&connectionTimeZone=UTC&characterEncoding=UTF-8`
@@ -137,7 +141,10 @@ The repository contains a [Render Blueprint](../render.yaml): one free Docker we
   original (at least a day, at most a week, within the food-type cap). Nothing is deleted or changed: each restock adds
   a batch (`DEMO-<yyMMddHHmm>`) and a listing, and ended listings stay as history. Products the seller deactivated,
   removed listings are never used as templates, and a paused listing counts as open (no restock). To stop a product
-  being restocked, the seller deactivates the product. The startup log says `Demo restock is ON` when it is enabled.
+  being restocked, the seller deactivates the product. The new deal gets the discount of the last ended deal of that
+  product that had one, saved through the seller discount form (so it appears in the discount history). Each product
+  waits its own fixed pause of up to 3 hours after its deal ends, so deals that ended together come back, and end
+  again, at different times. The startup log says `Demo restock is ON` when it is enabled.
 - **TiDB notes**: CHECK constraints are not enforced unless `tidb_enable_check_constraint` is on (the application
   validates the same rules); auto-increment ids are unique but may jump (e.g. 1, 2, 30001). Back up with `mysqldump`
   over TLS like any MySQL server.
