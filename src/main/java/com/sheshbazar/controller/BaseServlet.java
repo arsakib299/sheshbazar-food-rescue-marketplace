@@ -118,6 +118,19 @@ public abstract class BaseServlet extends HttpServlet {
         req.getSession().setAttribute(FLASH, Flash.of(type, key, args));
     }
 
+    /** Absolute address of the site (https on Render, via RemoteIpValve), for links in e-mails. */
+    protected static String siteBase(HttpServletRequest req) {
+        int port = req.getServerPort();
+        return req.getScheme() + "://" + req.getServerName() + (port == 80 || port == 443 ? "" : ":" + port)
+                + req.getContextPath();
+    }
+
+    /** The reader's language for e-mails: Bangla when the site is shown in Bangla, otherwise English. */
+    protected static java.util.Locale mailLocale(HttpServletRequest req) {
+        Object lang = req.getSession().getAttribute(com.sheshbazar.filter.ViewContextFilter.LANG);
+        return "bn".equals(lang) ? java.util.Locale.forLanguageTag("bn") : java.util.Locale.ENGLISH;
+    }
+
     /** Re-shows a form with inline errors and the values the user typed. */
     protected void renderInvalid(HttpServletRequest req, HttpServletResponse resp, String view, ValidationException e,
                                  Map<String, String> values) throws ServletException, IOException {

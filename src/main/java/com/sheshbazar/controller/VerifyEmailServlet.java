@@ -73,9 +73,7 @@ public class VerifyEmailServlet extends BaseServlet {
         if (seller.getStatus() != SellerStatus.PENDING || seller.getShop() == null) {
             return;
         }
-        String base = req.getScheme() + "://" + req.getServerName()
-                + (req.getServerPort() == 80 || req.getServerPort() == 443 ? "" : ":" + req.getServerPort())
-                + req.getContextPath();
+        String base = siteBase(req);
         String token = app().actionTokens().create(SellerApprovalServlet.ACTION, sellerId, SellerApprovalServlet.VALID_FOR);
         app().adminAlertService().sellerReadyForApproval(seller,
                 base + "/seller-approval?t=" + token, base + "/admin/seller?id=" + sellerId);

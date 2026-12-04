@@ -37,12 +37,21 @@ public class CustomerOrderServlet extends BaseServlet {
                 app().orderService().cancel(customerId, orderId);
                 flash(req, "success", "flash.orderCancelled");
             } else {
-                app().orderService().pay(customerId, orderId, enumParam(req, "payment", PaymentType.class));
+                Order order = app().orderService().pay(customerId, orderId, enumParam(req, "payment", PaymentType.class));
                 flash(req, "success", "flash.orderConfirmed");
+                mailOrder(req, order);
             }
         } catch (BusinessException e) {
             flash(req, "danger", e.getMessageKey(), e.getArgs());
         }
         redirect(req, resp, back);
+    }
+
+    /** Pickup code to the customer and the new order to the seller by e-mail (in the background). */
+    private void mailOrder(HttpServletRequest req, Order order) {
+        String base = siteBase(req);
+        long sellerId = app().shopService().shopById(order.getShopId()).getSellerId();
+        app().orderMailer().orderConfirmed(order, app().authService().emailOf(order.getCustomerId()), mailLocale(req),
+                base + "/customer/order?id=" + order.getId(), app().authService().emailOf(sellerId), base + "/seller/orders");
     }
 }
