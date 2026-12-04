@@ -116,6 +116,18 @@ public final class AppConfig {
         return get("BREVO_API_KEY", "mail.brevoApiKey", "");
     }
 
+    /** Where admin alerts (e.g. a new seller to approve) are e-mailed; defaults to the site's own sender address. */
+    public String adminNotifyEmail() {
+        String explicit = get("ADMIN_NOTIFY_EMAIL", "app.adminNotifyEmail", "");
+        return explicit.isEmpty() ? mailFrom() : explicit;
+    }
+
+    /** Signs e-mail action links; when APP_SECRET is not set, a key derived from the database password is used. */
+    public String actionSecret() {
+        String explicit = get("APP_SECRET", "app.secret", "");
+        return explicit.isEmpty() ? "db:" + dbPassword() : explicit;
+    }
+
     /** Gmail API (OAuth client of a Google Cloud project, refresh token for the gmail.send scope); all three or none. */
     public String gmailClientId() {
         return get("GMAIL_CLIENT_ID", "mail.gmailClientId", "");

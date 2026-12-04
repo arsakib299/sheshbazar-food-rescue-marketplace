@@ -1,6 +1,8 @@
 package com.sheshbazar.controller;
 
 import com.sheshbazar.filter.ViewContextFilter;
+import com.sheshbazar.model.Seller;
+import com.sheshbazar.model.SellerStatus;
 import com.sheshbazar.model.SessionUser;
 import com.sheshbazar.service.OtpService;
 import jakarta.servlet.ServletException;
@@ -52,6 +54,9 @@ public class VerifyEmailServlet extends BaseServlet {
         if (app().otpService().verify(user.getId(), req.getParameter("code"))) {
             app().authService().markEmailVerified(user.getId());
             req.getSession().setAttribute(SESSION_USER, user.withEmailVerified());
+            if (user.isSeller()) {
+                alertAdminIfPending(req, user.getId());
+            }
             flash(req, "success", "flash.emailVerified");
             redirect(req, resp, user.getHomePath());
             return;
@@ -60,6 +65,20 @@ public class VerifyEmailServlet extends BaseServlet {
         req.setAttribute("codeError", true);
         resp.setStatus(422);
         render(req, resp, "auth/verify-email");
+    }
+
+    /** A pending seller just became approvable: e-mail the admin the details and a signed approve link. */
+    private void alertAdminIfPending(HttpServletRequest req, long sellerId) {
+        Seller seller = app().sellerAdminService().detail(sellerId).seller();
+        if (seller.getStatus() != SellerStatus.PENDING || seller.getShop() == null) {
+            return;
+        }
+        String base = req.getScheme() + "://" + req.getServerName()
+                + (req.getServerPort() == 80 || req.getServerPort() == 443 ? "" : ":" + req.getServerPort())
+                + req.getContextPath();
+        String token = app().actionTokens().create(SellerApprovalServlet.ACTION, sellerId, SellerApprovalServlet.VALID_FOR);
+        app().adminAlertService().sellerReadyForApproval(seller,
+                base + "/seller-approval?t=" + token, base + "/admin/seller?id=" + sellerId);
     }
 
     private static Locale locale(HttpServletRequest req) {

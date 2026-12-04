@@ -36,6 +36,7 @@ import com.sheshbazar.service.CartService;
 import com.sheshbazar.service.CatalogService;
 import com.sheshbazar.service.CustomerAccountService;
 import com.sheshbazar.service.DemoClockService;
+import com.sheshbazar.service.AdminAlertService;
 import com.sheshbazar.service.DemoRestockService;
 import com.sheshbazar.service.GeoService;
 import com.sheshbazar.service.DiscountService;
@@ -63,6 +64,7 @@ import com.sheshbazar.service.notification.GmailApiEmailSender;
 import com.sheshbazar.service.notification.InAppNotifier;
 import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.strategy.DiscountEngine;
+import com.sheshbazar.util.ActionTokens;
 import com.sheshbazar.util.DemoClock;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -92,6 +94,8 @@ public final class AppContext implements AutoCloseable {
     private final SettingsService settingsService;
     private final AuthService authService;
     private final OtpService otpService;
+    private final AdminAlertService adminAlertService;
+    private final ActionTokens actionTokens;
     private final LocationService locationService;
     private final SellerAdminService sellerAdminService;
     private final ShopService shopService;
@@ -153,6 +157,8 @@ public final class AppContext implements AutoCloseable {
             LOG.info("No e-mail provider (GMAIL_* or BREVO_API_KEY, and MAIL_FROM): verification codes go to in-app notifications");
         }
         this.otpService = new OtpService(notifier, email, clock, config.devMode());
+        this.adminAlertService = new AdminAlertService(email, config.adminNotifyEmail());
+        this.actionTokens = new ActionTokens(ActionTokens.keyFrom(config.actionSecret()), Clock.systemUTC());
         this.locationService = new LocationService(zones, savedLocations);
         this.sellerAdminService = new SellerAdminService(users, shops, audit, notifier, tx, clock);
         this.shopService = new ShopService(users, shops, zones, new JdbcShopImageRepository(tx), notifier, tx, clock);
@@ -273,6 +279,14 @@ public final class AppContext implements AutoCloseable {
 
     public OtpService otpService() {
         return otpService;
+    }
+
+    public AdminAlertService adminAlertService() {
+        return adminAlertService;
+    }
+
+    public ActionTokens actionTokens() {
+        return actionTokens;
     }
 
     public LocationService locationService() {

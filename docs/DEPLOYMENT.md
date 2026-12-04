@@ -34,6 +34,8 @@ contains no credentials.
 | `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` | `mail.gmail*` | Gmail API: OAuth client of a Google Cloud project and a refresh token for the `gmail.send` scope (send only). Preferred over Brevo when set. Secrets: environment only |
 | `BREVO_API_KEY` | `mail.brevoApiKey` | API key from Brevo (free plan: 300 e-mails a day) for e-mail verification codes. Secret: environment only |
 | `MAIL_FROM` / `MAIL_FROM_NAME` | `mail.from` / `mail.fromName` | the Gmail account (Gmail API) or the sender address verified in Brevo (*Senders*); name defaults to SheshBazar. Without key and sender, codes go to the in-app notifications |
+| `ADMIN_NOTIFY_EMAIL` | `app.adminNotifyEmail` | where admin alerts go (default: `MAIL_FROM`). When a new seller verifies their e-mail, the admin gets the details and a signed **Approve** link (works 7 days; the page still asks for a button press, so mail scanners cannot approve) |
+| `APP_SECRET` | `app.secret` | optional key for signed e-mail links; without it a key derived from `DB_PASSWORD` is used (changing either makes old links invalid) |
 | `APP_DEMO_RESTOCK` | `app.demoRestock` | **`false`** for a real marketplace (default). `true` only on a public demo: ended demo deals are listed again (see section 5) |
 
 On a Windows Tomcat service the variables are set with Procrun, for example

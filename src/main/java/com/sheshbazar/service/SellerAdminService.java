@@ -82,6 +82,16 @@ public class SellerAdminService {
         });
     }
 
+    /**
+     * Approval from the signed link in the admin's e-mail: the same checks as the admin panel (pending, e-mail
+     * verified), recorded in the audit log under the first active admin with a note saying where it came from.
+     */
+    public void approveFromEmailLink(long sellerId) {
+        long adminId = users.findAdminIds().stream().findFirst()
+                .orElseThrow(() -> new BusinessException("error.notFound"));
+        decide(adminId, sellerId, SellerDecision.APPROVE, "Approved from the e-mail link");
+    }
+
     private Seller loadSeller(long sellerId) {
         return users.findById(sellerId)
                 .filter(Seller.class::isInstance)
