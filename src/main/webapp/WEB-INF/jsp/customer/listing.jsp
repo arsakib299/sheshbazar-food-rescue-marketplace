@@ -16,7 +16,8 @@
             <figure class="mb-0">
                 <div class="deal-card">
                     <div class="deal-media has-photo">
-                        <img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="<c:out value='${l.title}'/>">
+                        <img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}&amp;w=800" srcset="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}&amp;w=480 480w, ${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}&amp;w=800 800w, ${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion} 1200w"
+                             sizes="(min-width: 992px) 600px, 100vw" alt="<c:out value='${l.title}'/>">
                         <c:if test="${l.discountPercent > 0}"><span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span></c:if>
                     </div>
                 </div>

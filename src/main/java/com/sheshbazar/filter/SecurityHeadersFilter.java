@@ -53,6 +53,11 @@ public class SecurityHeadersFilter extends HttpFilter {
         String path = req.getRequestURI().substring(req.getContextPath().length());
         if (!path.startsWith("/assets/")) {
             resp.setHeader("Cache-Control", "no-store");
+        } else if (req.getParameter("v") != null) {
+            // Pages link CSS/JS as ?v=<build>, so a new release gets a new URL: browsers may keep these a year.
+            resp.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else {
+            resp.setHeader("Cache-Control", "public, max-age=86400");
         }
         chain.doFilter(req, resp);
     }

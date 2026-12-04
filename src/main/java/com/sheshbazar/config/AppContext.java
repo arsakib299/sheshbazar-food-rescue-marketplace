@@ -67,6 +67,7 @@ import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.strategy.DiscountEngine;
 import com.sheshbazar.util.ActionTokens;
 import com.sheshbazar.util.DemoClock;
+import com.sheshbazar.util.ThumbnailCache;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.servlet.ServletContext;
@@ -97,6 +98,7 @@ public final class AppContext implements AutoCloseable {
     private final OtpService otpService;
     private final AdminAlertService adminAlertService;
     private final PasswordResetService passwordResetService;
+    private final ThumbnailCache thumbnails = new ThumbnailCache(300);
     private final ActionTokens actionTokens;
     private final LocationService locationService;
     private final SellerAdminService sellerAdminService;
@@ -290,6 +292,10 @@ public final class AppContext implements AutoCloseable {
 
     public PasswordResetService passwordResetService() {
         return passwordResetService;
+    }
+
+    public ThumbnailCache thumbnails() {
+        return thumbnails;
     }
 
     public ActionTokens actionTokens() {

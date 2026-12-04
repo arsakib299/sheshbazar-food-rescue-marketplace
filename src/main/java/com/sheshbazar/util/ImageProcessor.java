@@ -118,6 +118,41 @@ public final class ImageProcessor {
         }
     }
 
+    /**
+     * A smaller copy of a stored picture for display (deal cards need about 480 px, not the stored 1200 px).
+     * Pictures already that small are returned unchanged; photos become JPEG, pictures with transparency stay PNG.
+     */
+    public static Result thumbnail(byte[] stored, String contentType, int maxWidth) {
+        try {
+            BufferedImage src = ImageIO.read(new ByteArrayInputStream(stored));
+            if (src == null || src.getWidth() <= maxWidth) {
+                return new Result(stored, contentType, src == null ? 0 : src.getWidth(), src == null ? 0 : src.getHeight());
+            }
+            int maxHeight = (int) Math.round(maxWidth * (double) src.getHeight() / src.getWidth()) + 1;
+            BufferedImage small = resize(src, new ImageTarget() {
+                @Override
+                public int getMaxWidth() {
+                    return maxWidth;
+                }
+
+                @Override
+                public int getMaxHeight() {
+                    return maxHeight;
+                }
+
+                @Override
+                public boolean isSquareCrop() {
+                    return false;
+                }
+            });
+            boolean alpha = small.getColorModel().hasAlpha();
+            return new Result(alpha ? writePng(small) : writeJpeg(small), alpha ? "image/png" : "image/jpeg",
+                    small.getWidth(), small.getHeight());
+        } catch (IOException e) {
+            return new Result(stored, contentType, 0, 0);
+        }
+    }
+
     static BufferedImage resize(BufferedImage src, ImageTarget kind) {
         int sx = 0;
         int sy = 0;

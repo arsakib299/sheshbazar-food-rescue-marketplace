@@ -13,7 +13,8 @@
     <c:set var="boxArt" value="${not media and l.rescueBox and not lowData}"/>
     <c:if test="${media}">
         <div class="deal-media has-photo">
-            <img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}" alt="" loading="lazy" decoding="async">
+            <img src="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}&amp;w=480" srcset="${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}&amp;w=480 480w, ${ctx}/media/product?id=${l.imageProductId}&amp;v=${l.imageVersion}&amp;w=800 800w"
+                 sizes="(min-width: 992px) 300px, (min-width: 576px) 50vw, 100vw" alt="" loading="lazy" decoding="async">
             <c:if test="${l.discountPercent > 0}">
                 <span class="deal-badge"><fmt:message key="deal.off"><fmt:param value="${l.discountPercent}"/></fmt:message></span>
             </c:if>
