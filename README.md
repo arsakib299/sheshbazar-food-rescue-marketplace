@@ -15,7 +15,7 @@ A batch-aware food rescue and discount marketplace for Bangladesh, built with ob
 
 SheshBazar ("shesh" means "last" in Bangla) helps shops sell food that is close to its expiry date instead of throwing it away.
 Sellers list individual **batches** with real expiry times, the system **suggests a discount** as time runs out, and the seller decides.
-Customers nearby order the food, pay in cash at pickup or with a simulated online payment, and collect it with a **6-digit pickup code**.
+Customers nearby order the food, pay in cash at pickup, and collect it with a **6-digit pickup code**.
 
 > A solo university Java OOP course project: plain Jakarta Servlets, JSP and JDBC, with no Spring, no JPA/Hibernate and no front-end framework.
 
@@ -78,15 +78,14 @@ site sleeps, so the first visit can take up to a minute to load.
 - Filters (category, single item or Rescue Box, distance 1 / 3 / 5 / 10 km) and sorting (nearest, highest discount, expiring soonest).
 - Location by pickup zone, popular places, saved places (Home, University, Office) or an interactive **OpenStreetMap** map with place search, draggable pin and "use my location".
 - Deal page with live countdown, regular and discounted price, pickup window (both dates when it crosses midnight) and shop address.
-- Cart → **Review your order** → 15-minute stock hold → **Cash on Pickup** or simulated online payment → pickup code.
-- **Cancel order** until the pickup window starts; stock goes back exactly once and online payments are marked refunded.
+- Cart → **Review your order** → 15-minute stock hold → **Cash on Pickup** → pickup code (also e-mailed).
+- **Cancel order** until the pickup window starts; stock goes back exactly once.
 - Order history, **Your Impact** tracker (money saved, items saved, completed orders) and reports about unsafe food or wrong expiry.
 
 **Sellers**
-- Registration with e-mail verification (a one-time 6-digit code); publishing unlocks after admin approval. The admin is e-mailed when a new seller is ready and can approve from the e-mail (signed link, confirmed with a button).
-- **Platform commission** (default 10%, admin-configurable 0-30%): taken from the seller's share when an order is completed and fixed on the order. Customers pay the shop, so each seller pays the month's commission to the platform at the end of the month (bKash, cash or bank, as agreed with the admin). Sellers see their monthly Earnings and the commission due; the admin Revenue page shows commission today / this month / all time, what each shop still owes, and a Mark paid button (with a note such as a bKash TrxID) that notifies the seller and is audit-logged.
-- Order e-mails: the customer gets the pickup code, shop address, pickup time and items (in their language; the code also stays in the app), the seller gets the new order without the code.
-- Forgot password for customers and sellers (never for the admin): a one-time code is e-mailed, then the code and a new password set it (the page never reveals who has an account; a new code at most once a minute).
+- Registration with e-mail verification; publishing unlocks after admin approval.
+- **Earnings**: monthly sales, the platform commission (default 10%) and the commission to pay SheshBazar at the end of the month.
+- New-order e-mails (without the pickup code, which the customer shows at pickup).
 - Products with many batches, each with its own quantity and expiry; expired batches disappear automatically.
 - Expiry alerts (3 days, 1 day, 12 h, 6 h), sent once per batch and threshold.
 - **Hybrid discounts**: the system suggests, the seller accepts, adjusts, rejects or sets a custom percentage or amount; the minimum price is never crossed.
@@ -94,11 +93,12 @@ site sleeps, so the first visit can take up to a minute to load.
 - **My Shop**: logo and cover photo, opening hours, map preview, profile and password change, notifications. Optional **product photos**.
 
 **Admins** (separate login URL)
-- Seller verification (approve, reject, request information, suspend, reinstate), all recorded in an audit log.
-- Listing moderation (three customer reports pause a listing), customer management, order monitoring and platform metrics.
+- Seller verification (approve, reject, request information, suspend, reinstate), all recorded in an audit log. A new seller ready for approval is e-mailed to the admin and can be approved from the e-mail.
+- Listing moderation (three customer reports pause a listing), customer management, order monitoring (cancel an open order with a reason) and platform metrics.
+- **Revenue**: commission rate, commission today / this month / all time, what each shop still owes and "Mark paid" when a shop settles.
 - **Demo clock**: fast-forward application time to show expiry, alerts and hold release live.
 
-**Everywhere**: English and Bangla, mobile-first layout (tested at 360 px), low-data mode, accessible markup and friendly empty and error states.
+**Everywhere**: forgot password by e-mailed code (customers and sellers), English and Bangla, mobile-first layout (tested at 360 px), low-data mode, accessible markup and friendly empty and error states.
 
 ---
 
@@ -267,7 +267,7 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 
 **Limitations**
 - No SMS gateway (SMS costs money): accounts are verified by e-mail instead. Without an e-mail provider configured, or if sending fails, the code goes to the in-app notifications.
-- Online payment is simulated.
+- No online payment yet: customers pay cash at pickup, and sellers settle the commission with the admin.
 - One photo per product; product name and prices cannot be edited after creation.
 - Shop opening hours are one daily range and informational only.
 - Distance is straight-line (Haversine), not road distance.
