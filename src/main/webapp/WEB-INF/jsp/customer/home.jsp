@@ -72,7 +72,10 @@
                 <c:forEach items="${home.popularStores}" var="s">
                     <div class="col">
                         <a class="sb-card sb-card-body d-block text-decoration-none h-100 text-center" href="${ctx}/shop?id=${s.id}">
-                            <div class="store-icon mx-auto mb-2"><i class="bi bi-shop" aria-hidden="true"></i></div>
+                            <c:choose>
+                                <c:when test="${s.hasLogo and not lowData}"><img class="store-logo mx-auto mb-2" src="${ctx}/media/shop?id=${s.id}&amp;kind=logo&amp;v=${s.logoVersion}" alt="" width="56" height="56" loading="lazy" decoding="async"></c:when>
+                                <c:otherwise><div class="store-icon mx-auto mb-2"><i class="bi bi-shop" aria-hidden="true"></i></div></c:otherwise>
+                            </c:choose>
                             <div class="fw-semibold text-body small"><c:out value="${s.name}"/>
                                 <i class="bi bi-patch-check-fill verified" aria-hidden="true"></i></div>
                             <div class="small text-muted"><c:out value="${s.zoneName}"/></div>
