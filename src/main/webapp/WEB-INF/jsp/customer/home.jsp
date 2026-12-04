@@ -56,7 +56,8 @@
                     <t:dealSection id="nearby-h" title="home.nearby" icon="geo-alt" items="${home.nearby}" more="/deals?sort=NEAREST&radius=5" emptyKey="home.nearbyEmpty"/>
                 </c:otherwise>
             </c:choose>
-            <t:dealSection id="expiring-h" title="home.expiringSoon" icon="hourglass-split" items="${home.expiringSoon}" more="/deals?sort=EXPIRING" emptyKey="home.expiringEmpty"/>
+            <fmt:message key="home.expiringWithin" var="expiringNote"><fmt:param value="${home.expiringHours}"/></fmt:message>
+            <t:dealSection id="expiring-h" title="home.expiringSoon" icon="hourglass-split" items="${home.expiringSoon}" more="/deals?sort=EXPIRING" emptyKey="home.expiringEmpty" note="${expiringNote}"/>
             <t:dealSection id="flash-h" title="home.flash" icon="lightning-charge" items="${home.flashDeals}" more="/deals?sort=DISCOUNT" emptyKey="home.flashEmpty"/>
             <c:if test="${not empty home.rescueBoxes}">
                 <t:dealSection id="box-h" title="home.boxes" icon="gift" items="${home.rescueBoxes}" more="/deals?type=RESCUE_BOX"/>

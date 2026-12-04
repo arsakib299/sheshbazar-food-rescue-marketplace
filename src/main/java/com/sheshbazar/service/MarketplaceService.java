@@ -14,6 +14,7 @@ import com.sheshbazar.repository.ShopRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +27,9 @@ import java.util.stream.Stream;
 public class MarketplaceService {
     private static final int HOME_SECTION_SIZE = 4;
     private static final double NEARBY_KM = 5;
-    private static final Duration EXPIRING_SOON = Duration.ofHours(6);
+    /** "Expiring soon" first looks 6 hours ahead; if nothing ends that soon it widens, at most to 48 hours. */
+    static final int EXPIRING_SOON_HOURS = 6;
+    static final int EXPIRING_MAX_HOURS = 48;
     private static final int FLASH_PERCENT = 40;
 
     private final ListingRepository listings;
@@ -97,15 +100,36 @@ public class MarketplaceService {
         List<Listing> nearby = origin == null ? List.of() : all.stream()
                 .filter(l -> l.getDistanceKm() <= NEARBY_KM)
                 .sorted(SortOption.NEAREST.comparator()).limit(HOME_SECTION_SIZE).toList();
-        List<Listing> expiring = all.stream()
-                .filter(l -> l.remainingAt(now).compareTo(EXPIRING_SOON) <= 0)
+        int expiringHours = expiringWindowHours(all, now);
+        List<Listing> expiring = expiringHours == 0 ? List.of() : all.stream()
+                .filter(l -> l.remainingAt(now).compareTo(Duration.ofHours(expiringHours)) <= 0)
+                .sorted(Comparator.comparing((Listing l) -> l.remainingAt(now)))
                 .limit(HOME_SECTION_SIZE).toList();
         List<Listing> flash = all.stream()
                 .filter(l -> l.getDiscountPercent() >= FLASH_PERCENT)
                 .sorted(SortOption.DISCOUNT.comparator()).limit(HOME_SECTION_SIZE).toList();
         List<Listing> boxes = all.stream().filter(l -> l.getType() == ListingType.RESCUE_BOX)
                 .limit(HOME_SECTION_SIZE).toList();
-        return new Home(nearby, expiring, flash, boxes, shops.findPopular(6), all.size());
+        return new Home(nearby, expiring, expiringHours, flash, boxes, shops.findPopular(6), all.size());
+    }
+
+    /**
+     * How far ahead "Expiring soon" looks, in whole hours: 6 when something ends within 6 hours; otherwise just far
+     * enough to take in the next few deals to end (7, 8, ... hours), but never more than 48. 0 = nothing ends within 48.
+     */
+    static int expiringWindowHours(List<Listing> deals, Instant now) {
+        List<Duration> soonest = deals.stream().map(l -> l.remainingAt(now))
+                .filter(d -> d.compareTo(Duration.ofHours(EXPIRING_MAX_HOURS)) <= 0)
+                .sorted().limit(HOME_SECTION_SIZE).toList();
+        if (soonest.isEmpty()) {
+            return 0;
+        }
+        if (soonest.get(0).compareTo(Duration.ofHours(EXPIRING_SOON_HOURS)) <= 0) {
+            return EXPIRING_SOON_HOURS;
+        }
+        Duration last = soonest.get(soonest.size() - 1);
+        long hours = last.toHours() + (last.equals(Duration.ofHours(last.toHours())) ? 0 : 1);
+        return (int) Math.min(EXPIRING_MAX_HOURS, Math.max(EXPIRING_SOON_HOURS, hours));
     }
 
     /** A listing for its detail page, whether or not it is still available (the page explains why). */
@@ -132,8 +156,12 @@ public class MarketplaceService {
     }
 
     /** Home page sections. */
-    public record Home(List<Listing> nearby, List<Listing> expiringSoon, List<Listing> flashDeals,
+    public record Home(List<Listing> nearby, List<Listing> expiringSoon, int expiringHours, List<Listing> flashDeals,
                        List<Listing> rescueBoxes, List<Shop> popularStores, int totalAvailable) {
+        public int getExpiringHours() {
+            return expiringHours;
+        }
+
         public List<Listing> getNearby() {
             return nearby;
         }

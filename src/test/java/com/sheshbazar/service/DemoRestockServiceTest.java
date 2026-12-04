@@ -10,9 +10,13 @@ import com.sheshbazar.model.PickupWindow;
 import com.sheshbazar.model.ProductCategory;
 import com.sheshbazar.model.RescueBoxListing;
 import com.sheshbazar.model.SingleItemListing;
+import com.sheshbazar.model.DiscountType;
+import com.sheshbazar.strategy.FixedAmountDiscount;
+import com.sheshbazar.strategy.PercentageDiscount;
 import com.sheshbazar.util.TimeUtil;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -75,6 +79,39 @@ class DemoRestockServiceTest {
         assertEquals(TimeUtil.toLocalInput(NOW.plus(Duration.ofHours(30))), f.get("expiryAt"));
         assertEquals(TimeUtil.toLocalInput(NOW), f.get("pickupStart"));
         assertEquals(f.get("expiryAt"), f.get("pickupEnd"), "pickup runs until expiry, never after it");
+    }
+
+    @Test
+    void theEndedDealsDiscountIsCarriedOver() {
+        SingleItemListing pct = single(10, 1, ListingStatus.EXPIRED, WEEK_AGO, Duration.ofHours(30), 5);
+        pct.applyDiscount(new PercentageDiscount(35));
+        SingleItemListing fixed = single(11, 2, ListingStatus.EXPIRED, WEEK_AGO, Duration.ofHours(30), 5);
+        fixed.applyDiscount(new FixedAmountDiscount(Money.of("20.00")));
+        SingleItemListing none = single(12, 3, ListingStatus.EXPIRED, WEEK_AGO, Duration.ofHours(30), 5);
+
+        Map<Long, DemoRestockService.SinglePlan> byTemplate = new java.util.HashMap<>();
+        for (DemoRestockService.Plan p : DemoRestockService.plan(List.of(pct, fixed, none), NOW)) {
+            byTemplate.put(p.templateId(), (DemoRestockService.SinglePlan) p);
+        }
+        assertEquals(DiscountType.PERCENT, byTemplate.get(10L).discountType());
+        assertEquals(0, new BigDecimal("35").compareTo(byTemplate.get(10L).discountValue()));
+        assertEquals(DiscountType.FIXED, byTemplate.get(11L).discountType());
+        assertEquals(0, new BigDecimal("20").compareTo(byTemplate.get(11L).discountValue()));
+        assertEquals(DiscountType.NONE, byTemplate.get(12L).discountType());
+    }
+
+    @Test
+    void anEarlierDiscountIsUsedWhenTheLastRestockHadNone() {
+        SingleItemListing original = single(10, 1, ListingStatus.EXPIRED, WEEK_AGO, Duration.ofHours(30), 5);
+        original.applyDiscount(new PercentageDiscount(40));
+        SingleItemListing restockWithout = single(20, 1, ListingStatus.EXPIRED, WEEK_AGO.plus(Duration.ofDays(3)),
+                Duration.ofHours(30), 5);
+
+        DemoRestockService.SinglePlan p = (DemoRestockService.SinglePlan) DemoRestockService.plan(
+                List.of(original, restockWithout), NOW).get(0);
+        assertEquals(20, p.templateId(), "the newest ended deal is still the template");
+        assertEquals(DiscountType.PERCENT, p.discountType());
+        assertEquals(0, new BigDecimal("40").compareTo(p.discountValue()));
     }
 
     @Test

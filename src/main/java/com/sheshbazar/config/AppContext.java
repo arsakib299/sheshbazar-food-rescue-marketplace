@@ -168,8 +168,8 @@ public final class AppContext implements AutoCloseable {
                 new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds)));
         if (config.demoRestock()) {
             // Runs after the expiry scan, so deals that just ended are already marked EXPIRED.
-            DemoRestockService demoRestock = new DemoRestockService(users, listings, products, listingService, clock,
-                    Duration.ofMinutes(10));
+            DemoRestockService demoRestock = new DemoRestockService(users, listings, products, listingService,
+                    discountService, clock, Duration.ofMinutes(10));
             jobList.add(new BackgroundJobs.NamedJob("demo-restock", demoRestock::runIfDue));
             LOG.info("Demo restock is ON (APP_DEMO_RESTOCK=true): ended demo deals are listed again");
         }

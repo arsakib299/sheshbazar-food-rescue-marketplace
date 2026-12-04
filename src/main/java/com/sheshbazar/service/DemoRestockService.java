@@ -1,6 +1,7 @@
 package com.sheshbazar.service;
 
 import com.sheshbazar.model.Batch;
+import com.sheshbazar.model.DiscountType;
 import com.sheshbazar.model.Listing;
 import com.sheshbazar.model.ListingStatus;
 import com.sheshbazar.model.Product;
@@ -11,8 +12,10 @@ import com.sheshbazar.model.SingleItemListing;
 import com.sheshbazar.repository.ListingRepository;
 import com.sheshbazar.repository.ProductRepository;
 import com.sheshbazar.repository.UserRepository;
+import com.sheshbazar.strategy.DiscountStrategy;
 import com.sheshbazar.util.TimeUtil;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -54,16 +57,19 @@ public class DemoRestockService {
     private final ListingRepository listings;
     private final ProductRepository products;
     private final ListingService listingService;
+    private final DiscountService discountService;
     private final Clock clock;
     private final Duration minimumGap;
     private Instant lastRun;
 
     public DemoRestockService(UserRepository users, ListingRepository listings, ProductRepository products,
-                              ListingService listingService, Clock clock, Duration minimumGap) {
+                              ListingService listingService, DiscountService discountService, Clock clock,
+                              Duration minimumGap) {
         this.users = users;
         this.listings = listings;
         this.products = products;
         this.listingService = listingService;
+        this.discountService = discountService;
         this.clock = clock;
         this.minimumGap = minimumGap;
     }
@@ -93,7 +99,8 @@ public class DemoRestockService {
                         if (!active) {
                             continue;
                         }
-                        listingService.relist(seller.getId(), single.templateId(), single.form());
+                        SingleItemListing copy = listingService.relist(seller.getId(), single.templateId(), single.form());
+                        applyDiscount(seller.getId(), copy.getId(), single);
                     } else {
                         listingService.createRescueBox(seller.getId(), plan.form());
                     }
@@ -110,12 +117,35 @@ public class DemoRestockService {
         return created;
     }
 
+    /**
+     * Gives the new deal the same discount the ended one had, through the normal seller discount form (so it is
+     * validated and kept in the discount history). A discount that fails only leaves the deal at full price.
+     */
+    private void applyDiscount(long sellerId, long listingId, SinglePlan plan) {
+        if (plan.discountType() == null || plan.discountType() == DiscountType.NONE || plan.discountValue() == null) {
+            return;
+        }
+        try {
+            if (plan.discountType() == DiscountType.PERCENT) {
+                discountService.decide(sellerId, listingId, DiscountService.Mode.PERCENT,
+                        String.valueOf(plan.discountValue().intValue()), null);
+            } else {
+                discountService.decide(sellerId, listingId, DiscountService.Mode.FIXED,
+                        null, plan.discountValue().toPlainString());
+            }
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "Demo restock kept full price on listing " + listingId + ": " + e.getMessage());
+        }
+    }
+
     /** What to list again for one shop, decided from its listings only (no database access, so it is unit-tested). */
     static List<Plan> plan(List<Listing> shopListings, Instant now) {
         Set<Long> openProducts = new HashSet<>();
         Set<String> openBoxes = new HashSet<>();
         Map<Long, SingleItemListing> lastEndedSingle = new LinkedHashMap<>();
         Map<String, RescueBoxListing> lastEndedBox = new LinkedHashMap<>();
+        // Restocks made before discounts were carried over have none; the last ended deal that had one still counts.
+        Map<Long, SingleItemListing> lastDiscounted = new HashMap<>();
         Comparator<Listing> byCreated = Comparator.comparing(Listing::getCreatedAt,
                 Comparator.nullsFirst(Comparator.naturalOrder()));
 
@@ -126,6 +156,9 @@ public class DemoRestockService {
                     openProducts.add(s.getProductId());
                 } else if (s.getStatus() == ListingStatus.EXPIRED && s.getBatch() != null) {
                     lastEndedSingle.merge(s.getProductId(), s, (a, b) -> byCreated.compare(a, b) >= 0 ? a : b);
+                    if (hasDiscount(s)) {
+                        lastDiscounted.merge(s.getProductId(), s, (a, b) -> byCreated.compare(a, b) >= 0 ? a : b);
+                    }
                 }
             } else if (l instanceof RescueBoxListing box) {
                 String key = boxKey(box);
@@ -149,7 +182,11 @@ public class DemoRestockService {
                 form.put("expiryAt", TimeUtil.toLocalInput(expiry));
                 form.put("pickupStart", TimeUtil.toLocalInput(now));
                 form.put("pickupEnd", TimeUtil.toLocalInput(expiry));
-                plans.add(new SinglePlan(template.getId(), productId, Map.copyOf(form)));
+                SingleItemListing source = hasDiscount(template) ? template
+                        : lastDiscounted.getOrDefault(productId, template);
+                DiscountStrategy d = source.getDiscount();
+                plans.add(new SinglePlan(template.getId(), productId, Map.copyOf(form),
+                        d == null ? DiscountType.NONE : d.getType(), d == null ? null : d.getValue()));
             }
         });
         lastEndedBox.forEach((key, template) -> {
@@ -185,6 +222,10 @@ public class DemoRestockService {
         return d.truncatedTo(ChronoUnit.MINUTES);
     }
 
+    private static boolean hasDiscount(SingleItemListing l) {
+        return l.getDiscount() != null && l.getDiscount().getType() != DiscountType.NONE;
+    }
+
     private static String boxKey(RescueBoxListing box) {
         return box.getTitle() == null ? "" : box.getTitle().trim().toLowerCase(Locale.ROOT);
     }
@@ -196,7 +237,8 @@ public class DemoRestockService {
         Map<String, String> form();
     }
 
-    record SinglePlan(long templateId, long productId, Map<String, String> form) implements Plan {
+    record SinglePlan(long templateId, long productId, Map<String, String> form, DiscountType discountType,
+                      BigDecimal discountValue) implements Plan {
     }
 
     record BoxPlan(long templateId, Map<String, String> form) implements Plan {
