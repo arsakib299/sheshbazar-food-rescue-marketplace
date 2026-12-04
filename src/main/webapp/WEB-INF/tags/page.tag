@@ -71,6 +71,7 @@
                 <i class="bi bi-reception-2" aria-hidden="true"></i>
                 <fmt:message key="${lowData ? 'lowdata.off' : 'lowdata.on'}"/>
             </button>
+            <a href="${ctx}/privacy"><fmt:message key="footer.privacy"/></a>
             <span><fmt:message key="footer.timezone"/></span>
         </div>
     </div>
