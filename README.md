@@ -84,7 +84,7 @@ site sleeps, so the first visit can take up to a minute to load.
 
 **Sellers**
 - Registration with e-mail verification (a one-time 6-digit code); publishing unlocks after admin approval. The admin is e-mailed when a new seller is ready and can approve from the e-mail (signed link, confirmed with a button).
-- **Platform commission** (default 10%, admin-configurable 0-30%): taken from the seller's share when an order is completed and fixed on the order. Sellers get a monthly Earnings statement; the admin Revenue page shows commission today / this month / all time and each shop's monthly settlement (online payments are paid out minus commission, commission on cash is owed by the seller).
+- **Platform commission** (default 10%, admin-configurable 0-30%): taken from the seller's share when an order is completed and fixed on the order. Customers pay the shop, so each seller pays the month's commission to the platform at the end of the month (bKash, cash or bank, as agreed with the admin). Sellers see their monthly Earnings and the commission due; the admin Revenue page shows commission today / this month / all time, what each shop still owes, and a Mark paid button (with a note such as a bKash TrxID) that notifies the seller and is audit-logged.
 - Order e-mails: the customer gets the pickup code, shop address, pickup time and items (in their language; the code also stays in the app), the seller gets the new order without the code.
 - Forgot password for customers and sellers (never for the admin): a one-time code is e-mailed, then the code and a new password set it (the page never reveals who has an account; a new code at most once a minute).
 - Products with many batches, each with its own quantity and expiry; expired batches disappear automatically.

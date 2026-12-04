@@ -8,6 +8,7 @@ import com.sheshbazar.repository.ListingRepository;
 import com.sheshbazar.repository.NotificationRepository;
 import com.sheshbazar.repository.OrderRepository;
 import com.sheshbazar.repository.ProductRepository;
+import com.sheshbazar.repository.jdbc.JdbcCommissionPaymentRepository;
 import com.sheshbazar.repository.jdbc.JdbcEarningsRepository;
 import com.sheshbazar.repository.jdbc.JdbcReportRepository;
 import com.sheshbazar.repository.SavedLocationRepository;
@@ -193,7 +194,8 @@ public final class AppContext implements AutoCloseable {
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
         this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock, orderService);
-        this.earningsService = new EarningsService(new JdbcEarningsRepository(tx), settingsService, shopService, audit, clock);
+        this.earningsService = new EarningsService(new JdbcEarningsRepository(tx), new JdbcCommissionPaymentRepository(tx),
+                settingsService, shopService, audit, notifier, clock);
 
         AlertService alertService = new AlertService(alertLog, expiryEvents);
         ExpiryScanService expiryScan = new ExpiryScanService(batches, listings, alertService, expiryEvents, tx, clock);
@@ -295,6 +297,11 @@ public final class AppContext implements AutoCloseable {
 
     public AdminAlertService adminAlertService() {
         return adminAlertService;
+    }
+
+    /** Where sellers contact the platform (e.g. to settle commission): the admin alert address. */
+    public String supportEmail() {
+        return config.adminNotifyEmail();
     }
 
     public OrderMailer orderMailer() {

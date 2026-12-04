@@ -277,6 +277,18 @@ CREATE TABLE audit_log (
     CONSTRAINT fk_audit_actor FOREIGN KEY (actor_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE commission_payments (
+    shop_id      BIGINT NOT NULL,
+    period       CHAR(7) NOT NULL,            -- yyyy-MM, Bangladesh time
+    amount       DECIMAL(10,2) NOT NULL,
+    paid_at      DATETIME(3) NOT NULL,
+    recorded_by  BIGINT NOT NULL,
+    note         VARCHAR(200) NULL,
+    PRIMARY KEY (shop_id, period),
+    CONSTRAINT fk_commission_payments_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+    CONSTRAINT fk_commission_payments_admin FOREIGN KEY (recorded_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
 CREATE TABLE settings (
     k  VARCHAR(60) PRIMARY KEY,
     v  VARCHAR(200) NOT NULL

@@ -45,9 +45,8 @@ public interface EarningsRepository {
         }
     }
 
-    /** Sums for one shop (or the whole platform) over a period, split by who collected the money. */
-    record Sums(long shopId, String shopName, long orders, Money gross, Money commission,
-                Money onlineCollected, Money onlineCommission, Money cashCollected, Money cashCommission) {
+    /** Sums for one shop (or the whole platform) over a period. */
+    record Sums(long shopId, String shopName, long orders, Money gross, Money commission) {
         public long getShopId() {
             return shopId;
         }

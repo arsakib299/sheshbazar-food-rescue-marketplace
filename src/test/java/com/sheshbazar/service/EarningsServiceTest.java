@@ -35,12 +35,24 @@ class EarningsServiceTest {
     void theMonthPickerNeverGoesIntoTheFuture() {
         // 4 December 20:00 UTC is already 5 December in Dhaka, still December.
         Clock clock = Clock.fixed(Instant.parse("2026-12-04T20:00:00Z"), ZoneOffset.UTC);
-        EarningsService s = new EarningsService(null, null, null, null, clock);
+        EarningsService s = new EarningsService(null, null, null, null, null, null, clock);
         assertEquals(YearMonth.of(2026, 12), s.month(null));
         assertEquals(YearMonth.of(2026, 11), s.month("2026-11"));
         assertEquals(YearMonth.of(2026, 12), s.month("2027-03"), "future months show the current month");
         assertEquals(YearMonth.of(2026, 12), s.month("not-a-month"));
         assertEquals(12, s.recentMonths().size());
         assertEquals(YearMonth.of(2026, 1), s.recentMonths().get(11));
+    }
+
+    @Test
+    void whatIsLeftAfterARecordedPaymentNeverGoesNegative() {
+        var due = com.sheshbazar.model.Money.of("90");
+        assertEquals(due, EarningsService.remaining(due, null));
+        var paid60 = new com.sheshbazar.repository.CommissionPaymentRepository.Payment(1, YearMonth.of(2026, 12),
+                com.sheshbazar.model.Money.of("60"), Instant.EPOCH, null);
+        assertEquals(com.sheshbazar.model.Money.of("30"), EarningsService.remaining(due, paid60));
+        var paid100 = new com.sheshbazar.repository.CommissionPaymentRepository.Payment(1, YearMonth.of(2026, 12),
+                com.sheshbazar.model.Money.of("100"), Instant.EPOCH, null);
+        assertEquals(com.sheshbazar.model.Money.ZERO, EarningsService.remaining(due, paid100));
     }
 }

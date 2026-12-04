@@ -31,20 +31,4 @@ class CommissionPolicyTest {
         assertEquals("30", new CommissionPolicy(new BigDecimal("30.00")).getPercent().toPlainString());
         assertEquals("10", new CommissionPolicy(new BigDecimal("10.0")).getPercent().toPlainString());
     }
-
-    @Test
-    void settlementNetsOnlinePayoutsAgainstCommissionOnCash() {
-        // Online: platform collected 500, keeps 50, owes the seller 450. Cash: seller collected 300, owes 30.
-        Settlement s = new Settlement(Money.of("500"), Money.of("50"), Money.of("300"), Money.of("30"));
-        assertEquals(Money.of("450"), s.getPayoutForOnline());
-        assertEquals(Settlement.Direction.PLATFORM_PAYS_SELLER, s.getDirection());
-        assertEquals(Money.of("420"), s.getBalance());
-
-        Settlement cashOnly = new Settlement(Money.ZERO, Money.ZERO, Money.of("300"), Money.of("30"));
-        assertEquals(Settlement.Direction.SELLER_PAYS_PLATFORM, cashOnly.getDirection());
-        assertEquals(Money.of("30"), cashOnly.getBalance());
-
-        assertEquals(Settlement.Direction.SETTLED,
-                new Settlement(Money.ZERO, Money.ZERO, Money.ZERO, Money.ZERO).getDirection());
-    }
 }

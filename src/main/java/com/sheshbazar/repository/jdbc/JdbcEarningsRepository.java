@@ -12,15 +12,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JdbcEarningsRepository extends JdbcSupport implements EarningsRepository {
-    /** Sum columns shared by the per-shop and platform-wide queries. Online = collected by the platform. */
+    /** Sum columns shared by the per-shop and platform-wide queries. */
     private static final String SUMS = """
             COUNT(*) AS n,
             COALESCE(SUM(o.total), 0) AS gross,
-            COALESCE(SUM(COALESCE(o.commission, 0)), 0) AS comm,
-            COALESCE(SUM(CASE WHEN o.payment_method = 'SIMULATED_ONLINE' THEN o.total ELSE 0 END), 0) AS online_total,
-            COALESCE(SUM(CASE WHEN o.payment_method = 'SIMULATED_ONLINE' THEN COALESCE(o.commission, 0) ELSE 0 END), 0) AS online_comm,
-            COALESCE(SUM(CASE WHEN o.payment_method = 'SIMULATED_ONLINE' THEN 0 ELSE o.total END), 0) AS cash_total,
-            COALESCE(SUM(CASE WHEN o.payment_method = 'SIMULATED_ONLINE' THEN 0 ELSE COALESCE(o.commission, 0) END), 0) AS cash_comm
+            COALESCE(SUM(COALESCE(o.commission, 0)), 0) AS comm
             """;
 
     public JdbcEarningsRepository(TransactionManager tx) {
@@ -67,7 +63,6 @@ public class JdbcEarningsRepository extends JdbcSupport implements EarningsRepos
     }
 
     private static Sums sums(ResultSet rs, long shopId, String shopName) throws SQLException {
-        return new Sums(shopId, shopName, rs.getLong("n"), money(rs, "gross"), money(rs, "comm"),
-                money(rs, "online_total"), money(rs, "online_comm"), money(rs, "cash_total"), money(rs, "cash_comm"));
+        return new Sums(shopId, shopName, rs.getLong("n"), money(rs, "gross"), money(rs, "comm"));
     }
 }

@@ -16,6 +16,7 @@ public class SellerEarningsServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         var month = app().earningsService().month(req.getParameter("month"));
         req.setAttribute("st", app().earningsService().sellerStatement(currentUser(req).getId(), month));
+        req.setAttribute("supportEmail", app().supportEmail());
         render(req, resp, "seller/earnings");
     }
 }

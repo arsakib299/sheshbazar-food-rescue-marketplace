@@ -46,14 +46,11 @@
         </div>
         <div class="col-lg-7">
             <section class="sb-card sb-card-body h-100" aria-labelledby="settle-h">
-                <h2 class="h5" id="settle-h"><i class="bi bi-arrow-left-right text-brand" aria-hidden="true"></i> <fmt:message key="revenue.settlementHeading"><fmt:param value="${monthLabel}"/></fmt:message></h2>
-                <c:set var="ms" value="${rev.monthSettlement}"/>
+                <h2 class="h5" id="settle-h"><i class="bi bi-cash-stack text-brand" aria-hidden="true"></i> <fmt:message key="revenue.settlementHeading"><fmt:param value="${monthLabel}"/></fmt:message></h2>
                 <dl class="row dl-tight mb-2">
-                    <dt class="col-8 fw-normal"><fmt:message key="revenue.onlineCollected"/></dt><dd class="col-4 text-end">${ms.onlineCollected}</dd>
-                    <dt class="col-8 fw-normal ps-4 small text-muted"><fmt:message key="revenue.minusCommission"/></dt><dd class="col-4 text-end small text-muted">−${ms.onlineCommission}</dd>
-                    <dt class="col-8"><fmt:message key="revenue.platformPays"/></dt><dd class="col-4 text-end fw-bold">${ms.payoutForOnline}</dd>
-                    <dt class="col-8 fw-normal"><fmt:message key="revenue.cashCollected"/></dt><dd class="col-4 text-end">${ms.cashCollected}</dd>
-                    <dt class="col-8"><fmt:message key="revenue.sellersOwe"/></dt><dd class="col-4 text-end fw-bold">${ms.cashCommissionDue}</dd>
+                    <dt class="col-8 fw-normal"><fmt:message key="revenue.commissionMonth"/></dt><dd class="col-4 text-end">${rev.monthTotal.commission}</dd>
+                    <dt class="col-8 fw-normal"><fmt:message key="revenue.received"/></dt><dd class="col-4 text-end text-success fw-semibold">${rev.received}</dd>
+                    <dt class="col-8"><fmt:message key="revenue.outstanding"/></dt><dd class="col-4 text-end fw-bold">${rev.outstanding}</dd>
                 </dl>
                 <p class="small text-muted mb-0"><fmt:message key="revenue.settlementExplain"/></p>
             </section>
@@ -75,7 +72,7 @@
                                 <th scope="col" class="text-end"><fmt:message key="revenue.sales"/></th>
                                 <th scope="col" class="text-end"><fmt:message key="revenue.commission"/></th>
                                 <th scope="col" class="text-end"><fmt:message key="revenue.sellerNet"/></th>
-                                <th scope="col"><fmt:message key="revenue.balance"/></th>
+                                <th scope="col"><fmt:message key="revenue.payment"/></th>
                             </tr></thead>
                             <tbody>
                             <c:forEach items="${rev.shops}" var="row">
@@ -85,7 +82,26 @@
                                     <td class="text-end nowrap">${row.sums.gross}</td>
                                     <td class="text-end nowrap fw-semibold">${row.sums.commission}</td>
                                     <td class="text-end nowrap">${row.sums.net}</td>
-                                    <td class="small"><t:settlementLine s="${row.settlement}" viewer="admin"/></td>
+                                    <td class="small">
+                                        <c:if test="${not empty row.paid}">
+                                            <span class="sb-badge tone-success mb-1"><i class="bi bi-check2-circle" aria-hidden="true"></i>
+                                                <fmt:message key="revenue.paidOn"><fmt:param value="${row.paid.amount}"/><fmt:param value="${sb:dateTime(row.paid.paidAt)}"/></fmt:message></span>
+                                            <c:if test="${not empty row.paid.note}"><div class="text-muted"><c:out value="${row.paid.note}"/></div></c:if>
+                                        </c:if>
+                                        <c:if test="${not row.due.zero}">
+                                            <div class="fw-semibold mb-1"><fmt:message key="revenue.dueAmount"><fmt:param value="${row.due}"/></fmt:message></div>
+                                            <form method="post" action="${ctx}/admin/revenue" class="d-flex gap-1 align-items-center"
+                                                  data-confirm="<fmt:message key='revenue.paidConfirm'><fmt:param value='${row.sums.commission}'/><fmt:param value='${row.sums.shopName}'/></fmt:message>">
+                                                <t:csrf/>
+                                                <input type="hidden" name="action" value="paid">
+                                                <input type="hidden" name="shopId" value="${row.sums.shopId}">
+                                                <input type="hidden" name="month" value="${rev.month}">
+                                                <label class="visually-hidden" for="f-note-${row.sums.shopId}"><fmt:message key="revenue.note"/></label>
+                                                <input class="form-control form-control-sm" id="f-note-${row.sums.shopId}" name="note" maxlength="200" placeholder="<fmt:message key='revenue.note'/>">
+                                                <button type="submit" class="btn btn-sm btn-success nowrap"><fmt:message key="revenue.markPaid"/></button>
+                                            </form>
+                                        </c:if>
+                                    </td>
                                 </tr>
                             </c:forEach>
                             </tbody>

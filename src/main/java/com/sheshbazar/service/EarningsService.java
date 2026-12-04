@@ -1,13 +1,16 @@
 package com.sheshbazar.service;
 
+import com.sheshbazar.exception.BusinessException;
 import com.sheshbazar.exception.ValidationException;
 import com.sheshbazar.model.CommissionPolicy;
 import com.sheshbazar.model.Money;
-import com.sheshbazar.model.Settlement;
 import com.sheshbazar.repository.AuditLogRepository;
+import com.sheshbazar.repository.CommissionPaymentRepository;
+import com.sheshbazar.repository.CommissionPaymentRepository.Payment;
 import com.sheshbazar.repository.EarningsRepository;
 import com.sheshbazar.repository.EarningsRepository.Line;
 import com.sheshbazar.repository.EarningsRepository.Sums;
+import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.util.TimeUtil;
 
 import java.math.BigDecimal;
@@ -18,24 +21,31 @@ import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Platform commission: the rate (admin setting), each seller's monthly statement and the admin revenue overview.
- * Months and days are Bangladesh time. Every figure comes from completed orders and the commission fixed on each.
+ * Customers pay the shop, so each month the seller owes the platform the commission on that month's completed
+ * orders; they settle it with the admin (bKash, cash, bank...) and the admin records the payment.
+ * Months and days are Bangladesh time.
  */
 public class EarningsService {
     private final EarningsRepository earnings;
+    private final CommissionPaymentRepository payments;
     private final SettingsService settings;
     private final ShopService shopService;
     private final AuditLogRepository audit;
+    private final Notifier notifier;
     private final Clock clock;
 
-    public EarningsService(EarningsRepository earnings, SettingsService settings, ShopService shopService,
-                           AuditLogRepository audit, Clock clock) {
+    public EarningsService(EarningsRepository earnings, CommissionPaymentRepository payments, SettingsService settings,
+                           ShopService shopService, AuditLogRepository audit, Notifier notifier, Clock clock) {
         this.earnings = earnings;
+        this.payments = payments;
         this.settings = settings;
         this.shopService = shopService;
         this.audit = audit;
+        this.notifier = notifier;
         this.clock = clock;
     }
 
@@ -66,6 +76,28 @@ public class EarningsService {
             throw ValidationException.of("percent", "revenue.rateRange");
         }
         return new CommissionPolicy(percent).getPercent();
+    }
+
+    /**
+     * Admin records that a shop has paid its commission for a month (the amount due at this moment). Recording again
+     * replaces the amount, e.g. after more orders were completed that month. The seller is notified.
+     */
+    public Money markPaid(long adminId, long shopId, YearMonth month, String note) {
+        String n = note == null ? "" : note.trim();
+        if (n.length() > 200) {
+            throw ValidationException.of("note", "validation.tooLong");
+        }
+        Money due = earnings.byShop(start(month), end(month)).stream()
+                .filter(s -> s.shopId() == shopId).map(Sums::commission).findFirst().orElse(Money.ZERO);
+        if (due.isZero()) {
+            throw new BusinessException("revenue.nothingDue");
+        }
+        Instant now = clock.instant();
+        payments.save(shopId, month, due, now, adminId, n.isEmpty() ? null : n);
+        audit.insert(adminId, "COMMISSION_PAID", "SHOP", shopId, month + ": " + due.format() + (n.isEmpty() ? "" : " (" + n + ")"), now);
+        long sellerId = shopService.shopById(shopId).getSellerId();
+        notifier.send(sellerId, "notify.commissionPaid", "/seller/earnings?month=" + month, due.format(), month.toString());
+        return due;
     }
 
     /** The month asked for (yyyy-MM), or the current month in Bangladesh time when missing or invalid. */
@@ -100,52 +132,48 @@ public class EarningsService {
         return start(m.plusMonths(1));
     }
 
+    /** What is still owed after a recorded payment (never negative). */
+    static Money remaining(Money due, Payment paid) {
+        return paid == null ? due : due.minusOrZero(paid.amount());
+    }
+
     public SellerStatement sellerStatement(long sellerId, YearMonth month) {
         long shopId = shopService.shopOf(sellerId).getId();
         List<Line> lines = earnings.lines(shopId, start(month), end(month));
         Money gross = Money.ZERO;
         Money commission = Money.ZERO;
-        Money onlineCollected = Money.ZERO;
-        Money onlineCommission = Money.ZERO;
-        Money cashCollected = Money.ZERO;
-        Money cashCommission = Money.ZERO;
         for (Line l : lines) {
             gross = gross.plus(l.getTotal());
             commission = commission.plus(l.getCommission());
-            if (l.getPayment() == com.sheshbazar.model.PaymentType.SIMULATED_ONLINE) {
-                onlineCollected = onlineCollected.plus(l.getTotal());
-                onlineCommission = onlineCommission.plus(l.getCommission());
-            } else {
-                cashCollected = cashCollected.plus(l.getTotal());
-                cashCommission = cashCommission.plus(l.getCommission());
-            }
         }
-        return new SellerStatement(month, lines, gross, commission,
-                new Settlement(onlineCollected, onlineCommission, cashCollected, cashCommission),
-                settings.commissionPercent(), recentMonths());
+        Payment paid = payments.find(shopId, month).orElse(null);
+        return new SellerStatement(month, lines, gross, commission, paid, remaining(commission, paid),
+                settings.commissionPercent(), recentMonths(), month.equals(month(null)));
     }
 
     public AdminRevenue adminRevenue(YearMonth month) {
         LocalDate today = clock.instant().atZone(TimeUtil.DHAKA).toLocalDate();
         Instant dayStart = today.atStartOfDay(TimeUtil.DHAKA).toInstant();
         Instant dayEnd = today.plusDays(1).atStartOfDay(TimeUtil.DHAKA).toInstant();
-        Sums monthSums = earnings.total(start(month), end(month));
-        return new AdminRevenue(month, settings.commissionPercent(),
-                earnings.total(dayStart, dayEnd), monthSums, earnings.total(null, null),
-                earnings.byShop(start(month), end(month)),
-                new Settlement(monthSums.onlineCollected(), monthSums.onlineCommission(),
-                        monthSums.cashCollected(), monthSums.cashCommission()),
+        Map<Long, Payment> paid = payments.findByPeriod(month);
+        List<ShopRow> rows = new ArrayList<>();
+        Money outstanding = Money.ZERO;
+        Money received = Money.ZERO;
+        for (Sums s : earnings.byShop(start(month), end(month))) {
+            Payment p = paid.get(s.shopId());
+            Money left = remaining(s.commission(), p);
+            outstanding = outstanding.plus(left);
+            received = received.plus(p == null ? Money.ZERO : p.amount());
+            rows.add(new ShopRow(s, p, left));
+        }
+        return new AdminRevenue(month, settings.commissionPercent(), earnings.total(dayStart, dayEnd),
+                earnings.total(start(month), end(month)), earnings.total(null, null), rows, received, outstanding,
                 recentMonths());
     }
 
-    /** Settlement of one shop's sums (for the per-shop table). */
-    public static Settlement settlementOf(Sums s) {
-        return new Settlement(s.onlineCollected(), s.onlineCommission(), s.cashCollected(), s.cashCommission());
-    }
-
     /** Everything the seller's Earnings page shows. */
-    public record SellerStatement(YearMonth month, List<Line> lines, Money gross, Money commission,
-                                  Settlement settlement, BigDecimal currentPercent, List<YearMonth> months) {
+    public record SellerStatement(YearMonth month, List<Line> lines, Money gross, Money commission, Payment paid,
+                                  Money due, BigDecimal currentPercent, List<YearMonth> months, boolean currentMonth) {
         public YearMonth getMonth() {
             return month;
         }
@@ -166,8 +194,12 @@ public class EarningsService {
             return gross.minusOrZero(commission);
         }
 
-        public Settlement getSettlement() {
-            return settlement;
+        public Payment getPaid() {
+            return paid;
+        }
+
+        public Money getDue() {
+            return due;
         }
 
         public BigDecimal getCurrentPercent() {
@@ -177,11 +209,15 @@ public class EarningsService {
         public List<YearMonth> getMonths() {
             return months;
         }
+
+        public boolean isCurrentMonth() {
+            return currentMonth;
+        }
     }
 
     /** Everything the admin Revenue page shows. */
     public record AdminRevenue(YearMonth month, BigDecimal percent, Sums today, Sums monthTotal, Sums allTime,
-                               List<Sums> shops, Settlement monthSettlement, List<YearMonth> months) {
+                               List<ShopRow> shops, Money received, Money outstanding, List<YearMonth> months) {
         public YearMonth getMonth() {
             return month;
         }
@@ -203,11 +239,15 @@ public class EarningsService {
         }
 
         public List<ShopRow> getShops() {
-            return shops.stream().map(s -> new ShopRow(s, settlementOf(s))).toList();
+            return shops;
         }
 
-        public Settlement getMonthSettlement() {
-            return monthSettlement;
+        public Money getReceived() {
+            return received;
+        }
+
+        public Money getOutstanding() {
+            return outstanding;
         }
 
         public List<YearMonth> getMonths() {
@@ -215,15 +255,18 @@ public class EarningsService {
         }
     }
 
-    /** One shop's sums with its settlement. */
-    public record ShopRow(Sums sums, Settlement settlement) {
+    /** One shop's month: sums, the payment recorded (or null) and what is still owed. */
+    public record ShopRow(Sums sums, Payment paid, Money due) {
         public Sums getSums() {
             return sums;
         }
 
-        public Settlement getSettlement() {
-            return settlement;
+        public Payment getPaid() {
+            return paid;
+        }
+
+        public Money getDue() {
+            return due;
         }
     }
-
 }
