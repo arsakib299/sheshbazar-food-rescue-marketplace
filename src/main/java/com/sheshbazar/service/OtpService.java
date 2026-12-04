@@ -37,6 +37,12 @@ public class OtpService {
         return devMode ? code : null;
     }
 
+    /** True while a code sent to this user can still be entered (not expired, attempts left). */
+    public boolean hasPending(long userId) {
+        Pending p = pending.get(userId);
+        return p != null && !clock.instant().isAfter(p.expiresAt()) && p.attempts() < MAX_ATTEMPTS;
+    }
+
     public boolean verify(long userId, String code) {
         Instant now = clock.instant();
         Pending p = pending.get(userId);

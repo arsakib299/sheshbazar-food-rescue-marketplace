@@ -19,6 +19,9 @@ public class VerifyMobileServlet extends BaseServlet {
             redirect(req, resp, user.getHomePath());
             return;
         }
+        // Coming back (e.g. from Notifications, where the code is delivered) keeps the code box while the code is valid,
+        // so the customer never has to request a new code that would replace the one they just read.
+        req.setAttribute("sent", app().otpService().hasPending(user.getId()));
         render(req, resp, "auth/verify-mobile");
     }
 

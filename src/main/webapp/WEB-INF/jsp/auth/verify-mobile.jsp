@@ -9,6 +9,12 @@
                         <div><fmt:message key="otp.devNotice"/> <strong class="fs-5 font-monospace">${devCode}</strong></div>
                     </div>
                 </c:if>
+                <c:if test="${sent and empty devCode}">
+                    <div class="alert alert-info" role="status"><i class="bi bi-bell" aria-hidden="true"></i>
+                        <div><fmt:message key="otp.inAppNotice"/>
+                            <a href="${pageContext.request.contextPath}/account/notifications" target="_blank" rel="noopener"><fmt:message key="otp.openNotifications"/></a></div>
+                    </div>
+                </c:if>
                 <c:choose>
                     <c:when test="${sent}">
                         <form method="post" action="${pageContext.request.contextPath}/verify-mobile" novalidate>
