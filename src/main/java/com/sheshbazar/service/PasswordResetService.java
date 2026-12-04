@@ -1,6 +1,7 @@
 package com.sheshbazar.service;
 
 import com.sheshbazar.exception.ValidationException;
+import com.sheshbazar.model.Role;
 import com.sheshbazar.model.User;
 import com.sheshbazar.repository.UserRepository;
 import com.sheshbazar.service.notification.EmailSender;
@@ -19,6 +20,8 @@ import java.util.logging.Logger;
  * "Forgot password": a one-time code is e-mailed to the account's address, and the code plus a new password sets
  * the password. The answers never reveal whether an e-mail address or mobile number has an account. A successful
  * reset also unlocks the account and marks the e-mail verified (the person proved they read that inbox).
+ * Customers and sellers only: an admin password is never reset by e-mail, which keeps the admin account out of
+ * reach of anyone who gets into a mailbox.
  */
 public class PasswordResetService {
     private static final Logger LOG = Logger.getLogger(PasswordResetService.class.getName());
@@ -87,6 +90,6 @@ public class PasswordResetService {
         }
         // Same normalisation as the login form: e-mail in lower case, mobile number in its standard form.
         id = id.contains("@") ? id.toLowerCase(Locale.ROOT) : FormValidator.normalizeMobile(id);
-        return users.findByLogin(id);
+        return users.findByLogin(id).filter(u -> u.getRole() != Role.ADMIN);
     }
 }

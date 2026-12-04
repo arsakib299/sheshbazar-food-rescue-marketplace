@@ -2,7 +2,6 @@ package com.sheshbazar.controller;
 
 import com.sheshbazar.exception.ValidationException;
 import com.sheshbazar.filter.ViewContextFilter;
-import com.sheshbazar.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,11 +52,11 @@ public class ForgotPasswordServlet extends BaseServlet {
             return;
         }
         try {
-            User user = app().passwordResetService().reset(identifier, req.getParameter("code"),
+            app().passwordResetService().reset(identifier, req.getParameter("code"),
                     req.getParameter("newPassword"), req.getParameter("confirmPassword"));
             req.getSession().removeAttribute(IDENTIFIER);
             flash(req, "success", "forgot.done");
-            redirect(req, resp, user.getRole().name().equals("ADMIN") ? "/admin-login" : "/login");
+            redirect(req, resp, "/login");
         } catch (ValidationException e) {
             prepare(req);
             renderInvalid(req, resp, VIEW, e, Map.of("code", ""));

@@ -84,7 +84,7 @@ site sleeps, so the first visit can take up to a minute to load.
 
 **Sellers**
 - Registration with e-mail verification (a one-time 6-digit code); publishing unlocks after admin approval. The admin is e-mailed when a new seller is ready and can approve from the e-mail (signed link, confirmed with a button).
-- Forgot password for every account: a one-time code is e-mailed, then the code and a new password set it (the page never reveals who has an account; a new code at most once a minute).
+- Forgot password for customers and sellers (never for the admin): a one-time code is e-mailed, then the code and a new password set it (the page never reveals who has an account; a new code at most once a minute).
 - Products with many batches, each with its own quantity and expiry; expired batches disappear automatically.
 - Expiry alerts (3 days, 1 day, 12 h, 6 h), sent once per batch and threshold.
 - **Hybrid discounts**: the system suggests, the seller accepts, adjusts, rejects or sets a custom percentage or amount; the minimum price is never crossed.
