@@ -10,7 +10,8 @@ services:
     branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    autoDeploy: true
+    # Deploy a new commit on main only after its GitHub checks (the CI workflow) have passed.
+    autoDeployTrigger: checksPass
     # Static file: checks that Tomcat serves requests without spending database requests on every probe.
     healthCheckPath: /assets/img/favicon.svg
     envVars:

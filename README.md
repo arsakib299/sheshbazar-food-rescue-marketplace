@@ -8,6 +8,7 @@ A batch-aware food rescue and discount marketplace for Bangladesh, built with ob
 ![Jakarta EE](https://img.shields.io/badge/Jakarta%20Servlet-6-1f6feb)
 ![Tomcat 10.1](https://img.shields.io/badge/Tomcat-10.1-F8DC75?logo=apachetomcat&logoColor=black)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+[![CI](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/JUnit%205-142%20tests-25A162)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20বাংলা-orange)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)

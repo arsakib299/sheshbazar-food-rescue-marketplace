@@ -122,8 +122,10 @@ The repository contains a [Render Blueprint](../render.yaml): one free Docker we
   512 MB instance. Override with a `JAVA_OPTS` environment variable on larger plans.
 - **HTTPS**: Render terminates TLS; Tomcat's `RemoteIpValve` (added in the Dockerfile) reads `X-Forwarded-Proto`.
   Keep `APP_SECURE_COOKIES=true`.
-- **Deploys**: every push to `main` rebuilds and redeploys (`autoDeploy`). Unit tests run during the image build;
-  the build has no database access, so the JDBC test skips itself.
+- **Deploys**: a push to `main` is deployed once its GitHub checks pass (`autoDeployTrigger: checksPass`). The
+  [CI workflow](../.github/workflows/ci.yml) runs the unit tests against a throwaway MySQL 8 (including the JDBC test)
+  and builds and starts the Docker image with `PORT` set and a 512 MB limit. Unit tests also run during Render's image
+  build; that build has no database access, so the JDBC test skips itself there.
 - **Free-plan behaviour**: the service sleeps after about 15 minutes without visitors and the next visit takes
   about a minute. Background jobs (expiry scan, hold release) pause while it sleeps and catch up when it wakes.
   Sessions are kept in memory, so a restart or redeploy signs everyone out.

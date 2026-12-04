@@ -1,0 +1,97 @@
+# Continuous integration: every push to main and every pull request is built and tested.
+# No secrets are used: the database is a throwaway MySQL container that exists only for the length of the job,
+# and the live database is never contacted.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test (Java 17, MySQL 8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          # Throwaway CI-only database; not a real credential.
+          MYSQL_ROOT_PASSWORD: ci-throwaway-root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-throwaway-root --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_URL: jdbc:mysql://127.0.0.1:3306/sheshbazar?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC&characterEncoding=UTF-8
+      DB_USER: root
+      DB_PASSWORD: ci-throwaway-root
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Load schema and demo data into the CI database
+        run: |
+          for f in db/schema.sql db/seed.sql db/migrations/V3__diu_demo_shops.sql; do
+            echo "loading $f"
+            mysql -h 127.0.0.1 -uroot -p"$DB_PASSWORD" --default-character-set=utf8mb4 < "$f"
+          done
+          mysql -h 127.0.0.1 -uroot -p"$DB_PASSWORD" -N -e \
+            "SELECT CONCAT(COUNT(*), ' tables') FROM information_schema.tables WHERE table_schema = 'sheshbazar'"
+
+      - name: Build and run the unit tests
+        run: mvn -B -ntp verify
+
+      - name: Check that the database test really ran (not skipped)
+        run: |
+          report=target/surefire-reports/TEST-com.sheshbazar.repository.jdbc.JdbcStockDecrementTest.xml
+          grep -q 'skipped="0"' "$report" || { echo "::error::JdbcStockDecrementTest was skipped: no database"; exit 1; }
+          echo "JdbcStockDecrementTest ran against MySQL"
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 7
+
+  docker:
+    name: Docker image builds and starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the image (same Dockerfile as Render)
+        run: docker build --tag sheshbazar:ci .
+
+      - name: Start it like Render does (PORT variable, 512 MB) and check Tomcat serves requests
+        run: |
+          docker run -d --name sheshbazar -e PORT=9090 -p 9090:9090 --memory=512m sheshbazar:ci
+          for i in $(seq 1 60); do
+            curl -fs -o /dev/null http://localhost:9090/assets/img/favicon.svg && break
+            sleep 2
+          done
+          curl -fsS -o /dev/null http://localhost:9090/assets/img/favicon.svg
+          docker logs sheshbazar 2>&1 | grep -q 'SheshBazar started (devMode=false)'
+          echo "Tomcat listens on \$PORT=9090 inside a 512 MB container; app started with devMode=false"
+
+      - name: Container log
+        if: always()
+        run: docker logs sheshbazar 2>&1 | tail -40 || true
