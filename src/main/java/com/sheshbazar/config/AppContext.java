@@ -59,6 +59,7 @@ import com.sheshbazar.service.event.ExpiryEventPublisher;
 import com.sheshbazar.service.event.ListingHider;
 import com.sheshbazar.service.notification.BrevoEmailSender;
 import com.sheshbazar.service.notification.EmailSender;
+import com.sheshbazar.service.notification.GmailApiEmailSender;
 import com.sheshbazar.service.notification.InAppNotifier;
 import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.strategy.DiscountEngine;
@@ -139,11 +140,17 @@ public final class AppContext implements AutoCloseable {
 
         this.authService = new AuthService(users, shops, zones, notifier, tx, clock);
         EmailSender email = EmailSender.DISABLED;
-        if (!config.brevoApiKey().isBlank() && !config.mailFrom().isBlank()) {
+        if (!config.gmailRefreshToken().isBlank() && !config.gmailClientId().isBlank()
+                && !config.gmailClientSecret().isBlank() && !config.mailFrom().isBlank()) {
+            // Real time, not the admin Demo Clock: access tokens expire on Google's clock.
+            email = new GmailApiEmailSender(config.gmailClientId(), config.gmailClientSecret(),
+                    config.gmailRefreshToken(), config.mailFrom(), config.mailFromName(), Clock.systemUTC());
+            LOG.info("E-mail verification codes are sent through the Gmail API");
+        } else if (!config.brevoApiKey().isBlank() && !config.mailFrom().isBlank()) {
             email = new BrevoEmailSender(config.brevoApiKey(), config.mailFrom(), config.mailFromName());
             LOG.info("E-mail verification codes are sent through Brevo");
         } else {
-            LOG.info("No e-mail provider (BREVO_API_KEY / MAIL_FROM): verification codes go to in-app notifications");
+            LOG.info("No e-mail provider (GMAIL_* or BREVO_API_KEY, and MAIL_FROM): verification codes go to in-app notifications");
         }
         this.otpService = new OtpService(notifier, email, clock, config.devMode());
         this.locationService = new LocationService(zones, savedLocations);

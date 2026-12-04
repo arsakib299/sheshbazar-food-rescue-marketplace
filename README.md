@@ -9,7 +9,7 @@ A batch-aware food rescue and discount marketplace for Bangladesh, built with ob
 ![Tomcat 10.1](https://img.shields.io/badge/Tomcat-10.1-F8DC75?logo=apachetomcat&logoColor=black)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 [![CI](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/arsakib299/sheshbazar-food-rescue-marketplace/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/JUnit%205-162%20tests-25A162)
+![Tests](https://img.shields.io/badge/JUnit%205-164%20tests-25A162)
 ![Languages](https://img.shields.io/badge/UI-English%20%7C%20বাংলা-orange)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
@@ -219,7 +219,7 @@ Environment variables override `db.properties`:
 |---|---|
 | `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_POOL_SIZE` | database connection |
 | `APP_DEV_MODE` | `true` shows the e-mail verification code on screen (development only; **`false` in production**) |
-| `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME` | e-mail verification codes through Brevo's free HTTPS API; without them codes go to the in-app notifications |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `MAIL_FROM` | e-mail verification codes sent from the site's Gmail through the Gmail API (free, HTTPS). `BREVO_API_KEY` is the alternative. Without either, codes go to the in-app notifications |
 | `APP_SECURE_COOKIES` | `true` when served over HTTPS |
 | `MAP_TILE_URL`, `MAP_TILE_SUBDOMAINS`, `MAP_TILE_ATTRIBUTION`, `MAP_TILE_MAX_ZOOM` | map tile provider (the Content-Security-Policy follows it) |
 | `GEOCODER_URL`, `GEOCODER_USER_AGENT` | place search service (OpenStreetMap Nominatim by default) |
@@ -234,7 +234,7 @@ Maps use OpenStreetMap's volunteer tile server and Nominatim, following their us
 mvn test
 ```
 
-162 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
+164 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
 
 > `JdbcStockDecrementTest` runs real SQL when a database is configured (it adds and removes a temporary probe product). Point `DB_URL` at a **test** database before running the tests; without a database it skips itself.
 

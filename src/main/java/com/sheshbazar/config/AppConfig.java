@@ -116,7 +116,20 @@ public final class AppConfig {
         return get("BREVO_API_KEY", "mail.brevoApiKey", "");
     }
 
-    /** Sender address, verified in Brevo (Senders). */
+    /** Gmail API (OAuth client of a Google Cloud project, refresh token for the gmail.send scope); all three or none. */
+    public String gmailClientId() {
+        return get("GMAIL_CLIENT_ID", "mail.gmailClientId", "");
+    }
+
+    public String gmailClientSecret() {
+        return get("GMAIL_CLIENT_SECRET", "mail.gmailClientSecret", "");
+    }
+
+    public String gmailRefreshToken() {
+        return get("GMAIL_REFRESH_TOKEN", "mail.gmailRefreshToken", "");
+    }
+
+    /** Sender address: the Gmail account (Gmail API) or the address verified in Brevo (Senders). */
     public String mailFrom() {
         return get("MAIL_FROM", "mail.from", "");
     }
