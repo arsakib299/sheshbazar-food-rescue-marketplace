@@ -20,6 +20,10 @@ public class CsrfFilter extends HttpFilter {
     @Override
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
             throws IOException, ServletException {
+        if ("/healthz".equals(req.getRequestURI().substring(req.getContextPath().length()))) {
+            chain.doFilter(req, resp); // the host's health check polls every few seconds; no session for it
+            return;
+        }
         HttpSession session = req.getSession();
         String token = (String) session.getAttribute(TOKEN);
         if (token == null) {

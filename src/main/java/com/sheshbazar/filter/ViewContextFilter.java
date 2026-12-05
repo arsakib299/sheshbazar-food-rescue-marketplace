@@ -31,7 +31,7 @@ public class ViewContextFilter extends HttpFilter {
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
             throws IOException, ServletException {
         String path = req.getRequestURI().substring(req.getContextPath().length());
-        if (path.startsWith("/assets/")) {
+        if (path.startsWith("/assets/") || path.equals("/healthz")) {
             chain.doFilter(req, resp);
             return;
         }

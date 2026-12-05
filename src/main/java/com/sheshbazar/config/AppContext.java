@@ -250,6 +250,13 @@ public final class AppContext implements AutoCloseable {
         hc.setDriverClassName("com.mysql.cj.jdbc.Driver");
         hc.addDataSourceProperty("cachePrepStmts", "true");
         hc.addDataSourceProperty("useServerPrepStmts", "true");
+        // Never wait forever on the network: without these a query on a half-dead connection (cloud database or
+        // proxy dropped it silently) blocks its thread for good, and once every thread is stuck the site stops
+        // answering while the process still looks alive.
+        hc.addDataSourceProperty("connectTimeout", "10000");
+        hc.addDataSourceProperty("socketTimeout", "60000");
+        hc.addDataSourceProperty("tcpKeepAlive", "true");
+        hc.setConnectionTimeout(Duration.ofSeconds(15).toMillis());
         // Do not fail fast so the container can start before MySQL is ready (Docker).
         hc.setInitializationFailTimeout(-1);
         // Retire connections well before cloud databases / proxies drop idle ones (e.g. TiDB Cloud, ~30 min)
@@ -257,6 +264,15 @@ public final class AppContext implements AutoCloseable {
         hc.setMaxLifetime(Duration.ofMinutes(10).toMillis());
         hc.setKeepaliveTime(Duration.ofMinutes(2).toMillis());
         return new HikariDataSource(hc);
+    }
+
+    /** True when the database answers a trivial check within a few seconds (for the /healthz endpoint). */
+    public boolean databaseHealthy() {
+        try (java.sql.Connection c = dataSource.getConnection()) {
+            return c.isValid(5);
+        } catch (java.sql.SQLException e) {
+            return false;
+        }
     }
 
     public static AppContext get(ServletContext servletContext) {
