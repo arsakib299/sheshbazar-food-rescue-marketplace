@@ -219,6 +219,11 @@ public class MarketplaceService {
         return sellability.isSellable(listing, clock.instant());
     }
 
+    /** Ids of all approved, active shops (for the sitemap). */
+    public List<Long> publicShopIds() {
+        return shops.findPopular(1000).stream().map(Shop::getId).toList();
+    }
+
     public ShopPage shop(long shopId, GeoPoint origin) {
         Shop shop = shops.findById(shopId).filter(Shop::isVerified).orElseThrow(NotFoundException::new);
         attachRatings(List.of(shop));

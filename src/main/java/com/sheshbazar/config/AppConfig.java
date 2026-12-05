@@ -117,6 +117,20 @@ public final class AppConfig {
     }
 
     /** Where admin alerts (e.g. a new seller to approve) are e-mailed; defaults to the site's own sender address. */
+    /** Web Push: optional fixed VAPID keys (base64url raw P-256); without them the app creates and stores a pair. */
+    public String vapidPublicKey() {
+        return get("VAPID_PUBLIC_KEY", "push.vapidPublic", "");
+    }
+
+    public String vapidPrivateKey() {
+        return get("VAPID_PRIVATE_KEY", "push.vapidPrivate", "");
+    }
+
+    /** Contact the push services may use (https URL or mailto:). */
+    public String vapidSubject() {
+        return get("VAPID_SUBJECT", "push.subject", "https://sheshbazar.onrender.com");
+    }
+
     public String adminNotifyEmail() {
         String explicit = get("ADMIN_NOTIFY_EMAIL", "app.adminNotifyEmail", "");
         return explicit.isEmpty() ? mailFrom() : explicit;

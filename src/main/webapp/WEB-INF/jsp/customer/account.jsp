@@ -101,5 +101,6 @@
         </c:choose>
     </section>
 
+    <t:appCard/>
     <t:inviteCard invite="${invite}" link="${inviteLink}"/>
 </t:page>

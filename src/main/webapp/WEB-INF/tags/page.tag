@@ -15,7 +15,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="<fmt:message key='app.tagline'/>">
+    <c:choose>
+        <c:when test="${not empty requestScope.metaDescription}"><meta name="description" content="<c:out value='${requestScope.metaDescription}'/>"></c:when>
+        <c:otherwise><meta name="description" content="<fmt:message key='app.tagline'/>"></c:otherwise>
+    </c:choose>
     <meta name="theme-color" content="#1b6f41">
     <title><fmt:message key="${title}"/> · SheshBazar</title>
     <%-- Link previews (Facebook, Messenger, WhatsApp, X): absolute URLs; RemoteIpValve makes the scheme https. --%>
@@ -33,7 +36,15 @@
     <c:set var="shareQuery" value='${requestScope["jakarta.servlet.forward.query_string"]}'/>
     <meta property="og:url" content="<c:out value='${siteBase}${requestScope["jakarta.servlet.forward.servlet_path"]}${empty shareQuery ? "" : "?"}${shareQuery}'/>">
     <meta name="twitter:card" content="summary_large_image">
+    <c:if test="${not empty requestScope.canonical}"><link rel="canonical" href="<c:out value='${requestScope.canonical}'/>"></c:if>
+    <%-- schema.org data for search engines; built and JSON-escaped in StructuredData ("<" written as <). --%>
+    <c:if test="${not empty requestScope.jsonLd}"><script type="application/ld+json">${requestScope.jsonLd}</script></c:if>
     <link rel="icon" href="${ctx}/assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="${ctx}/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="${ctx}/assets/img/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SheshBazar">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">

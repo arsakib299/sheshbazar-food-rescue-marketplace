@@ -16,6 +16,7 @@ public class HomeServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("home", app().marketplaceService().home(origin(req)));
         req.setAttribute("categories", ProductCategory.values());
+        req.setAttribute("impact", app().impactService().impact());
         render(req, resp, "customer/home");
     }
 }

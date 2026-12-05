@@ -1,0 +1,23 @@
+{
+  "name": "SheshBazar",
+  "short_name": "SheshBazar",
+  "description": "Rescue good food before it expires, at a discount, from shops near you.",
+  "id": "/home",
+  "start_url": "/home?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f6f1",
+  "theme_color": "#1b6f41",
+  "lang": "en",
+  "categories": ["food", "shopping", "lifestyle"],
+  "icons": [
+    {"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Deals", "url": "/deals", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]},
+    {"name": "My orders", "url": "/customer/orders", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

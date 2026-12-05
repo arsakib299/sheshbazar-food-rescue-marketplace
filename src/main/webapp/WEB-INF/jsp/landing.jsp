@@ -25,6 +25,7 @@
                         </a>
                     </div>
                 </div>
+                <t:impact impact="${impact}"/>
                 <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-4 mt-5 text-muted small">
                     <li><i class="bi bi-clock text-brand" aria-hidden="true"></i> <fmt:message key="landing.point1"/></li>
                     <li><i class="bi bi-geo-alt text-brand" aria-hidden="true"></i> <fmt:message key="landing.point2"/></li>

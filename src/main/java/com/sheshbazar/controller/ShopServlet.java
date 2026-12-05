@@ -20,6 +20,13 @@ public class ShopServlet extends BaseServlet {
         var me = currentUser(req);
         req.setAttribute("favourite", me != null && me.isCustomer()
                 && app().favouriteService().isFavourite(me.getId(), page.getShop().getId()));
+        var shop = page.getShop();
+        String url = siteBase(req) + "/shop?id=" + shop.getId();
+        req.setAttribute("canonical", url);
+        req.setAttribute("metaDescription", shop.getName() + (shop.getArea() == null || shop.getArea().isBlank() ? "" : ", " + shop.getArea())
+                + ": good food before it expires, at a discount. Reserve on SheshBazar and pick it up at the shop.");
+        req.setAttribute("jsonLd", com.sheshbazar.util.StructuredData.store(shop, url,
+                shop.getLogoVersion() > 0 ? siteBase(req) + "/media/shop?id=" + shop.getId() + "&kind=logo&v=" + shop.getLogoVersion() : null));
         render(req, resp, "customer/shop");
     }
 }

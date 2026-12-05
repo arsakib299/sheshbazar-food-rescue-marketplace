@@ -604,3 +604,9 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 .diet-badges { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .35rem 0 .5rem; padding: 0; }
 .diet-badges .sb-badge { font-size: .75rem; }
 .diet-picker legend { float: none; width: auto; }
+
+/* Offline page (served by the service worker when the phone has no connection). */
+.offline-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f8f6f1; margin: 0; padding: 16px; font-family: Inter, "Hind Siliguri", system-ui, sans-serif; color: #1f2937; }
+.offline-box { max-width: 420px; text-align: center; }
+.offline-box h1 { font-size: 1.5rem; margin: 1rem 0 .5rem; }
+.offline-retry { display: inline-block; margin-top: .75rem; background: #1b6f41; color: #fff; padding: .6rem 1.1rem; border-radius: 10px; text-decoration: none; font-weight: 600; }

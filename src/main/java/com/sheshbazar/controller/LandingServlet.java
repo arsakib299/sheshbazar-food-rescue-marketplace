@@ -19,6 +19,7 @@ public class LandingServlet extends BaseServlet {
             redirect(req, resp, user.getHomePath());
             return;
         }
+        req.setAttribute("impact", app().impactService().impact());
         render(req, resp, "landing");
     }
 }

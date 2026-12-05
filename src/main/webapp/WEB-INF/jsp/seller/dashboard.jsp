@@ -89,4 +89,5 @@
             </c:forEach>
         </c:if>
     </section>
+    <t:appCard seller="true"/>
 </t:page>

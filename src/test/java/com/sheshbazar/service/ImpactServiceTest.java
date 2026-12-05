@@ -1,0 +1,21 @@
+package com.sheshbazar.service;
+
+import com.sheshbazar.model.Money;
+import com.sheshbazar.model.SavingsSummary;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ImpactServiceTest {
+
+    @Test
+    void co2IsAnEstimatePerItemAndSmallNumbersAreHidden() {
+        ImpactService.Impact i = ImpactService.of(new SavingsSummary(Money.of("866"), 17, 7), 10);
+        assertEquals(43, i.kgCo2e(), "17 x 2.5 kg, rounded");
+        assertEquals(10, i.shops());
+        assertTrue(i.show());
+        assertFalse(ImpactService.of(new SavingsSummary(Money.of("50"), 3, 1), 10).show());
+    }
+}

@@ -85,4 +85,5 @@
             </div>
         </section>
     </c:if>
+    <t:impact impact="${impact}"/>
 </t:page>

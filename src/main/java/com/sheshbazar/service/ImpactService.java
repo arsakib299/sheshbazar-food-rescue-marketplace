@@ -1,0 +1,97 @@
+package com.sheshbazar.service;
+
+import com.sheshbazar.config.TransactionManager;
+import com.sheshbazar.model.Money;
+import com.sheshbazar.model.SavingsSummary;
+import com.sheshbazar.repository.JdbcSupport;
+import com.sheshbazar.repository.OrderRepository;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * The public "our impact" numbers: food items rescued, money customers saved, shops on board and an estimate of the
+ * greenhouse gas avoided. Counted from completed pickups only, cached for ten minutes (the landing and home pages
+ * show them on every visit). Hidden until there is something worth showing.
+ */
+public class ImpactService {
+    private static final Logger LOG = Logger.getLogger(ImpactService.class.getName());
+    /** About 2.5 kg CO2e is avoided per meal not wasted (the figure food-waste apps commonly use). */
+    static final double KG_CO2E_PER_ITEM = 2.5;
+    static final long SHOW_FROM_ITEMS = 10;
+    private static final Duration CACHE = Duration.ofMinutes(10);
+
+    private final OrderRepository orders;
+    private final ShopCounter shops;
+    private final Clock clock;
+    private volatile Impact cached;
+    private volatile Instant cachedAt = Instant.EPOCH;
+
+    public ImpactService(OrderRepository orders, ShopCounter shops, Clock clock) {
+        this.orders = orders;
+        this.shops = shops;
+        this.clock = clock;
+    }
+
+    /** Current numbers, or null when they cannot be read or are still too small to show. */
+    public Impact impact() {
+        Instant now = clock.instant();
+        if (cached == null || now.isAfter(cachedAt.plus(CACHE))) {
+            try {
+                cached = of(orders.platformSavings(), shops.verifiedShops());
+                cachedAt = now;
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Impact numbers could not be read", e);
+                return null;
+            }
+        }
+        return cached.show() ? cached : null;
+    }
+
+    static Impact of(SavingsSummary s, long shopCount) {
+        return new Impact(s.getItemsRescued(), s.getSavings(), shopCount, Math.round(s.getItemsRescued() * KG_CO2E_PER_ITEM));
+    }
+
+    public record Impact(long items, Money saved, long shops, long kgCo2e) {
+        public boolean show() {
+            return items >= SHOW_FROM_ITEMS;
+        }
+
+        public long getItems() {
+            return items;
+        }
+
+        public Money getSaved() {
+            return saved;
+        }
+
+        public long getShops() {
+            return shops;
+        }
+
+        public long getKgCo2e() {
+            return kgCo2e;
+        }
+    }
+
+    /** Number of approved shops. */
+    public interface ShopCounter {
+        long verifiedShops();
+    }
+
+    public static class JdbcShopCounter extends JdbcSupport implements ShopCounter {
+        public JdbcShopCounter(TransactionManager tx) {
+            super(tx);
+        }
+
+        @Override
+        public long verifiedShops() {
+            return queryLong("""
+                    SELECT COUNT(*) FROM shops s JOIN sellers se ON se.user_id = s.seller_id
+                    JOIN users u ON u.id = s.seller_id WHERE se.status = 'VERIFIED' AND u.active = TRUE""");
+        }
+    }
+}

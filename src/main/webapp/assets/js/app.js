@@ -203,6 +203,85 @@
     input.addEventListener('blur', function () { setTimeout(close, 150); });
   });
 
+  /* ---------- Installable app (service worker) and push notifications ---------- */
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('/sw.js').catch(function () { /* the site works without it */ });
+  }
+  var installPrompt = null;
+  var appCard = document.querySelector('[data-app-card]');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    document.querySelectorAll('[data-install]').forEach(function (b) { b.hidden = false; });
+    if (appCard) { appCard.hidden = false; }
+  });
+  document.querySelectorAll('[data-install]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!installPrompt) { return; }
+      installPrompt.prompt();
+      installPrompt.userChoice.then(function () { installPrompt = null; btn.hidden = true; });
+    });
+  });
+  if (appCard) {
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+        && window.isSecureContext && appCard.getAttribute('data-push-key');
+    var onBtn = appCard.querySelector('[data-push-enable]');
+    var offBtn = appCard.querySelector('[data-push-disable]');
+    var status = appCard.querySelector('[data-push-status]');
+    if (ios && !standalone) { appCard.hidden = false; appCard.querySelector('[data-ios-hint]').hidden = false; }
+    var keyBytes = function (s) {
+      var b64 = (s + '===='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+      var raw = atob(b64), out = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) { out[i] = raw.charCodeAt(i); }
+      return out;
+    };
+    var post = function (fields) {
+      var body = new URLSearchParams(fields);
+      body.append('_csrf', appCard.getAttribute('data-csrf'));
+      return fetch(appCard.getAttribute('data-push-url'), { method: 'POST', body: body, credentials: 'same-origin' })
+          .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } });
+    };
+    var show = function (subscribed) {
+      onBtn.hidden = subscribed;
+      offBtn.hidden = !subscribed;
+      status.textContent = appCard.getAttribute(subscribed ? 'data-t-on' : 'data-t-off');
+      if (Notification.permission === 'denied') { onBtn.hidden = true; status.textContent = appCard.getAttribute('data-t-denied'); }
+    };
+    if (canPush) {
+      appCard.hidden = false;
+      navigator.serviceWorker.ready.then(function (reg) {
+        reg.pushManager.getSubscription().then(function (sub) {
+          // Re-send an existing subscription so the server knows this device belongs to the current user.
+          if (sub) { var j = sub.toJSON(); post({ action: 'subscribe', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }).catch(function () {}); }
+          show(!!sub);
+        });
+        onBtn.addEventListener('click', function () {
+          onBtn.disabled = true;
+          Notification.requestPermission().then(function (perm) {
+            if (perm !== 'granted') { show(false); return null; }
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(appCard.getAttribute('data-push-key')) })
+                .then(function (sub) {
+                  var j = sub.toJSON();
+                  return post({ action: 'subscribe', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+                }).then(function () { show(true); });
+          }).catch(function () { status.textContent = appCard.getAttribute('data-t-failed'); })
+            .then(function () { onBtn.disabled = false; });
+        });
+        offBtn.addEventListener('click', function () {
+          offBtn.disabled = true;
+          reg.pushManager.getSubscription().then(function (sub) {
+            if (!sub) { return null; }
+            var endpoint = sub.endpoint;
+            return sub.unsubscribe().then(function () { return post({ action: 'unsubscribe', endpoint: endpoint }); });
+          }).then(function () { show(false); }, function () { status.textContent = appCard.getAttribute('data-t-failed'); })
+            .then(function () { offBtn.disabled = false; });
+        });
+      });
+    }
+  }
+
   /* ---------- Copy a read-only field (invite link): clipboard API, falling back to selecting the text ---------- */
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     var id = btn.getAttribute('data-copy');

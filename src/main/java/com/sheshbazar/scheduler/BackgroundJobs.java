@@ -23,8 +23,15 @@ public class BackgroundJobs implements AutoCloseable {
     });
     private final List<NamedJob> jobs;
 
+    private volatile java.util.function.BiConsumer<String, RuntimeException> onFailure = (name, e) -> { };
+
     public BackgroundJobs(List<NamedJob> jobs) {
         this.jobs = List.copyOf(jobs);
+    }
+
+    /** Called when a job throws (e.g. to e-mail the admin); must not throw itself. */
+    public void onFailure(java.util.function.BiConsumer<String, RuntimeException> handler) {
+        this.onFailure = handler;
     }
 
     public void start(int intervalSeconds) {
@@ -49,6 +56,11 @@ public class BackgroundJobs implements AutoCloseable {
             } catch (RuntimeException e) {
                 // A failing job must never kill the scheduler thread.
                 LOG.log(Level.WARNING, "Background job failed: " + job.name(), e);
+                try {
+                    onFailure.accept(job.name(), e);
+                } catch (RuntimeException ignored) {
+                    // alerting must never stop the jobs
+                }
             }
         }
     }

@@ -387,3 +387,16 @@ CREATE TABLE commission_waivers (
     PRIMARY KEY (shop_id, period),
     CONSTRAINT fk_commission_waivers_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+CREATE TABLE push_subscriptions (
+    id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id       BIGINT NOT NULL,
+    endpoint      VARCHAR(500) NOT NULL,
+    p256dh        VARCHAR(100) NOT NULL,
+    auth          VARCHAR(40) NOT NULL,
+    lang          VARCHAR(5) NOT NULL DEFAULT 'en',
+    created_at    DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_push_endpoint (endpoint),
+    KEY idx_push_user (user_id),
+    CONSTRAINT fk_push_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -22,6 +22,13 @@ public class ListingServlet extends BaseServlet {
                 && app().favouriteService().isFavourite(me.getId(), listing.getShopId()));
         req.setAttribute("available", app().marketplaceService().isAvailable(listing));
         req.setAttribute("reasons", ReportReason.values());
+        String url = siteBase(req) + "/listing?id=" + listing.getId();
+        req.setAttribute("canonical", url);
+        req.setAttribute("metaDescription", listing.getTitle() + " for " + listing.getPayablePrice().format()
+                + (listing.getShop() == null ? "" : " at " + listing.getShop().getName()) + ". Reserve on SheshBazar and pick it up before it expires.");
+        req.setAttribute("jsonLd", com.sheshbazar.util.StructuredData.product(listing, url,
+                listing.isHasImage() ? siteBase(req) + "/media/product?id=" + listing.getImageProductId() + "&v=" + listing.getImageVersion() + "&w=800" : null,
+                Boolean.TRUE.equals(req.getAttribute("available"))));
         render(req, resp, "customer/listing");
     }
 }

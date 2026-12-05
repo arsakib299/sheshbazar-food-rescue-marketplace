@@ -38,6 +38,8 @@ public class AppContextListener implements ServletContextListener {
         sc.setAttribute("mapTileAttribution", config.mapTileAttribution());
         sc.setAttribute("mapTileMaxZoom", config.mapTileMaxZoom());
         ctx.start();
+        // Web Push application server key for the "notifications on this device" card (appCard.tag).
+        sc.setAttribute("pushPublicKey", ctx.pushService().publicKey());
         LOG.info("SheshBazar started (devMode=" + config.devMode() + ")");
     }
 

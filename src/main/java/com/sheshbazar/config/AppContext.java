@@ -108,9 +108,13 @@ public final class AppContext implements AutoCloseable {
     private final AuthService authService;
     private final OtpService otpService;
     private final AdminAlertService adminAlertService;
+    private final com.sheshbazar.service.ProblemAlerts problemAlerts;
+    private final JdbcSettingsRepository settingsRepository;
     private final OrderMailer orderMailer;
     private final EmailSender emailSender;
     private final FavouriteService favouriteService;
+    private final com.sheshbazar.service.PushService pushService;
+    private final com.sheshbazar.service.ImpactService impactService;
     private final com.sheshbazar.service.ReferralService referralService;
     private final ReviewService reviewService;
     private final BoxScheduleService boxScheduleService;
@@ -141,7 +145,8 @@ public final class AppContext implements AutoCloseable {
         this.dataSource = createDataSource(config);
         TransactionManager tx = new TransactionManager(dataSource);
 
-        this.settingsService = new SettingsService(new JdbcSettingsRepository(tx));
+        this.settingsRepository = new JdbcSettingsRepository(tx);
+        this.settingsService = new SettingsService(settingsRepository);
         this.clock = new DemoClock(Clock.systemUTC(), initialClockOffset(settingsService));
 
         UserRepository users = new JdbcUserRepository(tx);
@@ -157,7 +162,10 @@ public final class AppContext implements AutoCloseable {
         SavedLocationRepository savedLocations = new JdbcSavedLocationRepository(tx);
         this.notifications = new JdbcNotificationRepository(tx);
 
-        Notifier notifier = new InAppNotifier(notifications, clock);
+        this.pushService = new com.sheshbazar.service.PushService(
+                new com.sheshbazar.repository.jdbc.JdbcPushRepository(tx), config.vapidSubject(), Clock.systemUTC());
+        Notifier notifier = new com.sheshbazar.service.notification.PushingNotifier(
+                new InAppNotifier(notifications, clock), pushService);
 
         // Observer pattern: subscribers react to expiry events from the scanner.
         ExpiryEventPublisher expiryEvents = new ExpiryEventPublisher();
@@ -180,6 +188,7 @@ public final class AppContext implements AutoCloseable {
         }
         this.otpService = new OtpService(notifier, email, clock, config.devMode());
         this.adminAlertService = new AdminAlertService(email, config.adminNotifyEmail());
+        this.problemAlerts = new com.sheshbazar.service.ProblemAlerts(email, config.adminNotifyEmail(), "SheshBazar", Clock.systemUTC());
         this.orderMailer = new OrderMailer(email);
         this.emailSender = email;
         this.passwordResetService = new PasswordResetService(users, email, notifier, Clock.systemUTC());
@@ -208,6 +217,8 @@ public final class AppContext implements AutoCloseable {
                 new com.sheshbazar.repository.jdbc.JdbcReferralRepository(tx), shopService, audit, notifier, clock);
         orderService.setReferrals(referralService);
         this.customerAccountService = new CustomerAccountService(orderService, locationService);
+        this.impactService = new com.sheshbazar.service.ImpactService(orders,
+                new com.sheshbazar.service.ImpactService.JdbcShopCounter(tx), clock);
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
         this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock, orderService);
@@ -231,6 +242,7 @@ public final class AppContext implements AutoCloseable {
             LOG.info("Demo restock is ON (APP_DEMO_RESTOCK=true): ended demo deals are listed again");
         }
         this.jobs = new BackgroundJobs(jobList);
+        jobs.onFailure(problemAlerts::jobFailed);
         this.notificationService = new NotificationService(notifications);
         this.demoClockService = new DemoClockService(clock, settingsService, listingService, audit, jobs::runNow);
     }
@@ -285,7 +297,13 @@ public final class AppContext implements AutoCloseable {
 
     /** Starts background work after the context is published. */
     public void start() {
+        problemAlerts.started(settingsRepository);
+        pushService.init(settingsRepository, config.vapidPublicKey(), config.vapidPrivateKey());
         jobs.start(config.scannerIntervalSeconds());
+    }
+
+    public com.sheshbazar.service.ProblemAlerts problemAlerts() {
+        return problemAlerts;
     }
 
     public AppConfig config() {
@@ -351,6 +369,14 @@ public final class AppContext implements AutoCloseable {
 
     public com.sheshbazar.service.ReferralService referralService() {
         return referralService;
+    }
+
+    public com.sheshbazar.service.ImpactService impactService() {
+        return impactService;
+    }
+
+    public com.sheshbazar.service.PushService pushService() {
+        return pushService;
     }
 
     public FavouriteService favouriteService() {
@@ -436,6 +462,9 @@ public final class AppContext implements AutoCloseable {
     @Override
     public void close() {
         jobs.close();
+        problemAlerts.stopped(settingsRepository);
+        problemAlerts.close();
+        pushService.close();
         dataSource.close();
     }
 }
