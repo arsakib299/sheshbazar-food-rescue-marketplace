@@ -8,9 +8,11 @@ import com.sheshbazar.repository.ListingRepository;
 import com.sheshbazar.repository.NotificationRepository;
 import com.sheshbazar.repository.OrderRepository;
 import com.sheshbazar.repository.ProductRepository;
+import com.sheshbazar.repository.ReviewRepository;
 import com.sheshbazar.repository.jdbc.JdbcCommissionPaymentRepository;
 import com.sheshbazar.repository.jdbc.JdbcEarningsRepository;
 import com.sheshbazar.repository.jdbc.JdbcFavouriteRepository;
+import com.sheshbazar.repository.jdbc.JdbcReviewRepository;
 import com.sheshbazar.repository.jdbc.JdbcReportRepository;
 import com.sheshbazar.repository.SavedLocationRepository;
 import com.sheshbazar.repository.ShopRepository;
@@ -42,6 +44,7 @@ import com.sheshbazar.service.DemoClockService;
 import com.sheshbazar.service.AdminAlertService;
 import com.sheshbazar.service.OrderMailer;
 import com.sheshbazar.service.FavouriteService;
+import com.sheshbazar.service.ReviewService;
 import com.sheshbazar.service.PasswordResetService;
 import com.sheshbazar.service.EarningsService;
 import com.sheshbazar.service.DemoRestockService;
@@ -106,6 +109,7 @@ public final class AppContext implements AutoCloseable {
     private final OrderMailer orderMailer;
     private final EmailSender emailSender;
     private final FavouriteService favouriteService;
+    private final ReviewService reviewService;
     private final PasswordResetService passwordResetService;
     private final EarningsService earningsService;
     private final ThumbnailCache thumbnails = new ThumbnailCache(300);
@@ -189,7 +193,8 @@ public final class AppContext implements AutoCloseable {
                 discountService, engine, clock);
 
         SellabilityChecker sellability = new SellabilityChecker(settingsService);
-        this.marketplaceService = new MarketplaceService(listings, shops, sellability, settingsService, clock);
+        ReviewRepository reviewRepository = new JdbcReviewRepository(tx);
+        this.marketplaceService = new MarketplaceService(listings, shops, sellability, settingsService, clock, reviewRepository);
         this.cartService = new CartService(listings, sellability, clock);
         this.geoService = new GeoService(zones, marketplaceService, config.geocoderUrl(), config.geocoderUserAgent(),
                 Clock.systemUTC());
@@ -199,6 +204,7 @@ public final class AppContext implements AutoCloseable {
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
         this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock, orderService);
+        this.reviewService = new ReviewService(reviewRepository, orderService, shopService, notifier, clock);
         this.favouriteService = new FavouriteService(new JdbcFavouriteRepository(tx), shopService, notifier, emailSender, clock);
         this.earningsService = new EarningsService(new JdbcEarningsRepository(tx), new JdbcCommissionPaymentRepository(tx),
                 settingsService, shopService, audit, notifier, clock);
@@ -308,6 +314,10 @@ public final class AppContext implements AutoCloseable {
     /** Where sellers contact the platform (e.g. to settle commission): the admin alert address. */
     public String supportEmail() {
         return config.adminNotifyEmail();
+    }
+
+    public ReviewService reviewService() {
+        return reviewService;
     }
 
     public FavouriteService favouriteService() {

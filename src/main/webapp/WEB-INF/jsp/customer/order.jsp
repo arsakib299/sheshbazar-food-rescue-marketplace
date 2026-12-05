@@ -81,6 +81,34 @@
                 <c:when test="${o.status == 'COMPLETED'}">
                     <div class="alert alert-success"><i class="bi bi-check-circle" aria-hidden="true"></i>
                         <div><fmt:message key="order.completedText"><fmt:param value="${o.savings}"/></fmt:message></div></div>
+                    <c:choose>
+                        <c:when test="${not empty review}">
+                            <section class="sb-card sb-card-body" aria-labelledby="rev-h">
+                                <h2 class="h6" id="rev-h"><fmt:message key="review.yours"/></h2>
+                                <t:stars value="${review.rating}"/>
+                                <c:if test="${not empty review.comment}"><p class="small mb-0 mt-1"><c:out value="${review.comment}"/></p></c:if>
+                            </section>
+                        </c:when>
+                        <c:when test="${canReview}">
+                            <section class="sb-card sb-card-body" aria-labelledby="rev-h">
+                                <h2 class="h5" id="rev-h"><i class="bi bi-star text-accent" aria-hidden="true"></i> <fmt:message key="review.heading"><fmt:param value="${o.shopName}"/></fmt:message></h2>
+                                <form method="post" action="${ctx}/customer/order?id=${o.id}">
+                                    <t:csrf/>
+                                    <input type="hidden" name="action" value="review">
+                                    <fieldset class="star-input mb-2">
+                                        <legend class="small fw-semibold mb-1"><fmt:message key="review.rating"/></legend>
+                                        <c:forEach begin="1" end="5" var="n">
+                                            <input type="radio" class="btn-check" name="rating" id="r${n}" value="${n}" required>
+                                            <label class="btn btn-sm btn-outline-warning" for="r${n}">${n} <i class="bi bi-star-fill" aria-hidden="true"></i></label>
+                                        </c:forEach>
+                                    </fieldset>
+                                    <label class="form-label small fw-semibold" for="f-comment"><fmt:message key="review.comment"/></label>
+                                    <textarea class="form-control mb-2" id="f-comment" name="comment" rows="2" maxlength="300"></textarea>
+                                    <button type="submit" class="btn btn-primary"><fmt:message key="review.submit"/></button>
+                                </form>
+                            </section>
+                        </c:when>
+                    </c:choose>
                 </c:when>
                 <c:otherwise>
                     <div class="alert alert-info"><i class="bi bi-info-circle" aria-hidden="true"></i>

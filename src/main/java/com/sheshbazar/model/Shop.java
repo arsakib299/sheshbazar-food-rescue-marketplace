@@ -25,6 +25,9 @@ public class Shop {
     /** Last-change time (epoch ms) of the logo / cover photo, 0 when there is none. Used as a cache-busting key. */
     private long logoVersion;
     private long coverVersion;
+    /** View fields: average customer rating (0 when none) and the number of reviews. */
+    private double ratingAverage;
+    private int ratingCount;
 
     private static final ZoneId DHAKA = ZoneId.of("Asia/Dhaka");
 
@@ -192,5 +195,19 @@ public class Shop {
 
     public void setVerified(boolean verified) {
         this.verified = verified;
+    }
+
+    public void setRating(double average, int count) {
+        this.ratingAverage = average;
+        this.ratingCount = count;
+    }
+
+    public int getRatingCount() {
+        return ratingCount;
+    }
+
+    /** Average rating rounded to one decimal, e.g. "4.6" (empty when there are no reviews). */
+    public String getRatingText() {
+        return ratingCount == 0 ? "" : String.format(java.util.Locale.ROOT, "%.1f", ratingAverage);
     }
 }

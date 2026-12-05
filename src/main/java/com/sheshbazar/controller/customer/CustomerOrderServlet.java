@@ -2,6 +2,7 @@ package com.sheshbazar.controller.customer;
 
 import com.sheshbazar.controller.BaseServlet;
 import com.sheshbazar.exception.BusinessException;
+import com.sheshbazar.exception.ValidationException;
 import com.sheshbazar.model.Order;
 import com.sheshbazar.model.PaymentType;
 import com.sheshbazar.service.OrderService;
@@ -24,6 +25,8 @@ public class CustomerOrderServlet extends BaseServlet {
         req.setAttribute("order", order);
         req.setAttribute("cancellable", order.isCancellableAt(app().clock().instant()));
         req.setAttribute("customer", orders.customer(customerId));
+        req.setAttribute("review", app().reviewService().reviewOf(order.getId()).orElse(null));
+        req.setAttribute("canReview", app().reviewService().canReview(order));
         render(req, resp, "customer/order");
     }
 
@@ -33,6 +36,12 @@ public class CustomerOrderServlet extends BaseServlet {
         long orderId = requiredId(req, "id");
         String back = "/customer/order?id=" + orderId;
         try {
+            if ("review".equals(req.getParameter("action"))) {
+                app().reviewService().submit(customerId, orderId, req.getParameter("rating"), req.getParameter("comment"));
+                flash(req, "success", "review.thanks");
+                redirect(req, resp, back);
+                return;
+            }
             if ("cancel".equals(req.getParameter("action"))) {
                 app().orderService().cancel(customerId, orderId);
                 flash(req, "success", "flash.orderCancelled");
@@ -41,6 +50,8 @@ public class CustomerOrderServlet extends BaseServlet {
                 flash(req, "success", "flash.orderConfirmed");
                 mailOrder(req, order);
             }
+        } catch (ValidationException e) {
+            flash(req, "danger", e.getFieldErrors().values().iterator().next());
         } catch (BusinessException e) {
             flash(req, "danger", e.getMessageKey(), e.getArgs());
         }

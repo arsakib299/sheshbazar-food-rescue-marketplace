@@ -430,6 +430,10 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 .input-mid { max-width: 8rem; }
 .store-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--sb-green-50); color: var(--sb-green-700); display: grid; place-items: center; font-size: 1.3rem; }
 .store-logo { width: 56px; height: 56px; border-radius: 16px; object-fit: cover; display: block; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.deal-rating { font-size: var(--sb-fs-sm); font-weight: 600; color: #b45309; white-space: nowrap; }
+.deal-rating .bi, .stars .bi { color: #f59e0b; }
+.stars { letter-spacing: 1px; }
+.star-input .btn { margin: 0 .15rem .25rem 0; }
 
 /* Mobile refinements (360px review) */
 @media (max-width: 575.98px) {

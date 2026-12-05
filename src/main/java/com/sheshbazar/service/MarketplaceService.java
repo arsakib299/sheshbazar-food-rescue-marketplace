@@ -9,6 +9,7 @@ import com.sheshbazar.model.Shop;
 import com.sheshbazar.model.SortOption;
 import com.sheshbazar.repository.ListingQuery;
 import com.sheshbazar.repository.ListingRepository;
+import com.sheshbazar.repository.ReviewRepository;
 import com.sheshbazar.repository.ShopRepository;
 
 import java.time.Clock;
@@ -33,13 +34,15 @@ public class MarketplaceService {
     private static final int FLASH_PERCENT = 40;
 
     private final ListingRepository listings;
+    private final ReviewRepository reviews;
     private final ShopRepository shops;
     private final SellabilityChecker sellability;
     private final SettingsService settings;
     private final Clock clock;
 
     public MarketplaceService(ListingRepository listings, ShopRepository shops, SellabilityChecker sellability,
-                              SettingsService settings, Clock clock) {
+                              SettingsService settings, Clock clock, ReviewRepository reviews) {
+        this.reviews = reviews;
         this.listings = listings;
         this.shops = shops;
         this.sellability = sellability;
@@ -62,7 +65,28 @@ public class MarketplaceService {
                 stream = stream.filter(l -> l.getDistanceKm() <= c.radiusKm());
             }
         }
-        return stream.sorted(c.sort().comparator()).limit(c.limit()).toList();
+        List<Listing> result = stream.sorted(c.sort().comparator()).limit(c.limit()).toList();
+        attachRatings(result.stream().map(Listing::getShop).toList());
+        return result;
+    }
+
+    /** Puts each shop's average rating on it, with one query for all of them. */
+    private void attachRatings(List<Shop> shopList) {
+        if (reviews == null || shopList.isEmpty()) {
+            return;
+        }
+        Map<Long, ReviewRepository.Rating> ratings = reviews.ratings(shopList.stream().map(Shop::getId).toList());
+        for (Shop s : shopList) {
+            ReviewRepository.Rating r = ratings.get(s.getId());
+            if (r != null) {
+                s.setRating(r.average(), r.count());
+            }
+        }
+    }
+
+    /** Newest reviews of a shop, for its page. */
+    public List<ReviewRepository.Review> latestReviews(long shopId) {
+        return reviews == null ? List.of() : reviews.latest(shopId, 10);
     }
 
     /**
@@ -110,7 +134,9 @@ public class MarketplaceService {
                 .sorted(SortOption.DISCOUNT.comparator()).limit(HOME_SECTION_SIZE).toList();
         List<Listing> boxes = all.stream().filter(l -> l.getType() == ListingType.RESCUE_BOX)
                 .limit(HOME_SECTION_SIZE).toList();
-        return new Home(nearby, expiring, expiringHours, flash, boxes, shops.findPopular(6), all.size());
+        List<Shop> popular = shops.findPopular(6);
+        attachRatings(popular);
+        return new Home(nearby, expiring, expiringHours, flash, boxes, popular, all.size());
     }
 
     /**
@@ -141,6 +167,7 @@ public class MarketplaceService {
         if (origin != null) {
             l.setDistanceKm(origin.distanceKm(l.getShop().getLocation()));
         }
+        attachRatings(List.of(l.getShop()));
         return l;
     }
 
@@ -150,6 +177,7 @@ public class MarketplaceService {
 
     public ShopPage shop(long shopId, GeoPoint origin) {
         Shop shop = shops.findById(shopId).filter(Shop::isVerified).orElseThrow(NotFoundException::new);
+        attachRatings(List.of(shop));
         List<Listing> deals = search(new SearchCriteria(null, null, null, null, SortOption.EXPIRING, origin, shopId, 100));
         Double distance = origin == null ? null : origin.distanceKm(shop.getLocation());
         return new ShopPage(shop, deals, distance);

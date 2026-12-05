@@ -37,6 +37,7 @@
         <div class="deal-shop">
             <i class="bi bi-shop" aria-hidden="true"></i>
             <span><c:out value="${l.shop.name}"/></span>
+            <c:if test="${l.shop.ratingCount > 0}"><span class="deal-rating" title="<fmt:message key='review.count'><fmt:param value='${l.shop.ratingCount}'/></fmt:message>"><i class="bi bi-star-fill" aria-hidden="true"></i> ${l.shop.ratingText}<span class="text-muted"> (${l.shop.ratingCount})</span></span></c:if>
             <c:if test="${l.shop.verified}">
                 <i class="bi bi-patch-check-fill verified" aria-hidden="true"></i>
                 <span class="visually-hidden"><fmt:message key="shop.verified"/></span>

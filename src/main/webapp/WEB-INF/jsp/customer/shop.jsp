@@ -44,4 +44,25 @@
             </div>
         </c:otherwise>
     </c:choose>
+    <section class="mt-4" aria-labelledby="reviews-h">
+        <h2 class="h5" id="reviews-h"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> <fmt:message key="review.shopHeading"/>
+            <c:if test="${s.ratingCount > 0}"><span class="deal-rating ms-1">${s.ratingText}<span class="text-muted"> · <fmt:message key="review.count"><fmt:param value="${s.ratingCount}"/></fmt:message></span></span></c:if></h2>
+        <c:choose>
+            <c:when test="${empty reviews}"><p class="small text-muted mb-0"><fmt:message key="review.none"/></p></c:when>
+            <c:otherwise>
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    <c:forEach items="${reviews}" var="r">
+                        <div class="col"><div class="sb-card sb-card-body h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <t:stars value="${r.rating}"/>
+                                <span class="small text-muted">${sb:dateTime(r.createdAt)}</span>
+                            </div>
+                            <c:if test="${not empty r.comment}"><p class="small mb-1"><c:out value="${r.comment}"/></p></c:if>
+                            <div class="small text-muted"><c:out value="${r.reviewerName}"/> · <fmt:message key="review.verifiedPickup"/></div>
+                        </div></div>
+                    </c:forEach>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </t:page>
