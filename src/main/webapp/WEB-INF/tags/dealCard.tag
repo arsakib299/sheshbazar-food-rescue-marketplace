@@ -44,6 +44,7 @@
             </c:if>
             <c:if test="${not empty l.distanceKm}"><span aria-hidden="true">·</span><span>${sb:km(l.distanceKm)}</span></c:if>
         </div>
+        <t:dietBadges tags="${l.dietaryTags}"/>
         <div class="d-flex align-items-baseline gap-2 flex-wrap">
             <span class="price-now">${l.payablePrice}</span>
             <c:if test="${l.discountPercent > 0}">

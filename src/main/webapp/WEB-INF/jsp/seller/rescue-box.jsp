@@ -45,6 +45,7 @@
                     <div class="col-md-6"><t:field name="pickupStart" label="product.pickupStart" type="datetime-local" required="true"/></div>
                     <div class="col-md-6"><t:field name="pickupEnd" label="product.pickupEnd" type="datetime-local" required="true"/></div>
                 </div>
+                <t:dietPicker selected="${not empty form.dietaryTags ? form.dietaryTags : ''}"/>
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" id="f-repeat" name="repeat" value="on" ${param.repeat == 'on' ? 'checked' : ''}>
                     <label class="form-check-label" for="f-repeat"><strong><fmt:message key="box.repeat"/></strong>

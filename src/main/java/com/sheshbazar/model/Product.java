@@ -11,6 +11,7 @@ public class Product {
     private long shopId;
     private String name;
     private String description;
+    private DietaryTags dietaryTags = DietaryTags.NONE;
     private ProductCategory category;
     private FoodType foodType;
     private String unit;
@@ -30,6 +31,7 @@ public class Product {
         this.shopId = template.shopId;
         this.name = template.name;
         this.description = template.description;
+        this.dietaryTags = template.dietaryTags;
         this.category = template.category;
         this.foodType = template.foodType;
         this.unit = template.unit;
@@ -84,6 +86,14 @@ public class Product {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public DietaryTags getDietaryTags() {
+        return dietaryTags;
+    }
+
+    public void setDietaryTags(DietaryTags dietaryTags) {
+        this.dietaryTags = dietaryTags == null ? DietaryTags.NONE : dietaryTags;
     }
 
     public String getDescription() {

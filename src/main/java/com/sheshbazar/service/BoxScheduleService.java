@@ -52,7 +52,8 @@ public class BoxScheduleService {
         schedules.insert(new Schedule(0, shopId, form.get("title").trim(), description, form.get("category"), form.get("foodType"),
                 Money.of(form.get("boxPrice").trim()), Money.of(form.get("minValue").trim()), Integer.parseInt(form.get("count").trim()),
                 start.toLocalTime().withSecond(0).withNano(0), end.toLocalTime().withSecond(0).withNano(0), true,
-                start.toLocalDate()), clock.instant());
+                start.toLocalDate(), com.sheshbazar.model.DietaryTags.fromParams(
+                        form.get("dietaryTags") == null ? null : form.get("dietaryTags").split(",")).toDb()), clock.instant());
     }
 
     public List<Schedule> list(long sellerId) {
@@ -123,6 +124,7 @@ public class BoxScheduleService {
         f.put("boxPrice", s.boxPrice().getAmount().toPlainString());
         f.put("minValue", s.minValue().getAmount().toPlainString());
         f.put("count", String.valueOf(s.count()));
+        f.put("dietaryTags", s.dietaryTags() == null ? "" : s.dietaryTags());
         f.put("pickupStart", TimeUtil.toLocalInput(w.start()));
         f.put("pickupEnd", TimeUtil.toLocalInput(w.end()));
         return f;

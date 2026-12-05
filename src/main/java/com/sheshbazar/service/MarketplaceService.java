@@ -54,7 +54,7 @@ public class MarketplaceService {
         Instant now = clock.instant();
         GeoPoint.BoundingBox box = c.origin() != null && c.radiusKm() != null ? c.origin().boundingBox(c.radiusKm()) : null;
         List<Listing> candidates = listings.search(new ListingQuery(c.text(), c.category(), c.type(), c.shopId(), box,
-                now, now.plus(settings.stopSellingBuffer()), 300));
+                now, now.plus(settings.stopSellingBuffer()), 300, c.diet(), c.freeFrom()));
         Stream<Listing> stream = candidates.stream().filter(l -> sellability.isSellable(l, now));
         if (c.origin() != null) {
             stream = stream.map(l -> {

@@ -187,6 +187,7 @@ public class ListingService {
         Money price = v.money("boxPrice", form.get("boxPrice"), false);
         Money value = v.money("minValue", form.get("minValue"), false);
         int count = v.intRange("count", form.get("count"), 1, 50);
+        com.sheshbazar.model.DietaryTags tags = v.dietaryTags("diet", form.get("dietaryTags"));
         if (price != null && value != null && !price.isLessThan(value)) {
             v.reject("minValue", "validation.boxValue");
         }
@@ -201,6 +202,7 @@ public class ListingService {
         }
         RescueBoxListing box = ListingFactory.rescueBox(seller.getShop().getId(), title, description, category, foodType,
                 price, value, count, pickup, new ExpiryWindow(now, sellUntil), now);
+        box.setDietaryTags(tags);
         listings.insert(box);
         return box;
     }

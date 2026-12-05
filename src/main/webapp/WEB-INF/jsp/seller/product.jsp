@@ -85,6 +85,16 @@
             </section>
         </div>
         <div class="col-lg-4">
+            <section class="sb-card sb-card-body mb-4" aria-labelledby="pdiet-h" id="product-diet">
+                <h2 class="h5" id="pdiet-h"><i class="bi bi-flower1 text-brand" aria-hidden="true"></i> <fmt:message key="diet.heading"/></h2>
+                <form method="post" action="${ctx}/seller/product">
+                    <t:csrf/>
+                    <input type="hidden" name="id" value="${product.id}">
+                    <input type="hidden" name="action" value="diet">
+                    <t:dietPicker selected="${failedAction == 'diet' ? dietCsv : product.dietaryTags.toDb()}"/>
+                    <button type="submit" class="btn btn-outline-primary btn-sm"><fmt:message key="diet.save"/></button>
+                </form>
+            </section>
             <section class="sb-card sb-card-body mb-4" aria-labelledby="pphoto-h" id="product-photo">
                 <h2 class="h5" id="pphoto-h"><i class="bi bi-image text-brand" aria-hidden="true"></i> <fmt:message key="productPhoto.heading"/></h2>
                 <div class="photo-frame photo-product">

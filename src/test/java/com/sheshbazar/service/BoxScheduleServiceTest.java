@@ -19,7 +19,7 @@ class BoxScheduleServiceTest {
 
     private static Schedule schedule(LocalTime start, LocalTime end, LocalDate lastListed) {
         return new Schedule(1, 7, "Evening Bread Box", "Assorted", "BAKERY", "BAKERY", Money.of("150"), Money.of("400"), 5,
-                start, end, true, lastListed);
+                start, end, true, lastListed, "VEGETARIAN,MILK");
     }
 
     /** An instant at a Bangladesh wall-clock time on DAY. */
@@ -61,6 +61,7 @@ class BoxScheduleServiceTest {
         assertEquals("150.00", f.get("boxPrice"));
         assertEquals("400.00", f.get("minValue"));
         assertEquals("5", f.get("count"));
+        assertEquals("VEGETARIAN,MILK", f.get("dietaryTags"), "the daily box keeps its diet and allergen tags");
         assertEquals(TimeUtil.toLocalInput(at(19, 0)), f.get("pickupStart"));
         assertEquals(TimeUtil.toLocalInput(at(22, 0)), f.get("pickupEnd"));
     }

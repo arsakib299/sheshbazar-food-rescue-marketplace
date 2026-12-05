@@ -13,7 +13,7 @@ public interface BoxScheduleRepository {
 
     record Schedule(long id, long shopId, String title, String description, String category, String foodType,
                     Money boxPrice, Money minValue, int count, LocalTime pickupStart, LocalTime pickupEnd,
-                    boolean active, LocalDate lastListedOn) {
+                    boolean active, LocalDate lastListedOn, String dietaryTags) {
         public long getId() {
             return id;
         }

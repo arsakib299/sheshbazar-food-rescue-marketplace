@@ -95,6 +95,7 @@ CREATE TABLE products (
     shop_id         BIGINT NOT NULL,
     name            VARCHAR(120) NOT NULL,
     description     VARCHAR(500) NULL,
+    dietary_tags    VARCHAR(120) NULL,
     category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES') NOT NULL,
     food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE') NOT NULL,
     unit            VARCHAR(40) NOT NULL,
@@ -146,6 +147,7 @@ CREATE TABLE listings (
     batch_id        BIGINT NULL,
     title           VARCHAR(120) NOT NULL,
     description     VARCHAR(500) NULL,
+    dietary_tags    VARCHAR(120) NULL,
     category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES') NOT NULL,
     food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE') NOT NULL,
     -- For RESCUE_BOX: original_price = declared minimum value, floor_price = fixed box price.
@@ -326,6 +328,7 @@ CREATE TABLE box_schedules (
     shop_id          BIGINT NOT NULL,
     title            VARCHAR(120) NOT NULL,
     description      VARCHAR(500) NULL,
+    dietary_tags     VARCHAR(120) NULL,
     category         VARCHAR(20) NOT NULL,
     food_type        VARCHAR(20) NOT NULL,
     box_price        DECIMAL(10,2) NOT NULL,

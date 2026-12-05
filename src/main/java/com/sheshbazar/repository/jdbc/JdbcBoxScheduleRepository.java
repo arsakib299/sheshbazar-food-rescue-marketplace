@@ -23,11 +23,12 @@ public class JdbcBoxScheduleRepository extends JdbcSupport implements BoxSchedul
     public long insert(Schedule s, Instant at) {
         return insert("""
                         INSERT INTO box_schedules (shop_id, title, description, category, food_type, box_price, min_value,
-                                                   box_count, pickup_start, pickup_end, active, last_listed_on, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                                   box_count, pickup_start, pickup_end, active, last_listed_on, created_at,
+                                                   dietary_tags)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 s.shopId(), s.title(), s.description(), s.category(), s.foodType(), s.boxPrice(), s.minValue(), s.count(),
                 Time.valueOf(s.pickupStart()), Time.valueOf(s.pickupEnd()), s.active(),
-                s.lastListedOn() == null ? null : Date.valueOf(s.lastListedOn()), at);
+                s.lastListedOn() == null ? null : Date.valueOf(s.lastListedOn()), at, s.dietaryTags());
     }
 
     @Override
@@ -65,6 +66,6 @@ public class JdbcBoxScheduleRepository extends JdbcSupport implements BoxSchedul
         return new Schedule(rs.getLong("id"), rs.getLong("shop_id"), rs.getString("title"), rs.getString("description"),
                 rs.getString("category"), rs.getString("food_type"), money(rs, "box_price"), money(rs, "min_value"),
                 rs.getInt("box_count"), rs.getTime("pickup_start").toLocalTime(), rs.getTime("pickup_end").toLocalTime(),
-                rs.getBoolean("active"), last == null ? null : last.toLocalDate());
+                rs.getBoolean("active"), last == null ? null : last.toLocalDate(), rs.getString("dietary_tags"));
     }
 }

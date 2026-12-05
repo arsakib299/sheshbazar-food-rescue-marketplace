@@ -46,6 +46,7 @@ public class SellerRescueBoxServlet extends BaseServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Map<String, String> values = form(req, FIELDS);
+        values.put("dietaryTags", dietParam(req));
         try {
             RescueBoxListing box = app().listingService().createRescueBox(currentUser(req).getId(), values);
             if ("on".equals(req.getParameter("repeat"))) {

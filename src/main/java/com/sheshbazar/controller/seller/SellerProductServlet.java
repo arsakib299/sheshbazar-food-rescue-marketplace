@@ -81,6 +81,10 @@ public class SellerProductServlet extends BaseServlet {
                     app().catalogService().removeImage(sellerId, productId);
                     flash(req, "success", "flash.productImageRemoved");
                 }
+                case "diet" -> {
+                    app().catalogService().saveDietaryTags(sellerId, productId, dietParam(req));
+                    flash(req, "success", "flash.dietSaved");
+                }
                 case "archive" -> {
                     app().catalogService().setProductActive(sellerId, productId, false);
                     flash(req, "success", "flash.productArchived");
@@ -96,6 +100,7 @@ public class SellerProductServlet extends BaseServlet {
             req.setAttribute("errors", e.getFieldErrors());
             req.setAttribute("form", form(req, "batchNumber", "quantity", "expiryAt", "pickupStart", "pickupEnd"));
             req.setAttribute("failedAction", action);
+            req.setAttribute("dietCsv", dietParam(req));
             req.setAttribute("failedBatch", req.getParameter("batchId"));
             req.setAttribute(FLASH, Flash.of("danger", "error.validation"));
             resp.setStatus(422);

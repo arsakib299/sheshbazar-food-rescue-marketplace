@@ -191,6 +191,12 @@ public abstract class BaseServlet extends HttpServlet {
         return values;
     }
 
+    /** The ticked dietary-tag boxes (name="diet") as one comma-separated value for the form map. */
+    protected String dietParam(HttpServletRequest req) {
+        String[] values = req.getParameterValues("diet");
+        return values == null ? "" : String.join(",", values);
+    }
+
     protected Optional<Long> optionalLong(HttpServletRequest req, String name) {
         String v = req.getParameter(name);
         if (v == null || v.isBlank()) {

@@ -24,6 +24,7 @@ public final class ListingFactory {
         l.setBatch(batch);
         l.setTitle(product.getName());
         l.setDescription(product.getDescription());
+        l.setDietaryTags(product.getDietaryTags());
         l.setCategory(product.getCategory());
         l.setFoodType(product.getFoodType());
         l.setOriginalPrice(product.getOriginalPrice());

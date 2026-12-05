@@ -11,4 +11,6 @@ public interface ProductRepository extends Repository<Product> {
     List<Product> findByShop(long shopId);
 
     void setActive(long productId, boolean active);
+
+    void updateDietaryTags(long productId, String dietaryTags);
 }

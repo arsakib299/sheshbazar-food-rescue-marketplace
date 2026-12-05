@@ -20,7 +20,7 @@
             data-t-shop="<fmt:message key='suggest.shop'/>" data-t-none="<fmt:message key='suggest.none'/>"
             data-t-off="<fmt:message key='suggest.off'/>"></ul>
         </div>
-        <details class="sb-card sb-card-body py-2 mb-3" ${not empty criteria.category or not empty criteria.type or not empty criteria.radiusKm ? 'open' : ''}>
+        <details class="sb-card sb-card-body py-2 mb-3" ${not empty criteria.category or not empty criteria.type or not empty criteria.radiusKm or not empty criteria.diet or not empty criteria.freeFrom ? 'open' : ''}>
             <summary class="fw-semibold"><i class="bi bi-sliders" aria-hidden="true"></i> <fmt:message key="deals.filters"/></summary>
             <div class="row g-2 mt-1">
                 <div class="col-6 col-md-3">
@@ -53,6 +53,21 @@
                             <c:if test="${so != 'NEAREST' or not empty loc}"><option value="${so}" ${criteria.sort == so ? 'selected' : ''}><fmt:message key="sort.${so}"/></option></c:if>
                         </c:forEach>
                     </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="f-diet"><fmt:message key="diet.filter"/></label>
+                    <select class="form-select" id="f-diet" name="diet">
+                        <option value=""><fmt:message key="common.all"/></option>
+                        <c:forEach items="${diets}" var="d"><option value="${d}" ${criteria.diet == d ? 'selected' : ''}><fmt:message key="${d.key}"/></option></c:forEach>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="f-free"><fmt:message key="diet.freeFrom"/></label>
+                    <select class="form-select" id="f-free" name="free" aria-describedby="free-hint">
+                        <option value=""><fmt:message key="diet.anyAllergen"/></option>
+                        <c:forEach items="${allergens}" var="a"><option value="${a}" ${criteria.freeFrom == a ? 'selected' : ''}><fmt:message key="diet.without"><fmt:param><fmt:message key="${a.key}"/></fmt:param></fmt:message></option></c:forEach>
+                    </select>
+                    <div class="form-text" id="free-hint"><fmt:message key="diet.freeHint"/></div>
                 </div>
                 <div class="col-12 d-flex gap-2">
                     <button class="btn btn-primary" type="submit"><fmt:message key="common.apply"/></button>

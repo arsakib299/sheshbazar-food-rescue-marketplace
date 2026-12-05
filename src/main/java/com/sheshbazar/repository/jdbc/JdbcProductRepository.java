@@ -32,10 +32,10 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
     public long insert(Product p) {
         long id = insert("""
                         INSERT INTO products (shop_id, name, description, category, food_type, unit, original_price,
-                                              floor_price, active, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                              floor_price, active, created_at, dietary_tags)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 p.getShopId(), p.getName(), p.getDescription(), p.getCategory(), p.getFoodType(), p.getUnit(),
-                p.getOriginalPrice(), p.getFloorPrice(), p.isActive(), p.getCreatedAt());
+                p.getOriginalPrice(), p.getFloorPrice(), p.isActive(), p.getCreatedAt(), p.getDietaryTags().toDb());
         p.setId(id);
         return id;
     }
@@ -51,12 +51,18 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
         update("UPDATE products SET active = ? WHERE id = ?", active, productId);
     }
 
+    @Override
+    public void updateDietaryTags(long productId, String dietaryTags) {
+        update("UPDATE products SET dietary_tags = ? WHERE id = ?", dietaryTags, productId);
+    }
+
     private static Product map(ResultSet rs) throws SQLException {
         Product p = new Product();
         p.setId(rs.getLong("id"));
         p.setShopId(rs.getLong("shop_id"));
         p.setName(rs.getString("name"));
         p.setDescription(rs.getString("description"));
+        p.setDietaryTags(com.sheshbazar.model.DietaryTags.fromDb(rs.getString("dietary_tags")));
         p.setCategory(enumOf(ProductCategory.class, rs, "category"));
         p.setFoodType(enumOf(FoodType.class, rs, "food_type"));
         p.setUnit(rs.getString("unit"));

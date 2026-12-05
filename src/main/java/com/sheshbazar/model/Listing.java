@@ -12,6 +12,7 @@ public abstract class Listing {
     private long shopId;
     private String title;
     private String description;
+    private DietaryTags dietaryTags = DietaryTags.NONE;
     private ProductCategory category;
     private FoodType foodType;
     private Money originalPrice;
@@ -104,6 +105,14 @@ public abstract class Listing {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public DietaryTags getDietaryTags() {
+        return dietaryTags;
+    }
+
+    public void setDietaryTags(DietaryTags dietaryTags) {
+        this.dietaryTags = dietaryTags == null ? DietaryTags.NONE : dietaryTags;
     }
 
     public String getDescription() {

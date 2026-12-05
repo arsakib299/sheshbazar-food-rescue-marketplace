@@ -118,6 +118,7 @@
                     </div>
                 </div>
             </fieldset>
+            <t:dietPicker selected="${form.dietaryTags}"/>
             <button type="submit" class="btn btn-primary"><fmt:message key="products.save"/></button>
         </form>
     </section>

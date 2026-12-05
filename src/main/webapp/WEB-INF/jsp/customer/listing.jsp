@@ -63,6 +63,7 @@
                 </div>
             </c:if>
             <c:if test="${not empty l.description}"><p><c:out value="${l.description}"/></p></c:if>
+            <t:dietBadges tags="${l.dietaryTags}" box="${l.rescueBox}"/>
 
             <dl class="sb-card sb-card-body dl-tight mb-3">
                 <dt><i class="bi bi-clock" aria-hidden="true"></i> <fmt:message key="listingPage.pickup"/></dt>

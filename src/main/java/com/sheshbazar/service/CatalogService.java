@@ -96,6 +96,7 @@ public class CatalogService {
         p.setShopId(shopId(sellerId));
         p.setName(v.required("name", form.get("name"), 120));
         p.setDescription(v.optional("description", form.get("description"), 500));
+        p.setDietaryTags(v.dietaryTags("diet", form.get("dietaryTags")));
         p.setCategory(v.enumValue("category", ProductCategory.class, form.get("category")));
         p.setFoodType(v.enumValue("foodType", FoodType.class, form.get("foodType")));
         p.setUnit(v.required("unit", form.get("unit"), 40));
@@ -188,6 +189,18 @@ public class CatalogService {
             batch.changeStatus(BatchStatus.REMOVED);
             batches.updateStatus(batchId, BatchStatus.REMOVED);
             listings.expireByBatch(batchId);
+        });
+    }
+
+    /** Changes a product's dietary tags; its open deals show the new tags right away. */
+    public void saveDietaryTags(long sellerId, long productId, String csv) {
+        product(sellerId, productId);
+        FormValidator v = new FormValidator();
+        String tags = v.dietaryTags("diet", csv).toDb();
+        v.throwIfInvalid();
+        tx.run(() -> {
+            products.updateDietaryTags(productId, tags);
+            listings.updateDietaryTagsForProduct(productId, tags);
         });
     }
 

@@ -11,5 +11,6 @@ import java.time.Instant;
  * {@code box} is the bounding-box pre-filter for radius search.
  */
 public record ListingQuery(String text, ProductCategory category, ListingType type, Long shopId,
-                           GeoPoint.BoundingBox box, Instant now, Instant expiryCutoff, int limit) {
+                           GeoPoint.BoundingBox box, Instant now, Instant expiryCutoff, int limit,
+                           com.sheshbazar.model.DietaryTag diet, com.sheshbazar.model.DietaryTag freeFrom) {
 }

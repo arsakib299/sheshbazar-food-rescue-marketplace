@@ -34,6 +34,9 @@ public interface ListingRepository extends Repository<Listing> {
 
     void updateSellUntil(long listingId, Instant sellUntil);
 
+    /** Copies a product's new dietary tags to its open (active or paused) deals. */
+    int updateDietaryTagsForProduct(long productId, String dietaryTags);
+
     /** Increments and returns the new report count. */
     int incrementReportCount(long listingId);
 

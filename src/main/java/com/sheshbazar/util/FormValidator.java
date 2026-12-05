@@ -144,6 +144,16 @@ public final class FormValidator {
         }
     }
 
+    /** Dietary tags from a comma-separated list of ticked boxes; contradicting choices are rejected. */
+    public com.sheshbazar.model.DietaryTags dietaryTags(String field, String csv) {
+        try {
+            return com.sheshbazar.model.DietaryTags.fromParams(csv == null || csv.isBlank() ? null : csv.split(","));
+        } catch (IllegalArgumentException e) {
+            reject(field, e.getMessage());
+            return com.sheshbazar.model.DietaryTags.NONE;
+        }
+    }
+
     public void reject(String field, String messageKey) {
         errors.putIfAbsent(field, messageKey);
     }

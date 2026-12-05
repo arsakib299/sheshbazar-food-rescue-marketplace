@@ -45,6 +45,7 @@ public class SellerProductsServlet extends BaseServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Map<String, String> values = form(req, FIELDS);
+        values.put("dietaryTags", dietParam(req));
         try {
             Product p = app().catalogService().addProduct(currentUser(req).getId(), values, uploadedPhoto(req, false));
             flash(req, "success", "flash.productAdded", p.getName());

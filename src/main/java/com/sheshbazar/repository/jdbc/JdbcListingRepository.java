@@ -57,6 +57,12 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
                     OR (l.type = 'RESCUE_BOX' AND l.box_remaining > 0))
             """;
 
+    /** Matches a tag list in which the seller stated the allergens. */
+    static final String STATED_ALLERGENS = "(^|,)(" + java.util.stream.Stream.concat(
+            java.util.stream.Stream.of(com.sheshbazar.model.DietaryTag.NO_ALLERGENS),
+            com.sheshbazar.model.DietaryTags.ALLERGENS.stream()).map(Enum::name)
+            .collect(java.util.stream.Collectors.joining("|")) + ")(,|$)";
+
     public JdbcListingRepository(TransactionManager tx) {
         super(tx);
     }
@@ -85,12 +91,13 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
         long id = insert("""
                         INSERT INTO listings (type, shop_id, product_id, batch_id, title, description, category, food_type,
                             original_price, floor_price, box_total, box_remaining, discount_type, discount_value,
-                            pickup_start, pickup_end, listed_at, sell_until, status, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                            pickup_start, pickup_end, listed_at, sell_until, status, created_at, dietary_tags)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 l.getType(), l.getShopId(), productId, batchId, l.getTitle(), l.getDescription(), l.getCategory(),
                 l.getFoodType(), l.getOriginalPrice(), l.getFloorPrice(), boxTotal, boxTotal, discountType,
                 discountValue, l.getPickupWindow().getStart(), l.getPickupWindow().getEnd(),
-                l.getExpiryWindow().getListedAt(), l.getExpiryWindow().getSellUntil(), l.getStatus(), l.getCreatedAt());
+                l.getExpiryWindow().getListedAt(), l.getExpiryWindow().getSellUntil(), l.getStatus(), l.getCreatedAt(),
+                l.getDietaryTags().toDb());
         l.setId(id);
         return id;
     }
@@ -121,6 +128,16 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
         if (q.type() != null) {
             sql.append(" AND l.type = ?");
             params.add(q.type());
+        }
+        if (q.diet() != null) {
+            sql.append(" AND FIND_IN_SET(?, l.dietary_tags) > 0");
+            params.add(q.diet().name());
+        }
+        if (q.freeFrom() != null) {
+            // Only deals whose seller stated the allergens (some ticked, or "no allergens"), without this one.
+            sql.append(" AND l.dietary_tags REGEXP ? AND FIND_IN_SET(?, l.dietary_tags) = 0");
+            params.add(STATED_ALLERGENS);
+            params.add(q.freeFrom().name());
         }
         if (q.shopId() != null) {
             sql.append(" AND l.shop_id = ?");
@@ -183,6 +200,12 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
     }
 
     @Override
+    public int updateDietaryTagsForProduct(long productId, String dietaryTags) {
+        return update("UPDATE listings SET dietary_tags = ? WHERE product_id = ? AND status IN ('ACTIVE', 'PAUSED')",
+                dietaryTags, productId);
+    }
+
+    @Override
     public int incrementReportCount(long listingId) {
         update("UPDATE listings SET report_count = report_count + 1 WHERE id = ?", listingId);
         return (int) queryLong("SELECT report_count FROM listings WHERE id = ?", listingId);
@@ -237,6 +260,7 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
         l.setShopId(rs.getLong("shop_id"));
         l.setTitle(rs.getString("title"));
         l.setDescription(rs.getString("description"));
+        l.setDietaryTags(com.sheshbazar.model.DietaryTags.fromDb(rs.getString("dietary_tags")));
         l.setCategory(enumOf(ProductCategory.class, rs, "category"));
         l.setFoodType(enumOf(FoodType.class, rs, "food_type"));
         l.setOriginalPrice(money(rs, "original_price"));
