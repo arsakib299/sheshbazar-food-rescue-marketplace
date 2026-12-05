@@ -233,6 +233,7 @@ public final class AppContext implements AutoCloseable {
         List<BackgroundJobs.NamedJob> jobList = new ArrayList<>(List.of(
                 new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
                 new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds),
+                new BackgroundJobs.NamedJob("pickup-reminders", orderService::sendPickupReminders),
                 new BackgroundJobs.NamedJob("daily-boxes", boxScheduleService::runIfDue)));
         if (config.demoRestock()) {
             // Runs after the expiry scan, so deals that just ended are already marked EXPIRED.

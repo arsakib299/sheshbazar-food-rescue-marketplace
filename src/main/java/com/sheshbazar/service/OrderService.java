@@ -290,6 +290,37 @@ public class OrderService {
         return released;
     }
 
+    /** How long before the end of the pickup window a customer with an uncollected order is reminded. */
+    static final java.time.Duration PICKUP_REMINDER = java.time.Duration.ofMinutes(30);
+
+    /**
+     * Background job: reminds each customer once, about 30 minutes before the pickup window ends, that a confirmed
+     * order is still waiting (in-app and, when they turned it on, on their phone). Orders confirmed inside that last
+     * half hour are skipped: the customer has just ordered and knows. Returns the number of reminders sent.
+     */
+    public int sendPickupReminders() {
+        Instant now = clock.instant();
+        int sent = 0;
+        for (Order order : orders.findPickupsEndingSoon(now, now.plus(PICKUP_REMINDER))) {
+            try {
+                if (orders.markPickupReminded(order.getId(), now) && needsReminder(order)) {
+                    notifier.send(order.getCustomerId(), "notify.pickupReminder", "/customer/order?id=" + order.getId(),
+                            order.getShopName(), TimeUtil.formatTime(order.getPickupWindow().getEnd()));
+                    sent++;
+                }
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Could not send the pickup reminder for order " + order.getId(), e);
+            }
+        }
+        return sent;
+    }
+
+    /** False for an order confirmed in the final half hour of its pickup window (or never confirmed). */
+    static boolean needsReminder(Order order) {
+        Instant confirmed = order.getConfirmedAt();
+        return confirmed != null && confirmed.isBefore(order.getPickupWindow().getEnd().minus(PICKUP_REMINDER));
+    }
+
     public List<Order> ordersForCustomer(long customerId) {
         return orders.findByCustomer(customerId);
     }

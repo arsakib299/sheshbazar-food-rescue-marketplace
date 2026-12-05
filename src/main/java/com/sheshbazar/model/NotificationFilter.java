@@ -8,7 +8,7 @@ public enum NotificationFilter {
     UNREAD(List.of()),
     EXPIRY(List.of("notify.batchExpiring", "notify.batchExpired", "notify.listingAutoPaused")),
     ORDERS(List.of("notify.newOrder", "notify.orderConfirmed", "notify.orderCancelled", "notify.holdExpired",
-            "notify.pickupDone", "notify.noShow")),
+            "notify.pickupDone", "notify.noShow", "notify.pickupReminder")),
     ACCOUNT(List.of("notify.passwordChanged", "notify.profileUpdated", "notify.otp", "notify.codRevoked",
             "notify.codRestored"));
 

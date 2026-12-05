@@ -213,6 +213,7 @@ CREATE TABLE orders (
     created_at       DATETIME(3) NOT NULL,
     confirmed_at     DATETIME(3) NULL,
     completed_at     DATETIME(3) NULL,
+    pickup_reminded_at DATETIME(3) NULL,  -- V15: the "pickup ends soon" reminder was sent
     KEY idx_orders_customer (customer_id, created_at),
     KEY idx_orders_shop_status (shop_id, status),
     KEY idx_orders_hold (status, hold_expires_at),

@@ -30,6 +30,12 @@ public interface OrderRepository extends Repository<Order> {
 
     List<Order> findExpiredHolds(Instant now);
 
+    /** Confirmed orders not yet reminded whose pickup window ends after {@code now} and no later than {@code until}. */
+    List<Order> findPickupsEndingSoon(Instant now, Instant until);
+
+    /** Records the pickup reminder; false when it was already recorded (by another run or server). */
+    boolean markPickupReminded(long orderId, Instant at);
+
     Optional<Order> findConfirmedByShopAndCode(long shopId, String pickupCode);
 
     SavingsSummary savingsForCustomer(long customerId);

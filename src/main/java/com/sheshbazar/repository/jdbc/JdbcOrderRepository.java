@@ -109,6 +109,18 @@ public class JdbcOrderRepository extends JdbcSupport implements OrderRepository 
     }
 
     @Override
+    public List<Order> findPickupsEndingSoon(Instant now, Instant until) {
+        return query(SELECT + " WHERE o.status = 'CONFIRMED' AND o.pickup_reminded_at IS NULL"
+                + " AND o.pickup_end > ? AND o.pickup_end <= ?", JdbcOrderRepository::map, now, until);
+    }
+
+    @Override
+    public boolean markPickupReminded(long orderId, Instant at) {
+        return update("UPDATE orders SET pickup_reminded_at = ? WHERE id = ? AND pickup_reminded_at IS NULL",
+                at, orderId) == 1;
+    }
+
+    @Override
     public Optional<Order> findConfirmedByShopAndCode(long shopId, String pickupCode) {
         return withItems(query(SELECT + " WHERE o.shop_id = ? AND o.pickup_code = ? AND o.status = 'CONFIRMED'",
                 JdbcOrderRepository::map, shopId, pickupCode)).stream().findFirst();
