@@ -15,6 +15,7 @@
                         <div class="col-md-6"><t:field name="password" label="field.password" type="password" required="true" autocomplete="new-password" hint="field.passwordHint"/></div>
                         <div class="col-md-6"><t:field name="confirmPassword" label="field.confirmPassword" type="password" required="true" autocomplete="new-password"/></div>
                     </div>
+                    <p class="small text-muted mb-2"><fmt:message key="register.agree"><fmt:param value="${pageContext.request.contextPath}/terms"/><fmt:param value="${pageContext.request.contextPath}/privacy"/></fmt:message></p>
                     <button type="submit" class="btn btn-primary w-100"><fmt:message key="registerCustomer.submit"/></button>
                 </form>
                 <p class="small text-muted mt-3 mb-0"><fmt:message key="register.haveAccount"/>

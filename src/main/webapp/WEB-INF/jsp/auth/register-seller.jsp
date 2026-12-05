@@ -64,6 +64,7 @@
                         </div>
                     </fieldset>
                     <div class="alert alert-info"><i class="bi bi-info-circle" aria-hidden="true"></i><div><fmt:message key="registerSeller.reviewNote"/></div></div>
+                    <p class="small text-muted mb-2"><fmt:message key="register.agree"><fmt:param value="${pageContext.request.contextPath}/terms"/><fmt:param value="${pageContext.request.contextPath}/privacy"/></fmt:message></p>
                     <button type="submit" class="btn btn-accent w-100"><fmt:message key="registerSeller.submit"/></button>
                 </form>
             </div>
