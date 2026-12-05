@@ -10,6 +10,7 @@ import com.sheshbazar.repository.OrderRepository;
 import com.sheshbazar.repository.ProductRepository;
 import com.sheshbazar.repository.jdbc.JdbcCommissionPaymentRepository;
 import com.sheshbazar.repository.jdbc.JdbcEarningsRepository;
+import com.sheshbazar.repository.jdbc.JdbcFavouriteRepository;
 import com.sheshbazar.repository.jdbc.JdbcReportRepository;
 import com.sheshbazar.repository.SavedLocationRepository;
 import com.sheshbazar.repository.ShopRepository;
@@ -40,6 +41,7 @@ import com.sheshbazar.service.CustomerAccountService;
 import com.sheshbazar.service.DemoClockService;
 import com.sheshbazar.service.AdminAlertService;
 import com.sheshbazar.service.OrderMailer;
+import com.sheshbazar.service.FavouriteService;
 import com.sheshbazar.service.PasswordResetService;
 import com.sheshbazar.service.EarningsService;
 import com.sheshbazar.service.DemoRestockService;
@@ -102,6 +104,8 @@ public final class AppContext implements AutoCloseable {
     private final OtpService otpService;
     private final AdminAlertService adminAlertService;
     private final OrderMailer orderMailer;
+    private final EmailSender emailSender;
+    private final FavouriteService favouriteService;
     private final PasswordResetService passwordResetService;
     private final EarningsService earningsService;
     private final ThumbnailCache thumbnails = new ThumbnailCache(300);
@@ -169,6 +173,7 @@ public final class AppContext implements AutoCloseable {
         this.otpService = new OtpService(notifier, email, clock, config.devMode());
         this.adminAlertService = new AdminAlertService(email, config.adminNotifyEmail());
         this.orderMailer = new OrderMailer(email);
+        this.emailSender = email;
         this.passwordResetService = new PasswordResetService(users, email, notifier, Clock.systemUTC());
         this.actionTokens = new ActionTokens(ActionTokens.keyFrom(config.actionSecret()), Clock.systemUTC());
         this.locationService = new LocationService(zones, savedLocations);
@@ -194,6 +199,7 @@ public final class AppContext implements AutoCloseable {
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
         this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock, orderService);
+        this.favouriteService = new FavouriteService(new JdbcFavouriteRepository(tx), shopService, notifier, emailSender, clock);
         this.earningsService = new EarningsService(new JdbcEarningsRepository(tx), new JdbcCommissionPaymentRepository(tx),
                 settingsService, shopService, audit, notifier, clock);
 
@@ -302,6 +308,10 @@ public final class AppContext implements AutoCloseable {
     /** Where sellers contact the platform (e.g. to settle commission): the admin alert address. */
     public String supportEmail() {
         return config.adminNotifyEmail();
+    }
+
+    public FavouriteService favouriteService() {
+        return favouriteService;
     }
 
     public OrderMailer orderMailer() {

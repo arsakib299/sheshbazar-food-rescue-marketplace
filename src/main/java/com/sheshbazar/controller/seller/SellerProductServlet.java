@@ -64,9 +64,10 @@ public class SellerProductServlet extends BaseServlet {
                     flash(req, "success", "flash.batchAdded", b.getBatchNumber());
                 }
                 case "publish" -> {
-                    app().listingService().publishBatch(sellerId, requiredId(req, "batchId"),
+                    var listing = app().listingService().publishBatch(sellerId, requiredId(req, "batchId"),
                             form(req, "pickupStart", "pickupEnd"));
                     flash(req, "success", "flash.published");
+                    alertFollowers(req, sellerId, listing.getId(), listing.getTitle());
                 }
                 case "removeBatch" -> {
                     app().catalogService().removeBatch(sellerId, requiredId(req, "batchId"));

@@ -289,6 +289,24 @@ CREATE TABLE commission_payments (
     CONSTRAINT fk_commission_payments_admin FOREIGN KEY (recorded_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE favourite_shops (
+    customer_id       BIGINT NOT NULL,
+    shop_id           BIGINT NOT NULL,
+    created_at        DATETIME(3) NOT NULL,
+    last_notified_at  DATETIME(3) NULL,
+    PRIMARY KEY (customer_id, shop_id),
+    KEY idx_favourite_shops_shop (shop_id),
+    CONSTRAINT fk_favourite_shops_customer FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_favourite_shops_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Customers who turned off new-deal e-mails (in-app notifications still arrive).
+CREATE TABLE deal_email_optouts (
+    customer_id  BIGINT PRIMARY KEY,
+    created_at   DATETIME(3) NOT NULL,
+    CONSTRAINT fk_deal_email_optouts_customer FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE settings (
     k  VARCHAR(60) PRIMARY KEY,
     v  VARCHAR(200) NOT NULL

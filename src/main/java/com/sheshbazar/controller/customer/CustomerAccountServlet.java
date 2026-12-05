@@ -17,6 +17,8 @@ public class CustomerAccountServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("account", app().customerAccountService().account(currentUser(req).getId()));
+        req.setAttribute("favShops", app().favouriteService().favouriteShops(currentUser(req).getId()));
+        req.setAttribute("dealEmails", app().favouriteService().emailsOn(currentUser(req).getId()));
         render(req, resp, "customer/account");
     }
 

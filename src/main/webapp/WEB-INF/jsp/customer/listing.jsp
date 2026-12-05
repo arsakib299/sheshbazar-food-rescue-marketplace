@@ -37,6 +37,7 @@
             <p class="deal-shop mb-2">
                 <i class="bi bi-shop" aria-hidden="true"></i>
                 <a href="${ctx}/shop?id=${l.shop.id}"><c:out value="${l.shop.name}"/></a>
+                <span class="ms-1"><t:favouriteButton shopId="${l.shop.id}" saved="${favourite}" back="/listing?id=${l.id}" small="true"/></span>
                 <c:if test="${l.shop.verified}"><span class="sb-badge tone-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><fmt:message key="shop.verified"/></span></c:if>
                 <c:if test="${not empty l.distanceKm}"><span>· ${sb:km(l.distanceKm)}</span></c:if>
             </p>

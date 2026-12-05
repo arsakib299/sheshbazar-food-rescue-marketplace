@@ -16,6 +16,9 @@ public class ShopServlet extends BaseServlet {
         var page = app().marketplaceService().shop(requiredId(req, "id"), origin(req));
         req.setAttribute("page", page);
         req.setAttribute("openNow", page.getShop().isOpenAt(app().clock().instant()));
+        var me = currentUser(req);
+        req.setAttribute("favourite", me != null && me.isCustomer()
+                && app().favouriteService().isFavourite(me.getId(), page.getShop().getId()));
         render(req, resp, "customer/shop");
     }
 }

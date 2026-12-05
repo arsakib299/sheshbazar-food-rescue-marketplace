@@ -46,6 +46,7 @@ public class SellerRelistServlet extends BaseServlet {
         try {
             SingleItemListing listing = app().listingService().relist(currentUser(req).getId(), templateId, values);
             flash(req, "success", "flash.relisted");
+            alertFollowers(req, currentUser(req).getId(), listing.getId(), listing.getTitle());
             redirect(req, resp, "/seller/listing?id=" + listing.getId());
         } catch (ValidationException e) {
             req.setAttribute("errors", e.getFieldErrors());

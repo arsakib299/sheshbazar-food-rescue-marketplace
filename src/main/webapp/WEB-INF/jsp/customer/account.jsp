@@ -64,4 +64,40 @@
             </section>
         </div>
     </div>
+
+    <section class="sb-card sb-card-body mt-4" id="favourites" aria-labelledby="fav-h">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h2 class="h5 mb-0" id="fav-h"><i class="bi bi-heart-fill text-danger" aria-hidden="true"></i> <fmt:message key="favourites.heading"/></h2>
+            <form method="post" action="${ctx}/customer/favourites" class="d-flex align-items-center gap-2">
+                <t:csrf/>
+                <input type="hidden" name="action" value="emails">
+                <input type="hidden" name="value" value="${dealEmails ? 'off' : 'on'}">
+                <span class="small text-muted"><i class="bi bi-envelope" aria-hidden="true"></i>
+                    <fmt:message key="${dealEmails ? 'favourites.emailsAreOn' : 'favourites.emailsAreOff'}"/></span>
+                <button type="submit" class="btn btn-sm btn-outline-secondary"><fmt:message key="${dealEmails ? 'favourites.turnOff' : 'favourites.turnOn'}"/></button>
+            </form>
+        </div>
+        <c:choose>
+            <c:when test="${empty favShops}"><p class="text-muted small mb-0"><fmt:message key="favourites.empty"/></p></c:when>
+            <c:otherwise>
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+                    <c:forEach items="${favShops}" var="fs">
+                        <div class="col">
+                            <div class="sb-card sb-card-body h-100 text-center">
+                                <a class="d-block text-decoration-none" href="${ctx}/shop?id=${fs.id}">
+                                    <c:choose>
+                                        <c:when test="${fs.hasLogo and not lowData}"><img class="store-logo mx-auto mb-2" src="${ctx}/media/shop?id=${fs.id}&amp;kind=logo&amp;v=${fs.logoVersion}" alt="" width="56" height="56" loading="lazy"></c:when>
+                                        <c:otherwise><div class="store-icon mx-auto mb-2"><i class="bi bi-shop" aria-hidden="true"></i></div></c:otherwise>
+                                    </c:choose>
+                                    <div class="fw-semibold text-body small"><c:out value="${fs.name}"/></div>
+                                    <div class="small text-muted"><c:out value="${fs.zoneName}"/></div>
+                                </a>
+                                <div class="mt-2"><t:favouriteButton shopId="${fs.id}" saved="true" back="/customer/account#favourites" small="true"/></div>
+                            </div>
+                        </div>
+                    </c:forEach>
+                </div>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </t:page>

@@ -15,7 +15,10 @@
                 <c:otherwise><div class="store-icon flex-shrink-0"><i class="bi bi-shop" aria-hidden="true"></i></div></c:otherwise>
             </c:choose>
             <div class="min-w-0">
-                <h1 class="h2 mb-1"><c:out value="${s.name}"/></h1>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                    <h1 class="h2 mb-0"><c:out value="${s.name}"/></h1>
+                    <t:favouriteButton shopId="${s.id}" saved="${favourite}" back="/shop?id=${s.id}" small="true"/>
+                </div>
                 <p class="mb-1"><span class="sb-badge tone-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><fmt:message key="shop.verified"/></span>
                     <span class="small text-muted"><fmt:message key="shopCategory.${s.category}"/></span></p>
                 <p class="small text-muted mb-0"><i class="bi bi-geo-alt" aria-hidden="true"></i> <c:out value="${s.address}"/>, <c:out value="${s.area}"/>

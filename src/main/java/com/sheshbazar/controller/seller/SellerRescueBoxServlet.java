@@ -49,6 +49,7 @@ public class SellerRescueBoxServlet extends BaseServlet {
         try {
             RescueBoxListing box = app().listingService().createRescueBox(currentUser(req).getId(), values);
             flash(req, "success", "flash.boxCreated");
+            alertFollowers(req, currentUser(req).getId(), box.getId(), box.getTitle());
             redirect(req, resp, "/seller/listing?id=" + box.getId());
         } catch (ValidationException e) {
             req.setAttribute("errors", e.getFieldErrors());

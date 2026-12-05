@@ -131,6 +131,15 @@ public abstract class BaseServlet extends HttpServlet {
         return "bn".equals(lang) ? java.util.Locale.forLanguageTag("bn") : java.util.Locale.ENGLISH;
     }
 
+    /** A seller listed a new deal: tell the customers who saved the shop (in the background). */
+    protected void alertFollowers(HttpServletRequest req, long sellerId, long listingId, String dealTitle) {
+        var shop = app().shopService().shopOf(sellerId);
+        String base = siteBase(req);
+        app().favouriteService().newDeal(shop.getId(), shop.getName(), dealTitle, "/listing?id=" + listingId, base,
+                customerId -> base + "/unsubscribe?t=" + app().actionTokens().create(
+                        UnsubscribeServlet.ACTION, customerId, UnsubscribeServlet.VALID_FOR));
+    }
+
     /** Re-shows a form with inline errors and the values the user typed. */
     protected void renderInvalid(HttpServletRequest req, HttpServletResponse resp, String view, ValidationException e,
                                  Map<String, String> values) throws ServletException, IOException {
