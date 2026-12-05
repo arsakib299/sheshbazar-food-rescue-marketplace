@@ -232,7 +232,8 @@
     var status = appCard.querySelector('[data-push-status]');
     if (ios && !standalone) { appCard.hidden = false; appCard.querySelector('[data-ios-hint]').hidden = false; }
     var keyBytes = function (s) {
-      var b64 = (s + '===='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+      // base64url without padding -> base64 (pad to a multiple of 4; an 87-character VAPID key needs one '=').
+      var b64 = (s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
       var raw = atob(b64), out = new Uint8Array(raw.length);
       for (var i = 0; i < raw.length; i++) { out[i] = raw.charCodeAt(i); }
       return out;
