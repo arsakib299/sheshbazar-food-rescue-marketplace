@@ -17,6 +17,7 @@ public class SellerEarningsServlet extends BaseServlet {
         var month = app().earningsService().month(req.getParameter("month"));
         req.setAttribute("st", app().earningsService().sellerStatement(currentUser(req).getId(), month));
         req.setAttribute("supportEmail", app().supportEmail());
+        req.setAttribute("bars", app().earningsService().last30Days(currentUser(req).getId()));
         render(req, resp, "seller/earnings");
     }
 }

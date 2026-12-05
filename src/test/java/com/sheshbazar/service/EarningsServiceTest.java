@@ -55,4 +55,22 @@ class EarningsServiceTest {
                 com.sheshbazar.model.Money.of("100"), Instant.EPOCH, null);
         assertEquals(com.sheshbazar.model.Money.ZERO, EarningsService.remaining(due, paid100));
     }
+
+    @Test
+    void thirtyDayChartFillsEmptyDaysAndScalesToTheBusiestDay() {
+        java.time.LocalDate first = java.time.LocalDate.of(2026, 11, 6);
+        java.time.LocalDate last = first.plusDays(29);
+        var byDate = java.util.Map.of(
+                first.plusDays(3), new com.sheshbazar.repository.EarningsRepository.Day(first.plusDays(3), 2, com.sheshbazar.model.Money.of("200")),
+                last, new com.sheshbazar.repository.EarningsRepository.Day(last, 1, com.sheshbazar.model.Money.of("50")));
+        var bars = EarningsService.bars(first, last, byDate);
+        assertEquals(30, bars.size());
+        assertEquals(first, bars.get(0).date());
+        assertEquals(0, bars.get(0).orders());
+        assertEquals(100, bars.get(3).percent(), "busiest day is full height");
+        assertEquals(25, bars.get(29).percent());
+        assertEquals(25, bars.get(29).getStep());
+        assertEquals(5, new EarningsService.DayBar(first, 1, com.sheshbazar.model.Money.of("1"), 1).getStep(), "a sale always shows");
+        assertEquals("6/11", bars.get(0).getLabel());
+    }
 }

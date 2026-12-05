@@ -566,3 +566,30 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 @media (max-width: 575.98px) {
   .home-search .input-group-lg > .form-control { font-size: 1rem; }
 }
+
+/* Seller 30-day sales chart (heights as classes: the CSP blocks inline styles). */
+.sales-chart { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-top: .5rem; }
+.sales-bar-wrap { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.sales-bar { width: 100%; background: var(--sb-green-600); border-radius: 3px 3px 0 0; }
+.sales-bar.is-empty { height: 2%; background: var(--sb-border); }
+.sales-day { font-size: 10px; color: var(--sb-text-muted); height: 14px; line-height: 14px; white-space: nowrap; }
+.sales-bar.h5 { height: 5%; }
+.sales-bar.h10 { height: 10%; }
+.sales-bar.h15 { height: 15%; }
+.sales-bar.h20 { height: 20%; }
+.sales-bar.h25 { height: 25%; }
+.sales-bar.h30 { height: 30%; }
+.sales-bar.h35 { height: 35%; }
+.sales-bar.h40 { height: 40%; }
+.sales-bar.h45 { height: 45%; }
+.sales-bar.h50 { height: 50%; }
+.sales-bar.h55 { height: 55%; }
+.sales-bar.h60 { height: 60%; }
+.sales-bar.h65 { height: 65%; }
+.sales-bar.h70 { height: 70%; }
+.sales-bar.h75 { height: 75%; }
+.sales-bar.h80 { height: 80%; }
+.sales-bar.h85 { height: 85%; }
+.sales-bar.h90 { height: 90%; }
+.sales-bar.h95 { height: 95%; }
+.sales-bar.h100 { height: 100%; }

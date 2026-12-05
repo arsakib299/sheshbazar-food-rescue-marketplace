@@ -18,6 +18,23 @@
             <div class="stat-label"><fmt:message key="earnings.net"><fmt:param value="${monthLabel}"/></fmt:message></div><div class="stat-value">${st.net}</div></div></div>
     </div>
 
+    <section class="sb-card sb-card-body mt-4" aria-labelledby="chart-h">
+        <h2 class="h5" id="chart-h"><i class="bi bi-bar-chart text-brand" aria-hidden="true"></i> <fmt:message key="earnings.chartHeading"/></h2>
+        <div class="sales-chart" aria-hidden="true">
+            <c:forEach items="${bars}" var="b" varStatus="i">
+                <div class="sales-bar-wrap" title="${b.label}: ${b.gross} (${b.orders})">
+                    <div class="sales-bar ${b.orders == 0 ? 'is-empty' : 'h' += b.step}"></div>
+                    <span class="sales-day">${i.first or i.last or i.index % 7 == 0 ? b.label : ''}</span>
+                </div>
+            </c:forEach>
+        </div>
+        <table class="visually-hidden">
+            <caption><fmt:message key="earnings.chartHeading"/></caption>
+            <thead><tr><th scope="col"><fmt:message key="common.date"/></th><th scope="col"><fmt:message key="revenue.orders"/></th><th scope="col"><fmt:message key="revenue.sales"/></th></tr></thead>
+            <tbody><c:forEach items="${bars}" var="b"><c:if test="${b.orders > 0}"><tr><td>${b.label}</td><td>${b.orders}</td><td>${b.gross}</td></tr></c:if></c:forEach></tbody>
+        </table>
+    </section>
+
     <section class="sb-card sb-card-body mt-4" aria-labelledby="due-h">
         <h2 class="h5" id="due-h"><i class="bi bi-receipt text-brand" aria-hidden="true"></i> <fmt:message key="earnings.dueHeading"><fmt:param value="${monthLabel}"/></fmt:message></h2>
         <c:choose>
@@ -67,7 +84,7 @@
                                     <td class="text-end nowrap">
                                         <c:choose>
                                             <c:when test="${l.beforeCommission}"><span class="small text-muted"><fmt:message key="earnings.beforeCommission"/></span></c:when>
-                                            <c:otherwise>${l.commission} <span class="small text-muted">(${l.rate}%)</span></c:otherwise>
+                                            <c:otherwise>${l.commission} <span class="small text-muted">(${l.rate.stripTrailingZeros().toPlainString()}%)</span></c:otherwise>
                                         </c:choose>
                                     </td>
                                     <td class="text-end nowrap fw-semibold">${l.net}</td>

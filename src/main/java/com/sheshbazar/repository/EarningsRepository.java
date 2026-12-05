@@ -72,7 +72,14 @@ public interface EarningsRepository {
         }
     }
 
+    /** Completed orders and sales of a shop for one Bangladesh day. */
+    record Day(java.time.LocalDate date, long orders, Money gross) {
+    }
+
     List<Line> lines(long shopId, Instant from, Instant to);
+
+    /** Days with at least one completed order since {@code from}, grouped by Bangladesh date (UTC+6). */
+    List<Day> daily(long shopId, Instant from);
 
     /** Per shop with at least one completed order in the period, highest commission first. */
     List<Sums> byShop(Instant from, Instant to);

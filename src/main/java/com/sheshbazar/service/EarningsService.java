@@ -171,6 +171,63 @@ public class EarningsService {
                 recentMonths());
     }
 
+    /** Sales of the seller's shop for each of the last 30 days (Bangladesh time), oldest first, days without sales as 0. */
+    public List<DayBar> last30Days(long sellerId) {
+        long shopId = shopService.shopOf(sellerId).getId();
+        LocalDate today = clock.instant().atZone(TimeUtil.DHAKA).toLocalDate();
+        LocalDate first = today.minusDays(29);
+        Map<LocalDate, EarningsRepository.Day> byDate = new java.util.HashMap<>();
+        for (EarningsRepository.Day d : earnings.daily(shopId, first.atStartOfDay(TimeUtil.DHAKA).toInstant())) {
+            byDate.put(d.date(), d);
+        }
+        return bars(first, today, byDate);
+    }
+
+    /** Fills every day between first and last, and scales each bar to the busiest day (0-100). */
+    static List<DayBar> bars(LocalDate first, LocalDate last, Map<LocalDate, EarningsRepository.Day> byDate) {
+        java.math.BigDecimal max = java.math.BigDecimal.ZERO;
+        for (EarningsRepository.Day d : byDate.values()) {
+            max = max.max(d.gross().getAmount());
+        }
+        List<DayBar> bars = new ArrayList<>();
+        for (LocalDate day = first; !day.isAfter(last); day = day.plusDays(1)) {
+            EarningsRepository.Day d = byDate.get(day);
+            Money gross = d == null ? Money.ZERO : d.gross();
+            int percent = max.signum() == 0 ? 0 : gross.getAmount().multiply(java.math.BigDecimal.valueOf(100))
+                    .divide(max, 0, java.math.RoundingMode.HALF_UP).intValue();
+            bars.add(new DayBar(day, d == null ? 0 : d.orders(), gross, percent));
+        }
+        return bars;
+    }
+
+    /** One day's bar: date, completed orders, sales and height (percent of the busiest day). */
+    public record DayBar(LocalDate date, long orders, Money gross, int percent) {
+        public LocalDate getDate() {
+            return date;
+        }
+
+        public long getOrders() {
+            return orders;
+        }
+
+        public Money getGross() {
+            return gross;
+        }
+
+        public int getPercent() {
+            return percent;
+        }
+
+        public String getLabel() {
+            return date.getDayOfMonth() + "/" + date.getMonthValue();
+        }
+
+        /** Height rounded to 5% steps (5-100) for the CSS classes h5 ... h100; inline styles are blocked by the CSP. */
+        public int getStep() {
+            return Math.max(5, Math.min(100, (int) Math.round(percent / 5.0) * 5));
+        }
+    }
+
     /** Everything the seller's Earnings page shows. */
     public record SellerStatement(YearMonth month, List<Line> lines, Money gross, Money commission, Payment paid,
                                   Money due, BigDecimal currentPercent, List<YearMonth> months, boolean currentMonth) {
