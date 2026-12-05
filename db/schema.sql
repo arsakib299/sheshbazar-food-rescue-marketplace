@@ -17,12 +17,16 @@ CREATE TABLE users (
     password_hash    VARCHAR(200) NOT NULL,
     mobile_verified  BOOLEAN NOT NULL DEFAULT FALSE,
     email_verified   BOOLEAN NOT NULL DEFAULT FALSE,
+    referral_code    VARCHAR(16) NULL,
+    referred_by      BIGINT NULL,
     active           BOOLEAN NOT NULL DEFAULT TRUE,
     failed_logins    INT NOT NULL DEFAULT 0,
     locked_until     DATETIME(3) NULL,
     created_at       DATETIME(3) NOT NULL,
     UNIQUE KEY uk_users_email (email),
     UNIQUE KEY uk_users_mobile (mobile),
+    UNIQUE KEY uk_users_referral_code (referral_code),
+    KEY idx_users_referred_by (referred_by),
     KEY idx_users_role (role)
 ) ENGINE=InnoDB;
 
@@ -364,3 +368,22 @@ INSERT INTO settings (k, v) VALUES
     ('no_show_limit', '3'),
     ('report_pause_threshold', '3'),
     ('hold_minutes', '15');
+
+CREATE TABLE referral_rewards (
+    referred_user_id  BIGINT PRIMARY KEY,
+    referrer_user_id  BIGINT NOT NULL,
+    rewarded_at       DATETIME(3) NOT NULL,
+    KEY idx_referral_rewards_referrer (referrer_user_id),
+    CONSTRAINT fk_referral_rewards_referred FOREIGN KEY (referred_user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_referral_rewards_referrer FOREIGN KEY (referrer_user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE commission_waivers (
+    shop_id           BIGINT NOT NULL,
+    period            CHAR(7) NOT NULL,          -- yyyy-MM, Bangladesh time
+    reason            VARCHAR(20) NOT NULL,      -- REFERRAL
+    referred_user_id  BIGINT NULL,               -- the invited shop's seller that earned it
+    created_at        DATETIME(3) NOT NULL,
+    PRIMARY KEY (shop_id, period),
+    CONSTRAINT fk_commission_waivers_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

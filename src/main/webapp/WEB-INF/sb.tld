@@ -8,6 +8,11 @@
     <uri>https://sheshbazar.local/functions</uri>
 
     <function>
+        <name>urlEncode</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String urlEncode(java.lang.String)</function-signature>
+    </function>
+    <function>
         <name>month</name>
         <function-class>com.sheshbazar.util.ViewFunctions</function-class>
         <function-signature>java.lang.String month(java.time.YearMonth, java.lang.String)</function-signature>

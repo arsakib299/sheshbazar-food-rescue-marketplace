@@ -22,6 +22,7 @@ public class RegisterCustomerServlet extends BaseServlet {
         if (redirectIfLoggedIn(req, resp)) {
             return;
         }
+        exposeInvite(req);
         render(req, resp, VIEW);
     }
 
@@ -33,12 +34,14 @@ public class RegisterCustomerServlet extends BaseServlet {
         Map<String, String> values = form(req, FIELDS);
         try {
             Customer customer = app().authService().registerCustomer(values);
+            recordInvite(req, customer.getId());
             startSession(req, SessionUser.of(customer));
             flash(req, "success", "flash.welcome", customer.getFirstName());
             redirect(req, resp, "/verify-email");
         } catch (ValidationException e) {
             values.remove("password");
             values.remove("confirmPassword");
+            exposeInvite(req);
             renderInvalid(req, resp, VIEW, e, values);
         }
     }

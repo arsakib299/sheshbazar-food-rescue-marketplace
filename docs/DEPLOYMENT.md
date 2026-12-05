@@ -62,6 +62,7 @@ The startup log confirms the mode: `SheshBazar started (devMode=false)`.
 | `V10__shop_reviews.sql` | `shop_reviews` (one per completed order) | ratings and reviews; apply **before** deploying the WAR that reads it |
 | `V11__box_schedules.sql` | `box_schedules` | daily Rescue Boxes; apply **before** deploying the WAR that reads it |
 | `V12__dietary_tags.sql` | `products`, `listings`, `box_schedules` | `dietary_tags` column (diet and allergen tags); apply **before** deploying the WAR that reads it |
+| `V13__referrals.sql` | `users.referral_code`, `users.referred_by`, `referral_rewards`, `commission_waivers` | invite links and commission-free months; apply **before** deploying the WAR that reads them |
 
 Every migration file starts with `USE sheshbazar;`, so it always targets the database named `sheshbazar`.
 Run DDL with a short lock timeout, e.g. `--init-command="SET SESSION lock_wait_timeout=10"`.

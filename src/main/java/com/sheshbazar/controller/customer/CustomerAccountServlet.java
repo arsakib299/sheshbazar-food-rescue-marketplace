@@ -19,6 +19,9 @@ public class CustomerAccountServlet extends BaseServlet {
         req.setAttribute("account", app().customerAccountService().account(currentUser(req).getId()));
         req.setAttribute("favShops", app().favouriteService().favouriteShops(currentUser(req).getId()));
         req.setAttribute("dealEmails", app().favouriteService().emailsOn(currentUser(req).getId()));
+        var invite = app().referralService().summary(currentUser(req).getId(), null);
+        req.setAttribute("invite", invite);
+        req.setAttribute("inviteLink", siteBase(req) + "/r/" + invite.code());
         render(req, resp, "customer/account");
     }
 

@@ -203,6 +203,23 @@
     input.addEventListener('blur', function () { setTimeout(close, 150); });
   });
 
+  /* ---------- Copy a read-only field (invite link): clipboard API, falling back to selecting the text ---------- */
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    var id = btn.getAttribute('data-copy');
+    var input = document.getElementById(id);
+    var status = document.querySelector('[data-copy-status="' + id + '"]');
+    if (!input) { return; }
+    btn.addEventListener('click', function () {
+      function done() { if (status) { status.textContent = btn.getAttribute('data-t-copied'); } }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
+      } else {
+        input.select();
+        try { if (document.execCommand('copy')) { done(); } } catch (e) { /* the text stays selected */ }
+      }
+    });
+  });
+
   /* ---------- Show / hide password (every password field rendered by t:field) ---------- */
   document.querySelectorAll('[data-pw-toggle]').forEach(function (btn) {
     var input = document.getElementById(btn.getAttribute('data-pw-toggle'));

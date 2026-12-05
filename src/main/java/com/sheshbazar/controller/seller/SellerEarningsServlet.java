@@ -18,6 +18,10 @@ public class SellerEarningsServlet extends BaseServlet {
         req.setAttribute("st", app().earningsService().sellerStatement(currentUser(req).getId(), month));
         req.setAttribute("supportEmail", app().supportEmail());
         req.setAttribute("bars", app().earningsService().last30Days(currentUser(req).getId()));
+        long sellerId = currentUser(req).getId();
+        var invite = app().referralService().summary(sellerId, app().shopService().shopOf(sellerId).getId());
+        req.setAttribute("invite", invite);
+        req.setAttribute("inviteLink", siteBase(req) + "/r/" + invite.code());
         render(req, resp, "seller/earnings");
     }
 }

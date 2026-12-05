@@ -46,4 +46,36 @@
             </div>
         </c:otherwise>
     </c:choose>
+
+    <section class="mt-5" aria-labelledby="invites-h">
+        <h2 class="h5" id="invites-h"><i class="bi bi-gift text-accent" aria-hidden="true"></i> <fmt:message key="invite.adminHeading"/></h2>
+        <c:choose>
+            <c:when test="${empty invites}"><p class="text-muted small"><fmt:message key="invite.adminNone"/></p></c:when>
+            <c:otherwise>
+                <div class="sb-card"><div class="table-responsive">
+                    <table class="table sb-table">
+                        <caption class="visually-hidden"><fmt:message key="invite.adminHeading"/></caption>
+                        <thead><tr>
+                            <th scope="col"><fmt:message key="invite.adminJoined"/></th>
+                            <th scope="col"><fmt:message key="invite.adminRole"/></th>
+                            <th scope="col"><fmt:message key="invite.adminBy"/></th>
+                            <th scope="col"><fmt:message key="common.date"/></th>
+                            <th scope="col"><fmt:message key="invite.adminReward"/></th>
+                        </tr></thead>
+                        <tbody>
+                        <c:forEach items="${invites}" var="i">
+                            <tr>
+                                <td><c:out value="${i.name}"/></td>
+                                <td><fmt:message key="role.${i.role}"/></td>
+                                <td><c:out value="${i.referrerName}"/></td>
+                                <td class="small nowrap">${sb:dateTime(i.joinedAt)}</td>
+                                <td><c:if test="${i.rewarded}"><span class="sb-badge tone-success"><fmt:message key="invite.adminRewarded"/></span></c:if></td>
+                            </tr>
+                        </c:forEach>
+                        </tbody>
+                    </table>
+                </div></div>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </t:page>

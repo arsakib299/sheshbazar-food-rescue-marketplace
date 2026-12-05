@@ -22,6 +22,7 @@
                     <p>দোকান নিশ্চিত করবে যে খাবার নিরাপদ, সঠিকভাবে সংরক্ষিত ও সঠিক মেয়াদসহ বর্ণিত। ক্রেতা নিজের অ্যালার্জি ও খাদ্যাভ্যাস বিবেচনা করে খাবার নেবেন; রেসকিউ বক্সের ভেতরের খাবার বদলাতে পারে। কোনো সমস্যা হলে সঙ্গে সঙ্গে ডিল পেজ থেকে রিপোর্ট করুন।</p>
                     <h2 class="h5 mt-4">৫. বিক্রেতাদের জন্য</h2>
                     <p>অ্যাডমিন অনুমোদনের পরই ডিল দেওয়া যায়। সম্পন্ন অর্ডারে ${commission}% কমিশন প্রযোজ্য, যা মাস শেষে শেষবাজারকে দিতে হয়। ভুল তথ্য, অনিরাপদ খাবার বা বকেয়া কমিশনের কারণে দোকান স্থগিত হতে পারে।</p>
+                    <p>আমন্ত্রণ লিংক দিয়ে আনা নতুন দোকান অনুমোদন পেয়ে প্রথম অর্ডার হস্তান্তর করলে দুই দোকানই আগামী মাস থেকে এক মাস কমিশন ছাড়া বিক্রি করে। ভুয়া অ্যাকাউন্ট বা সাজানো অর্ডারে পাওয়া পুরস্কার বাতিল করা হতে পারে।</p>
                     <h2 class="h5 mt-4">৬. রিভিউ</h2>
                     <p>শুধু সংগ্রহ করা অর্ডারে রিভিউ দেওয়া যায়। অপমানজনক বা বিভ্রান্তিকর রিভিউ সরানো হতে পারে।</p>
                     <h2 class="h5 mt-4">৭. দায়ের সীমা</h2>
@@ -48,6 +49,7 @@
                     <p>The shop makes sure the food is safe, stored properly and described with its correct expiry. Customers take their own allergies and diets into account; the contents of a Rescue Box can vary. Report any problem right away from the deal page.</p>
                     <h2 class="h5 mt-4">5. For sellers</h2>
                     <p>Deals can be listed once the admin approves the shop. A commission of ${commission}% applies to completed orders and is paid to SheshBazar at the end of each month. Wrong information, unsafe food or unpaid commission can lead to a shop being suspended.</p>
+                    <p>When a new shop that joined with an invite link is approved and hands over its first order, both shops get one commission-free month, starting next month. Rewards from fake accounts or staged orders may be cancelled.</p>
                     <h2 class="h5 mt-4">6. Reviews</h2>
                     <p>Only collected orders can be reviewed. Abusive or misleading reviews may be removed.</p>
                     <h2 class="h5 mt-4">7. Limits of responsibility</h2>

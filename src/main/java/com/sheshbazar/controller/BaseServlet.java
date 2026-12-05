@@ -53,6 +53,26 @@ public abstract class BaseServlet extends HttpServlet {
     }
 
     /** Session fixation protection: new session id on login, fresh CSRF token, then store the principal. */
+    /** Session key of the invite code from an /r/CODE link, kept until the visitor opens an account. */
+    public static final String INVITE_CODE = "inviteCode";
+
+    /** On the sign-up pages: who invited this visitor (request attribute "invitedBy"), if anyone. */
+    protected void exposeInvite(HttpServletRequest req) {
+        HttpSession session = req.getSession(false);
+        if (session != null && session.getAttribute(INVITE_CODE) instanceof String code) {
+            app().referralService().referrer(code).ifPresent(r -> req.setAttribute("invitedBy", r));
+        }
+    }
+
+    /** After an account is opened: remember who invited it, then forget the code. */
+    protected void recordInvite(HttpServletRequest req, long newUserId) {
+        HttpSession session = req.getSession(false);
+        if (session != null && session.getAttribute(INVITE_CODE) instanceof String code) {
+            app().referralService().recordSignup(newUserId, code);
+            session.removeAttribute(INVITE_CODE);
+        }
+    }
+
     protected void startSession(HttpServletRequest req, SessionUser user) {
         req.getSession();
         req.changeSessionId();

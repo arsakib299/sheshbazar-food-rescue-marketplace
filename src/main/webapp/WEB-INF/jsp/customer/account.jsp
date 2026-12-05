@@ -100,4 +100,6 @@
             </c:otherwise>
         </c:choose>
     </section>
+
+    <t:inviteCard invite="${invite}" link="${inviteLink}"/>
 </t:page>

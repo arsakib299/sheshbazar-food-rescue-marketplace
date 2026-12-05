@@ -19,6 +19,7 @@ public class AdminSellersServlet extends BaseServlet {
         req.setAttribute("status", status);
         req.setAttribute("statuses", SellerStatus.values());
         req.setAttribute("sellers", app().sellerAdminService().sellers(status));
+        req.setAttribute("invites", app().referralService().recentInvites());
         render(req, resp, "admin/sellers");
     }
 }

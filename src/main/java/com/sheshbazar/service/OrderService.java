@@ -53,6 +53,8 @@ public class OrderService {
     private final Notifier notifier;
     private final TransactionManager tx;
     private final Clock clock;
+    /** Optional: invite rewards (commission-free months). Null in tests that do not need it. */
+    private ReferralService referrals;
 
     public OrderService(ListingRepository listings, OrderRepository orders, UserRepository users, ShopService shopService,
                         StockReserver stock, SellabilityChecker sellability, SettingsService settings, Notifier notifier,
@@ -67,6 +69,10 @@ public class OrderService {
         this.notifier = notifier;
         this.tx = tx;
         this.clock = clock;
+    }
+
+    public void setReferrals(ReferralService referrals) {
+        this.referrals = referrals;
     }
 
     // ------------------------------------------------------------------ customer side
@@ -330,11 +336,16 @@ public class OrderService {
                 throw new BusinessException("error.orderChanged");
             }
             // The platform earns its commission when the food is handed over; the rate is fixed on the order.
-            CommissionPolicy commission = new CommissionPolicy(settings.commissionPercent());
+            // A commission-free month earned by inviting a shop charges 0%.
+            boolean free = referrals != null && referrals.commissionFree(shopId, now);
+            CommissionPolicy commission = new CommissionPolicy(free ? java.math.BigDecimal.ZERO : settings.commissionPercent());
             orders.recordCommission(order.getId(), commission.getPercent(), commission.commissionOn(order.getTotal()));
             notifier.send(order.getCustomerId(), "notify.pickupDone", "/customer/account",
                     order.getShopName(), order.getSavings());
         });
+        if (referrals != null) {
+            referrals.afterPickup(sellerId);
+        }
         return order;
     }
 

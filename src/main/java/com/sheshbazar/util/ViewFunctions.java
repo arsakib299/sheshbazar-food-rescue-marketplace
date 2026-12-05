@@ -112,6 +112,11 @@ public final class ViewFunctions {
     private static final String[] BN_MONTHS = {"জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট",
             "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"};
 
+    /** Percent-encodes a value for a URL query (share links). */
+    public static String urlEncode(String value) {
+        return value == null ? "" : java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
     /** "December 2026", or "ডিসেম্বর ২০২৬" on Bangla pages. */
     public static String month(java.time.YearMonth month, String lang) {
         if (month == null) {

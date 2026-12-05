@@ -4,6 +4,10 @@
             <div class="sb-card sb-card-body">
                 <h1 class="h2 mb-1"><fmt:message key="registerCustomer.heading"/></h1>
                 <p class="text-muted"><fmt:message key="registerCustomer.sub"/></p>
+                <c:if test="${not empty invitedBy}">
+                    <div class="alert alert-success d-flex gap-2 align-items-start" role="status"><i class="bi bi-gift" aria-hidden="true"></i>
+                        <span><fmt:message key="invite.invitedBy"><fmt:param><c:out value="${invitedBy.displayName}"/></fmt:param></fmt:message></span></div>
+                </c:if>
                 <form method="post" action="${pageContext.request.contextPath}/register" novalidate>
                     <t:csrf/>
                     <t:field name="fullName" label="field.fullName" required="true" autocomplete="name" maxlength="100"/>

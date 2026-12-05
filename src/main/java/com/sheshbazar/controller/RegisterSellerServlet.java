@@ -25,6 +25,7 @@ public class RegisterSellerServlet extends BaseServlet {
             return;
         }
         prepare(req);
+        exposeInvite(req);
         render(req, resp, VIEW);
     }
 
@@ -41,6 +42,7 @@ public class RegisterSellerServlet extends BaseServlet {
         Map<String, String> values = form(req, FIELDS);
         try {
             Seller seller = app().authService().registerSeller(values);
+            recordInvite(req, seller.getId());
             startSession(req, SessionUser.of(seller));
             flash(req, "success", "flash.sellerRegistered");
             redirect(req, resp, "/verify-email");
@@ -48,6 +50,7 @@ public class RegisterSellerServlet extends BaseServlet {
             values.remove("password");
             values.remove("confirmPassword");
             prepare(req);
+            exposeInvite(req);
             renderInvalid(req, resp, VIEW, e, values);
         }
     }

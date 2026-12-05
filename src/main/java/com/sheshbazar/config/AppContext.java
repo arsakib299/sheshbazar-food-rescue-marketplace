@@ -111,6 +111,7 @@ public final class AppContext implements AutoCloseable {
     private final OrderMailer orderMailer;
     private final EmailSender emailSender;
     private final FavouriteService favouriteService;
+    private final com.sheshbazar.service.ReferralService referralService;
     private final ReviewService reviewService;
     private final BoxScheduleService boxScheduleService;
     private final PasswordResetService passwordResetService;
@@ -203,6 +204,9 @@ public final class AppContext implements AutoCloseable {
                 Clock.systemUTC());
         this.orderService = new OrderService(listings, orders, users, shopService, new StockReserver(batches, listings),
                 sellability, settingsService, notifier, tx, clock);
+        this.referralService = new com.sheshbazar.service.ReferralService(
+                new com.sheshbazar.repository.jdbc.JdbcReferralRepository(tx), shopService, audit, notifier, clock);
+        orderService.setReferrals(referralService);
         this.customerAccountService = new CustomerAccountService(orderService, locationService);
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
@@ -343,6 +347,10 @@ public final class AppContext implements AutoCloseable {
 
     public ReviewService reviewService() {
         return reviewService;
+    }
+
+    public com.sheshbazar.service.ReferralService referralService() {
+        return referralService;
     }
 
     public FavouriteService favouriteService() {
