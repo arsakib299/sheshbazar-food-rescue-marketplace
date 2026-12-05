@@ -48,7 +48,12 @@ public class SellerRescueBoxServlet extends BaseServlet {
         Map<String, String> values = form(req, FIELDS);
         try {
             RescueBoxListing box = app().listingService().createRescueBox(currentUser(req).getId(), values);
-            flash(req, "success", "flash.boxCreated");
+            if ("on".equals(req.getParameter("repeat"))) {
+                app().boxScheduleService().repeatDaily(currentUser(req).getId(), values);
+                flash(req, "success", "box.dailySaved");
+            } else {
+                flash(req, "success", "flash.boxCreated");
+            }
             alertFollowers(req, currentUser(req).getId(), box.getId(), box.getTitle());
             redirect(req, resp, "/seller/listing?id=" + box.getId());
         } catch (ValidationException e) {

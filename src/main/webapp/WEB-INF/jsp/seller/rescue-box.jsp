@@ -45,6 +45,11 @@
                     <div class="col-md-6"><t:field name="pickupStart" label="product.pickupStart" type="datetime-local" required="true"/></div>
                     <div class="col-md-6"><t:field name="pickupEnd" label="product.pickupEnd" type="datetime-local" required="true"/></div>
                 </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="f-repeat" name="repeat" value="on" ${param.repeat == 'on' ? 'checked' : ''}>
+                    <label class="form-check-label" for="f-repeat"><strong><fmt:message key="box.repeat"/></strong>
+                        <span class="d-block small text-muted"><fmt:message key="box.repeatHint"/></span></label>
+                </div>
                 <p class="small text-muted"><i class="bi bi-shield-check" aria-hidden="true"></i> <fmt:message key="box.safety"/></p>
                 <button type="submit" class="btn btn-accent w-100"><fmt:message key="box.submit"/></button>
             </form>

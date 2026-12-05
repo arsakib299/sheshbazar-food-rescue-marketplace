@@ -13,6 +13,7 @@ import com.sheshbazar.repository.jdbc.JdbcCommissionPaymentRepository;
 import com.sheshbazar.repository.jdbc.JdbcEarningsRepository;
 import com.sheshbazar.repository.jdbc.JdbcFavouriteRepository;
 import com.sheshbazar.repository.jdbc.JdbcReviewRepository;
+import com.sheshbazar.repository.jdbc.JdbcBoxScheduleRepository;
 import com.sheshbazar.repository.jdbc.JdbcReportRepository;
 import com.sheshbazar.repository.SavedLocationRepository;
 import com.sheshbazar.repository.ShopRepository;
@@ -45,6 +46,7 @@ import com.sheshbazar.service.AdminAlertService;
 import com.sheshbazar.service.OrderMailer;
 import com.sheshbazar.service.FavouriteService;
 import com.sheshbazar.service.ReviewService;
+import com.sheshbazar.service.BoxScheduleService;
 import com.sheshbazar.service.PasswordResetService;
 import com.sheshbazar.service.EarningsService;
 import com.sheshbazar.service.DemoRestockService;
@@ -110,6 +112,7 @@ public final class AppContext implements AutoCloseable {
     private final EmailSender emailSender;
     private final FavouriteService favouriteService;
     private final ReviewService reviewService;
+    private final BoxScheduleService boxScheduleService;
     private final PasswordResetService passwordResetService;
     private final EarningsService earningsService;
     private final ThumbnailCache thumbnails = new ThumbnailCache(300);
@@ -204,6 +207,7 @@ public final class AppContext implements AutoCloseable {
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
         this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock, orderService);
+        this.boxScheduleService = new BoxScheduleService(new JdbcBoxScheduleRepository(tx), listingService, shopService, clock);
         this.reviewService = new ReviewService(reviewRepository, orderService, shopService, notifier, clock);
         this.favouriteService = new FavouriteService(new JdbcFavouriteRepository(tx), shopService, notifier, emailSender, clock);
         this.earningsService = new EarningsService(new JdbcEarningsRepository(tx), new JdbcCommissionPaymentRepository(tx),
@@ -213,7 +217,8 @@ public final class AppContext implements AutoCloseable {
         ExpiryScanService expiryScan = new ExpiryScanService(batches, listings, alertService, expiryEvents, tx, clock);
         List<BackgroundJobs.NamedJob> jobList = new ArrayList<>(List.of(
                 new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
-                new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds)));
+                new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds),
+                new BackgroundJobs.NamedJob("daily-boxes", boxScheduleService::runIfDue)));
         if (config.demoRestock()) {
             // Runs after the expiry scan, so deals that just ended are already marked EXPIRED.
             DemoRestockService demoRestock = new DemoRestockService(users, listings, products, listingService,
@@ -314,6 +319,10 @@ public final class AppContext implements AutoCloseable {
     /** Where sellers contact the platform (e.g. to settle commission): the admin alert address. */
     public String supportEmail() {
         return config.adminNotifyEmail();
+    }
+
+    public BoxScheduleService boxScheduleService() {
+        return boxScheduleService;
     }
 
     public ReviewService reviewService() {

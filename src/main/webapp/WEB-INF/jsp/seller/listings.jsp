@@ -56,4 +56,51 @@
             </div>
         </c:otherwise>
     </c:choose>
+    <section class="mt-4" id="daily" aria-labelledby="daily-h">
+        <h2 class="h5" id="daily-h"><i class="bi bi-arrow-repeat text-brand" aria-hidden="true"></i> <fmt:message key="box.dailyHeading"/></h2>
+        <c:choose>
+            <c:when test="${empty schedules}">
+                <p class="small text-muted mb-0"><fmt:message key="box.dailyEmpty"/> <a href="${pageContext.request.contextPath}/seller/rescue-box"><fmt:message key="box.dailyCreate"/></a></p>
+            </c:when>
+            <c:otherwise>
+                <div class="sb-card">
+                    <div class="table-responsive">
+                        <table class="table sb-table mb-0">
+                            <caption class="visually-hidden"><fmt:message key="box.dailyHeading"/></caption>
+                            <thead><tr>
+                                <th scope="col"><fmt:message key="box.name"/></th>
+                                <th scope="col"><fmt:message key="box.dailyPickup"/></th>
+                                <th scope="col"><fmt:message key="box.price"/></th>
+                                <th scope="col"><fmt:message key="box.count"/></th>
+                                <th scope="col"><fmt:message key="common.status"/></th>
+                                <th scope="col"><fmt:message key="common.actions"/></th>
+                            </tr></thead>
+                            <tbody>
+                            <c:forEach items="${schedules}" var="d">
+                                <tr>
+                                    <td><c:out value="${d.title}"/></td>
+                                    <td class="small nowrap">${sb:clock(d.pickupStart)} – ${sb:clock(d.pickupEnd)}</td>
+                                    <td class="nowrap">${d.boxPrice}</td>
+                                    <td>${d.count}</td>
+                                    <td><span class="sb-badge ${d.active ? 'tone-success' : ''}"><fmt:message key="${d.active ? 'box.dailyOn' : 'box.dailyOff'}"/></span></td>
+                                    <td class="nowrap">
+                                        <form method="post" action="${pageContext.request.contextPath}/seller/listings" class="d-inline">
+                                            <t:csrf/><input type="hidden" name="scheduleId" value="${d.id}">
+                                            <button class="btn btn-sm btn-outline-secondary" name="action" value="${d.active ? 'daily-pause' : 'daily-resume'}"><fmt:message key="${d.active ? 'box.dailyPause' : 'box.dailyResume'}"/></button>
+                                        </form>
+                                        <form method="post" action="${pageContext.request.contextPath}/seller/listings" class="d-inline" data-confirm="<fmt:message key='box.dailyDeleteConfirm'/>">
+                                            <t:csrf/><input type="hidden" name="scheduleId" value="${d.id}">
+                                            <button class="btn btn-sm btn-outline-danger" name="action" value="daily-delete"><fmt:message key="box.dailyDelete"/></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="small text-muted mt-2"><fmt:message key="box.dailyExplain"/></p>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </t:page>

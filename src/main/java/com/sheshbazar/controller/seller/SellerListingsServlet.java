@@ -16,14 +16,19 @@ public class SellerListingsServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("listings", app().listingService().listingsForSeller(currentUser(req).getId()));
+        req.setAttribute("schedules", app().boxScheduleService().list(currentUser(req).getId()));
         render(req, resp, "seller/listings");
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         long sellerId = currentUser(req).getId();
-        long listingId = requiredId(req, "listingId");
         String action = req.getParameter("action");
+        if (action != null && action.startsWith("daily-")) {
+            dailyBox(req, resp, sellerId, action);
+            return;
+        }
+        long listingId = requiredId(req, "listingId");
         try {
             switch (action == null ? "" : action) {
                 case "pause" -> app().listingService().setPaused(sellerId, listingId, true);
@@ -36,5 +41,22 @@ public class SellerListingsServlet extends BaseServlet {
             flash(req, "danger", e.getMessageKey(), e.getArgs());
         }
         redirect(req, resp, safeNext(req.getParameter("back"), "/seller/listings"));
+    }
+
+    /** Pause, resume or delete a daily Rescue Box. */
+    private void dailyBox(HttpServletRequest req, HttpServletResponse resp, long sellerId, String action) throws IOException {
+        long scheduleId = requiredId(req, "scheduleId");
+        try {
+            switch (action) {
+                case "daily-pause" -> app().boxScheduleService().setActive(sellerId, scheduleId, false);
+                case "daily-resume" -> app().boxScheduleService().setActive(sellerId, scheduleId, true);
+                case "daily-delete" -> app().boxScheduleService().delete(sellerId, scheduleId);
+                default -> throw new BusinessException("error.notFound");
+            }
+            flash(req, "success", "box." + action);
+        } catch (BusinessException e) {
+            flash(req, "danger", e.getMessageKey(), e.getArgs());
+        }
+        redirect(req, resp, "/seller/listings#daily");
     }
 }
