@@ -1,0 +1,21 @@
+# Render's free plan puts the site to sleep after 15 minutes without visitors, and the next visit then takes about a
+# minute. UptimeRobot pings it every 5 minutes; this is a second, independent pinger in case that one stops.
+# GitHub may run scheduled jobs a few minutes late, which is fine as a backup.
+name: Keep site awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping the live site
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 https://sheshbazar.onrender.com/assets/img/favicon.svg || true)
+          echo "HTTP $code"
