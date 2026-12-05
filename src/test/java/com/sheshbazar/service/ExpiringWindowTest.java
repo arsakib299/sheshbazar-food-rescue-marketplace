@@ -50,4 +50,32 @@ class ExpiringWindowTest {
         assertEquals(0, hours(Duration.ofHours(49)));
         assertEquals(0, MarketplaceService.expiringWindowHours(List.of(), NOW));
     }
+
+    @Test
+    void mapHasOnePinPerShopWithItsDealCountAndLowestPrice() {
+        com.sheshbazar.model.Shop a = new com.sheshbazar.model.Shop();
+        a.setId(1);
+        a.setName("Ruchi Kitchen");
+        a.setLocation(new com.sheshbazar.model.GeoPoint(23.73, 90.39));
+        com.sheshbazar.model.Shop b = new com.sheshbazar.model.Shop();
+        b.setId(2);
+        b.setName("No location");
+        java.util.List<Listing> deals = new java.util.ArrayList<>();
+        for (String price : new String[] {"90", "40", "200"}) {
+            SingleItemListing l = new SingleItemListing();
+            l.setShop(a);
+            l.setOriginalPrice(com.sheshbazar.model.Money.of(price));
+            l.setFloorPrice(com.sheshbazar.model.Money.of("1"));
+            deals.add(l);
+        }
+        SingleItemListing other = new SingleItemListing();
+        other.setShop(b);
+        deals.add(other);
+
+        var pins = MarketplaceService.mapPins(deals);
+        assertEquals(1, pins.size(), "a shop without a location gets no pin");
+        assertEquals(3, pins.get(0).deals());
+        assertEquals(com.sheshbazar.model.Money.of("40"), pins.get(0).fromPrice());
+        assertEquals(23.73, pins.get(0).lat());
+    }
 }

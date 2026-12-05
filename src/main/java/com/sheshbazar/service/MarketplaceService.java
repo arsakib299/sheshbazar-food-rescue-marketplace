@@ -84,6 +84,50 @@ public class MarketplaceService {
         }
     }
 
+    /** One map pin per shop among the deals: its location, number of deals and lowest price (for the map view). */
+    public static List<MapPin> mapPins(List<Listing> deals) {
+        Map<Long, MapPin> byShop = new LinkedHashMap<>();
+        for (Listing l : deals) {
+            Shop s = l.getShop();
+            if (s == null || s.getLocation() == null) {
+                continue;
+            }
+            MapPin pin = byShop.get(s.getId());
+            byShop.put(s.getId(), pin == null
+                    ? new MapPin(s.getId(), s.getName(), s.getLocation().getLat(), s.getLocation().getLon(), 1, l.getPayablePrice())
+                    : new MapPin(pin.shopId(), pin.name(), pin.lat(), pin.lon(), pin.deals() + 1,
+                    l.getPayablePrice().isLessThan(pin.fromPrice()) ? l.getPayablePrice() : pin.fromPrice()));
+        }
+        return List.copyOf(byShop.values());
+    }
+
+    /** A shop on the deals map. */
+    public record MapPin(long shopId, String name, double lat, double lon, int deals, com.sheshbazar.model.Money fromPrice) {
+        public long getShopId() {
+            return shopId;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public double getLat() {
+            return lat;
+        }
+
+        public double getLon() {
+            return lon;
+        }
+
+        public int getDeals() {
+            return deals;
+        }
+
+        public com.sheshbazar.model.Money getFromPrice() {
+            return fromPrice;
+        }
+    }
+
     /** Newest reviews of a shop, for its page. */
     public List<ReviewRepository.Review> latestReviews(long shopId) {
         return reviews == null ? List.of() : reviews.latest(shopId, 10);

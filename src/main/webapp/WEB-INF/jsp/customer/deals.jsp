@@ -1,4 +1,4 @@
-<t:page title="deals.title" active="deals">
+<t:page title="deals.title" active="deals" map="${mapView}" mapScript="deals-map">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <div class="page-head">
         <h1><fmt:message key="deals.heading"/></h1>
@@ -63,10 +63,32 @@
     </form>
 
     <div id="results" aria-live="polite">
-        <p class="small text-muted"><fmt:message key="deals.count"><fmt:param value="${fn:length(results)}"/></fmt:message></p>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <p class="small text-muted mb-0"><fmt:message key="deals.count"><fmt:param value="${fn:length(results)}"/></fmt:message></p>
+            <nav class="btn-group btn-group-sm" aria-label="<fmt:message key='deals.view'/>">
+                <a class="btn ${mapView ? 'btn-outline-primary' : 'btn-primary'}" href="<c:out value='${ctx}${listUrl}'/>" ${mapView ? '' : 'aria-current="page"'}><i class="bi bi-grid" aria-hidden="true"></i> <fmt:message key="deals.viewList"/></a>
+                <a class="btn ${mapView ? 'btn-primary' : 'btn-outline-primary'}" href="<c:out value='${ctx}${mapUrl}'/>" ${mapView ? 'aria-current="page"' : ''}><i class="bi bi-map" aria-hidden="true"></i> <fmt:message key="deals.viewMap"/></a>
+            </nav>
+        </div>
         <c:choose>
             <c:when test="${empty results}">
                 <t:empty icon="search" title="deals.emptyTitle" text="deals.emptyText" href="/deals" action="common.reset"/>
+            </c:when>
+            <c:when test="${mapView}">
+                <div id="deals-map" class="deals-map" hidden
+                     data-t-deals="<fmt:message key='deals.mapDeals'/>" data-t-from="<fmt:message key='deals.mapFrom'/>"
+                     data-t-open="<fmt:message key='deals.mapOpen'/>"
+                     <c:if test="${not empty loc}">data-origin-lat="${loc.point.lat}" data-origin-lon="${loc.point.lon}"</c:if>></div>
+                <%-- The same shops as a plain list: shown when JavaScript or the map tiles are unavailable. --%>
+                <ul id="deal-pins" class="list-unstyled deals-map-fallback">
+                    <c:forEach items="${pins}" var="p">
+                        <li class="sb-card sb-card-body mb-2" data-lat="${p.lat}" data-lon="${p.lon}" data-name="<c:out value='${p.name}'/>"
+                            data-count="${p.deals}" data-price="<c:out value='${p.fromPrice}'/>" data-href="${ctx}/shop?id=${p.shopId}">
+                            <a href="${ctx}/shop?id=${p.shopId}"><c:out value="${p.name}"/></a>
+                            <span class="small text-muted">· ${p.deals} <fmt:message key="deals.mapDeals"/> · <fmt:message key="deals.mapFrom"/> ${p.fromPrice}</span>
+                        </li>
+                    </c:forEach>
+                </ul>
             </c:when>
             <c:otherwise>
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">

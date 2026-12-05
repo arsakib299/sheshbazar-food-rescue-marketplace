@@ -29,7 +29,18 @@ public class DealsServlet extends BaseServlet {
                 enumParam(req, "type", ListingType.class), radius == 0 ? null : radius,
                 enumParam(req, "sort", SortOption.class), origin(req), null, 60);
         req.setAttribute("criteria", criteria);
-        req.setAttribute("results", app().marketplaceService().search(criteria));
+        var results = app().marketplaceService().search(criteria);
+        req.setAttribute("results", results);
+        boolean map = "map".equals(req.getParameter("view"));
+        req.setAttribute("mapView", map);
+        if (map) {
+            req.setAttribute("pins", com.sheshbazar.service.MarketplaceService.mapPins(results));
+        }
+        // Same filters, the other view (links keep the search, category, type, distance and sort).
+        String query = req.getQueryString() == null ? "" : req.getQueryString().replaceAll("(^|&)view=[^&]*", "");
+        query = query.startsWith("&") ? query.substring(1) : query;
+        req.setAttribute("listUrl", "/deals" + (query.isEmpty() ? "" : "?" + query));
+        req.setAttribute("mapUrl", "/deals?" + (query.isEmpty() ? "" : query + "&") + "view=map");
         req.setAttribute("categories", ProductCategory.values());
         req.setAttribute("sorts", SortOption.values());
         req.setAttribute("radii", SearchCriteria.RADIUS_OPTIONS);
