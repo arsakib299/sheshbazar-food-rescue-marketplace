@@ -75,6 +75,7 @@ CREATE TABLE shops (
     lon         DECIMAL(9,6) NOT NULL,
     opens_at    TIME NULL,
     closes_at   TIME NULL,
+    weekly_report_email BOOLEAN NOT NULL DEFAULT TRUE,  -- V16: seller gets the Monday report e-mail
     created_at  DATETIME(3) NOT NULL,
     UNIQUE KEY uk_shops_seller (seller_id),
     KEY idx_shops_coords (lat, lon),
@@ -387,6 +388,15 @@ CREATE TABLE commission_waivers (
     created_at        DATETIME(3) NOT NULL,
     PRIMARY KEY (shop_id, period),
     CONSTRAINT fk_commission_waivers_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- V16: which week's report e-mail was sent to which shop (never twice).
+CREATE TABLE seller_weekly_reports (
+    shop_id     BIGINT NOT NULL,
+    week_start  DATE NOT NULL,            -- Monday of the reported week, Bangladesh time
+    sent_at     DATETIME(3) NOT NULL,
+    PRIMARY KEY (shop_id, week_start),
+    CONSTRAINT fk_weekly_reports_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE push_subscriptions (

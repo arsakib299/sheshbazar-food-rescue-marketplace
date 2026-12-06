@@ -103,4 +103,15 @@
     </section>
 
     <t:inviteCard invite="${invite}" link="${inviteLink}" seller="true"/>
+
+    <section class="sb-card sb-card-body mt-4" id="weekly-report" aria-labelledby="weekly-h">
+        <h2 class="h5" id="weekly-h"><i class="bi bi-envelope-paper text-brand" aria-hidden="true"></i> <fmt:message key="weekly.heading"/></h2>
+        <p class="small text-muted mb-2"><fmt:message key="weekly.help"/></p>
+        <form method="post" action="${pageContext.request.contextPath}/seller/earnings" class="d-flex flex-wrap gap-2 align-items-center">
+            <t:csrf/>
+            <span class="sb-badge ${weeklyOn ? 'tone-success' : 'tone-neutral'}"><fmt:message key="${weeklyOn ? 'weekly.on' : 'weekly.off'}"/></span>
+            <input type="hidden" name="weekly" value="${weeklyOn ? 'off' : 'on'}">
+            <button class="btn btn-sm ${weeklyOn ? 'btn-outline-secondary' : 'btn-primary'}"><fmt:message key="${weeklyOn ? 'weekly.turnOff' : 'weekly.turnOn'}"/></button>
+        </form>
+    </section>
 </t:page>

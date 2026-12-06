@@ -65,6 +65,7 @@ The startup log confirms the mode: `SheshBazar started (devMode=false)`.
 | `V13__referrals.sql` | `users.referral_code`, `users.referred_by`, `referral_rewards`, `commission_waivers` | invite links and commission-free months; apply **before** deploying the WAR that reads them |
 | `V14__push_subscriptions.sql` | `push_subscriptions` | phone and browser notifications (Web Push); apply **before** deploying the WAR that reads it |
 | `V15__pickup_reminders.sql` | `orders.pickup_reminded_at` | one "pickup ends soon" reminder per order; apply **before** deploying the WAR that reads it |
+| `V16__weekly_reports.sql` | `seller_weekly_reports`, `shops.weekly_report_email` | sellers' Monday report e-mail (sent once per week, can be turned off); apply **before** deploying the WAR that reads them |
 
 Every migration file starts with `USE sheshbazar;`, so it always targets the database named `sheshbazar`.
 Run DDL with a short lock timeout, e.g. `--init-command="SET SESSION lock_wait_timeout=10"`.

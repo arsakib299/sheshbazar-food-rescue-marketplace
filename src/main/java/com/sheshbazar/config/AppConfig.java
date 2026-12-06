@@ -126,6 +126,11 @@ public final class AppConfig {
         return get("VAPID_PRIVATE_KEY", "push.vapidPrivate", "");
     }
 
+    /** The public address of the site, for links in e-mails sent by background jobs (no request to take it from). */
+    public String siteUrl() {
+        return get("SITE_URL", "app.siteUrl", "https://sheshbazar.onrender.com");
+    }
+
     /** Contact the push services may use (https URL or mailto:). */
     public String vapidSubject() {
         return get("VAPID_SUBJECT", "push.subject", "https://sheshbazar.onrender.com");

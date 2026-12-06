@@ -95,6 +95,8 @@ import java.util.logging.Logger;
  * (manual dependency injection, no framework).
  */
 public final class AppContext implements AutoCloseable {
+    /** Signed-link action: a seller turns the weekly report e-mail off (id = shop id). */
+    public static final String WEEKLY_REPORT_OFF = "weekly-report-off";
     public static final String ATTRIBUTE = AppContext.class.getName();
     private static final Logger LOG = Logger.getLogger(AppContext.class.getName());
 
@@ -113,6 +115,7 @@ public final class AppContext implements AutoCloseable {
     private final OrderMailer orderMailer;
     private final EmailSender emailSender;
     private final FavouriteService favouriteService;
+    private final com.sheshbazar.service.WeeklyReportService weeklyReportService;
     private final com.sheshbazar.service.PushService pushService;
     private final com.sheshbazar.service.ImpactService impactService;
     private final com.sheshbazar.service.ReferralService referralService;
@@ -225,6 +228,11 @@ public final class AppContext implements AutoCloseable {
         this.boxScheduleService = new BoxScheduleService(new JdbcBoxScheduleRepository(tx), listingService, shopService, clock);
         this.reviewService = new ReviewService(reviewRepository, orderService, shopService, notifier, clock);
         this.favouriteService = new FavouriteService(new JdbcFavouriteRepository(tx), shopService, notifier, emailSender, clock);
+        String siteUrl = config.siteUrl();
+        this.weeklyReportService = new com.sheshbazar.service.WeeklyReportService(
+                new com.sheshbazar.repository.jdbc.JdbcWeeklyReportRepository(tx), emailSender, siteUrl,
+                shopId -> siteUrl + "/unsubscribe?t=" + actionTokens.create(WEEKLY_REPORT_OFF, shopId,
+                        java.time.Duration.ofDays(365)), clock);
         this.earningsService = new EarningsService(new JdbcEarningsRepository(tx), new JdbcCommissionPaymentRepository(tx),
                 settingsService, shopService, audit, notifier, clock);
 
@@ -234,6 +242,7 @@ public final class AppContext implements AutoCloseable {
                 new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
                 new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds),
                 new BackgroundJobs.NamedJob("pickup-reminders", orderService::sendPickupReminders),
+                new BackgroundJobs.NamedJob("weekly-reports", weeklyReportService::runIfDue),
                 new BackgroundJobs.NamedJob("daily-boxes", boxScheduleService::runIfDue)));
         if (config.demoRestock()) {
             // Runs after the expiry scan, so deals that just ended are already marked EXPIRED.
@@ -382,6 +391,10 @@ public final class AppContext implements AutoCloseable {
 
     public FavouriteService favouriteService() {
         return favouriteService;
+    }
+
+    public com.sheshbazar.service.WeeklyReportService weeklyReportService() {
+        return weeklyReportService;
     }
 
     public OrderMailer orderMailer() {

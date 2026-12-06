@@ -19,9 +19,21 @@ public class SellerEarningsServlet extends BaseServlet {
         req.setAttribute("supportEmail", app().supportEmail());
         req.setAttribute("bars", app().earningsService().last30Days(currentUser(req).getId()));
         long sellerId = currentUser(req).getId();
-        var invite = app().referralService().summary(sellerId, app().shopService().shopOf(sellerId).getId());
+        long shopId = app().shopService().shopOf(sellerId).getId();
+        var invite = app().referralService().summary(sellerId, shopId);
         req.setAttribute("invite", invite);
         req.setAttribute("inviteLink", siteBase(req) + "/r/" + invite.code());
+        req.setAttribute("weeklyOn", app().weeklyReportService().isEnabled(shopId));
         render(req, resp, "seller/earnings");
+    }
+
+    /** Turns the weekly report e-mail on or off. */
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        long shopId = app().shopService().shopOf(currentUser(req).getId()).getId();
+        boolean on = "on".equals(req.getParameter("weekly"));
+        app().weeklyReportService().setEnabled(shopId, on);
+        flash(req, "success", on ? "weekly.flashOn" : "weekly.flashOff");
+        redirect(req, resp, "/seller/earnings#weekly-report");
     }
 }
