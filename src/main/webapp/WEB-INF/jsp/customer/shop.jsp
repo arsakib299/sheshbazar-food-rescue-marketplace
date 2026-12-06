@@ -35,6 +35,10 @@
             </div>
         </div>
     </section>
+    <div class="mt-3">
+        <fmt:message key="share.shopText" var="shopShareText"><fmt:param value="${s.name}"/></fmt:message>
+        <t:shareButtons link="${requestScope.canonical}" text="${shopShareText}" id="share-shop"/>
+    </div>
     <div class="sb-section-title"><h2><fmt:message key="shopPage.deals"/></h2></div>
     <c:choose>
         <c:when test="${empty page.deals}"><t:empty icon="basket" title="shopPage.emptyTitle" text="shopPage.emptyText" href="/deals" action="home.seeAll"/></c:when>

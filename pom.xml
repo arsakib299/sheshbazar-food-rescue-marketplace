@@ -50,6 +50,12 @@
             <artifactId>HikariCP</artifactId>
             <version>5.1.0</version>
         </dependency>
+        <!-- QR codes for the shops' printable posters (Apache 2.0, no further dependencies). -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
         <!-- Routes HikariCP's SLF4J logging into java.util.logging (Tomcat's logger). -->
         <dependency>
             <groupId>org.slf4j</groupId>

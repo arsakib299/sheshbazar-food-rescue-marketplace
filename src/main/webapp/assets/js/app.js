@@ -283,6 +283,20 @@
     }
   }
 
+  /* ---------- Print button (shop poster) and native share sheet (deal and shop pages) ---------- */
+  document.querySelectorAll('[data-print]').forEach(function (btn) {
+    btn.addEventListener('click', function () { window.print(); });
+  });
+  document.querySelectorAll('[data-share]').forEach(function (btn) {
+    if (!navigator.share) { return; }   // stays hidden where the phone or browser has no share sheet
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      navigator.share({ title: btn.getAttribute('data-share-title') || document.title,
+                        text: btn.getAttribute('data-share-text') || '', url: btn.getAttribute('data-share') })
+        .catch(function () { /* the user closed the share sheet */ });
+    });
+  });
+
   /* ---------- Copy a read-only field (invite link): clipboard API, falling back to selecting the text ---------- */
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     var id = btn.getAttribute('data-copy');

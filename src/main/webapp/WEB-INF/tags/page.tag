@@ -82,6 +82,7 @@
                 <i class="bi bi-reception-2" aria-hidden="true"></i>
                 <fmt:message key="${lowData ? 'lowdata.off' : 'lowdata.on'}"/>
             </button>
+            <a href="${ctx}/for-shops"><fmt:message key="footer.forShops"/></a>
             <a href="${ctx}/help"><fmt:message key="footer.help"/></a>
             <a href="${ctx}/terms"><fmt:message key="footer.terms"/></a>
             <a href="${ctx}/privacy"><fmt:message key="footer.privacy"/></a>

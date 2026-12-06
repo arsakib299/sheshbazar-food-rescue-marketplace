@@ -89,5 +89,14 @@
             </c:forEach>
         </c:if>
     </section>
+    <section class="sb-card sb-card-body mt-4 d-flex flex-wrap gap-3 align-items-center" aria-labelledby="poster-h">
+        <i class="bi bi-qr-code fs-1 text-brand" aria-hidden="true"></i>
+        <div class="flex-grow-1">
+            <h2 class="h5 mb-1" id="poster-h"><fmt:message key="poster.cardHeading"/></h2>
+            <p class="small text-muted mb-0"><fmt:message key="poster.cardText"/></p>
+        </div>
+        <a class="btn btn-primary" href="${pageContext.request.contextPath}/seller/poster"><i class="bi bi-qr-code-scan" aria-hidden="true"></i> <fmt:message key="poster.cardButton"/></a>
+    </section>
+
     <t:appCard seller="true"/>
 </t:page>

@@ -610,3 +610,53 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 .offline-box { max-width: 420px; text-align: center; }
 .offline-box h1 { font-size: 1.5rem; margin: 1rem 0 .5rem; }
 .offline-retry { display: inline-block; margin-top: .75rem; background: #1b6f41; color: #fff; padding: .6rem 1.1rem; border-radius: 10px; text-decoration: none; font-weight: 600; }
+
+/* Shop poster (seller/poster.jsp): A4 portrait, bilingual, QR drawn as inline SVG. On paper only the poster prints. */
+.poster { width: 100%; max-width: 560px; aspect-ratio: 210 / 297; margin: 1rem auto 0; background: #fff; color: #111827;
+  border: 1px solid var(--sb-border); border-radius: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, .08);
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 5% 7%;
+  font-family: "Hind Siliguri", Inter, system-ui, sans-serif; container-type: inline-size; }
+.poster-brand { display: flex; align-items: center; gap: .5em; font-weight: 800; font-size: 5cqw; color: var(--sb-green-600); }
+.poster-brand img { width: 1.4em; height: 1.4em; }
+.poster-brand-bn { font-weight: 700; color: #374151; margin-left: .25em; }
+.poster-kicker { margin: 3cqw 0 0; font-size: 5.6cqw; font-weight: 700; color: var(--sb-orange-700); line-height: 1.2; }
+.poster-kicker span, .poster-lead span, .poster-steps span { display: block; font-family: Inter, system-ui, sans-serif; font-weight: 500; color: #4b5563; }
+.poster-kicker span { font-size: 2.8cqw; margin-top: .4em; }
+.poster-shop { margin: 4cqw 0 0; font-size: 9cqw; font-weight: 800; line-height: 1.1; color: #111827; overflow-wrap: anywhere; }
+.poster-lead { margin: 3cqw 0 0; font-size: 4.4cqw; font-weight: 700; line-height: 1.2; }
+.poster-lead span { font-size: 3cqw; margin-top: .3em; }
+.poster-qr { width: 52cqw; height: 52cqw; margin-top: 2.5cqw; border: 1.2cqw solid var(--sb-green-600); border-radius: 3cqw; padding: .6cqw; background: #fff; }
+.poster-url { margin: 1.5cqw 0 0; font-family: Inter, system-ui, sans-serif; font-size: 2.6cqw; color: #374151; }
+.poster-steps { list-style: none; padding: 0; margin: 4cqw 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5cqw; width: 100%; }
+.poster-steps li { background: var(--sb-green-50); border-radius: 2.5cqw; padding: 2.5cqw 1.5cqw; font-size: 3cqw; line-height: 1.25; }
+.poster-steps strong { display: block; }
+.poster-steps span { font-size: 2.4cqw; margin-top: .3em; }
+.poster-step-no { display: grid !important; place-items: center; width: 6.5cqw; height: 6.5cqw; margin: 0 auto 1.5cqw !important;
+  border-radius: 50%; background: var(--sb-green-600); color: #fff !important; font-weight: 800 !important; font-size: 3.6cqw !important; }
+.poster-foot { margin: auto 0 0; padding-top: 3cqw; font-size: 3cqw; font-weight: 600; color: var(--sb-green-700); }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  body:has(.poster) > :not(main), body:has(.poster) .no-print, body:has(.poster) .sb-flash, body:has(.poster) .alert { display: none !important; }
+  body:has(.poster) { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  body:has(.poster) main > .container { max-width: none; padding: 0 !important; margin: 0; }
+  .poster { width: 210mm; height: 297mm; max-width: none; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+}
+
+/* For shops page */
+.forshops-hero { background: linear-gradient(135deg, var(--sb-green-50), #fff 60%); }
+.forshops-hero h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.15; margin-bottom: .75rem; }
+.forshops-kicker { text-transform: uppercase; letter-spacing: .06em; font-weight: 700; font-size: .8rem; color: var(--sb-orange-700); margin-bottom: .4rem; }
+.forshops-steps { counter-reset: step; list-style: none; padding: 0; display: grid; gap: .75rem; }
+.forshops-steps li { counter-increment: step; position: relative; padding: .9rem 1rem .9rem 3.4rem; background: #fff; border: 1px solid var(--sb-border); border-radius: var(--sb-radius); }
+.forshops-steps li::before { content: counter(step); position: absolute; left: 1rem; top: .85rem; width: 1.8rem; height: 1.8rem; border-radius: 50%;
+  background: var(--sb-green-600); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.forshops-features { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .5rem 1.5rem; }
+.forshops-features li { display: flex; gap: .6rem; align-items: baseline; }
+.forshops-features i { color: var(--sb-green-600); }
+.forshops-faq details { padding: .6rem 0; border-bottom: 1px solid var(--sb-border); }
+.forshops-faq details:last-child { border-bottom: 0; }
+.forshops-faq summary { font-weight: 600; cursor: pointer; }
+.forshops-faq p { margin: .5rem 0 0; }
+.forshops-cta { background: var(--sb-green-50); }
+.share-row .btn[hidden] { display: none; }

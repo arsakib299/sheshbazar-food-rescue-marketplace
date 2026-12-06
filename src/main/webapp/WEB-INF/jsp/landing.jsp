@@ -25,6 +25,7 @@
                         </a>
                     </div>
                 </div>
+                <p class="text-center mt-3 mb-0"><a href="${pageContext.request.contextPath}/for-shops"><i class="bi bi-shop" aria-hidden="true"></i> <fmt:message key="landing.forShops"/></a></p>
                 <t:impact impact="${impact}"/>
                 <ul class="list-unstyled d-flex flex-wrap justify-content-center gap-4 mt-5 text-muted small">
                     <li><i class="bi bi-clock text-brand" aria-hidden="true"></i> <fmt:message key="landing.point1"/></li>

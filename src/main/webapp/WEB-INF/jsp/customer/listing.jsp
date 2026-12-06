@@ -78,6 +78,9 @@
                 <dd class="mb-0"><fmt:message key="listingPage.cancellationText"/></dd>
             </dl>
 
+            <fmt:message key="share.dealText" var="dealShareText"><fmt:param value="${l.title}"/><fmt:param value="${l.payablePrice}"/><fmt:param value="${l.shop.name}"/></fmt:message>
+            <t:shareButtons link="${requestScope.canonical}" text="${dealShareText}" id="share-deal"/>
+
             <c:if test="${not empty me and not me.customer}">
                 <p class="small text-muted"><i class="bi bi-info-circle" aria-hidden="true"></i> <fmt:message key="deal.staffNote"/></p>
             </c:if>

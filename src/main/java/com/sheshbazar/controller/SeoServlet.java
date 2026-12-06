@@ -36,7 +36,7 @@ public class SeoServlet extends BaseServlet {
         }
         Set<String> urls = new LinkedHashSet<>();
         for (String p : new String[] {"/", "/home", "/deals", "/deals?type=RESCUE_BOX", "/help", "/terms", "/privacy",
-                "/register", "/register/seller"}) {
+                "/for-shops", "/register", "/register/seller"}) {
             urls.add(base + p);
         }
         for (long shopId : app().marketplaceService().publicShopIds()) {
