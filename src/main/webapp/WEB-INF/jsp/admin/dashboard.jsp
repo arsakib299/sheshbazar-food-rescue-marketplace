@@ -32,4 +32,18 @@
         <div class="col-6 col-lg-6"><div class="stat-tile"><i class="bi bi-piggy-bank" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.savings"/></div><div class="stat-value">${m.rescued.savings}</div></div></div>
     </div>
     <p class="small text-muted mt-3"><fmt:message key="metric.note"/></p>
+
+    <section class="sb-card sb-card-body mt-4" id="push-test" aria-labelledby="push-test-h">
+        <h2 class="h5" id="push-test-h"><i class="bi bi-bell text-brand" aria-hidden="true"></i> <fmt:message key="adminPush.heading"/></h2>
+        <p class="small text-muted"><fmt:message key="adminPush.help"/></p>
+        <form method="post" action="${ctx}/admin/push-test" class="d-flex flex-wrap gap-2 align-items-end">
+            <t:csrf/>
+            <div class="flex-grow-1">
+                <label class="form-label small" for="push-login"><fmt:message key="adminPush.login"/></label>
+                <input class="form-control" id="push-login" name="login" required maxlength="120" autocomplete="off"
+                       placeholder="seller@sheshbazar.test">
+            </div>
+            <button class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i> <fmt:message key="adminPush.send"/></button>
+        </form>
+    </section>
 </t:page>

@@ -86,6 +86,21 @@ public class AdminService {
         });
     }
 
+    /**
+     * Sends a test notification to the account with this e-mail or mobile number: in-app, and on every phone or
+     * browser where that account turned notifications on. Lets the admin check that push works end to end.
+     */
+    public User sendTestNotification(long adminId, String login) {
+        String l = login == null ? "" : login.trim();
+        if (l.isEmpty()) {
+            throw ValidationException.of("login", "validation.required");
+        }
+        User u = users.findByLogin(l).orElseThrow(() -> new BusinessException("adminPush.notFound"));
+        notifier.send(u.getId(), "notify.test", u.getHomePath());
+        audit.insert(adminId, "PUSH_TEST", "USER", u.getId(), null, clock.instant());
+        return u;
+    }
+
     public void setActive(long adminId, long userId, boolean active, String reason) {
         if (adminId == userId) {
             throw new BusinessException("error.selfDisable");

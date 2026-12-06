@@ -124,6 +124,11 @@ public class PushService {
         }
     }
 
+    /** How many phones or browsers of this user have notifications on. */
+    public long deviceCount(long userId) {
+        return subscriptions.countForUser(userId);
+    }
+
     public boolean hasDevice(long userId) {
         return subscriptions.countForUser(userId) > 0;
     }
