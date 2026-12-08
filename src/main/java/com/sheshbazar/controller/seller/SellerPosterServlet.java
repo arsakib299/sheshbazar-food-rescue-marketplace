@@ -24,6 +24,7 @@ public class SellerPosterServlet extends BaseServlet {
         req.setAttribute("shopLink", link);
         req.setAttribute("shopLinkShort", link.replaceFirst("^https?://", ""));
         req.setAttribute("qr", QrCode.of(link));
+        app().onboardingService().posterOpened(currentUser(req).getId());
         render(req, resp, "seller/poster");
     }
 }

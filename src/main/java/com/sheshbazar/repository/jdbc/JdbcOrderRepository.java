@@ -121,6 +121,19 @@ public class JdbcOrderRepository extends JdbcSupport implements OrderRepository 
     }
 
     @Override
+    public List<Order> findUnratedCompleted(Instant from, Instant to) {
+        return query(SELECT + " WHERE o.status = 'COMPLETED' AND o.review_prompted_at IS NULL"
+                + " AND o.completed_at > ? AND o.completed_at <= ?"
+                + " AND NOT EXISTS (SELECT 1 FROM shop_reviews r WHERE r.order_id = o.id)", JdbcOrderRepository::map, from, to);
+    }
+
+    @Override
+    public boolean markReviewPrompted(long orderId, Instant at) {
+        return update("UPDATE orders SET review_prompted_at = ? WHERE id = ? AND review_prompted_at IS NULL",
+                at, orderId) == 1;
+    }
+
+    @Override
     public Optional<Order> findConfirmedByShopAndCode(long shopId, String pickupCode) {
         return withItems(query(SELECT + " WHERE o.shop_id = ? AND o.pickup_code = ? AND o.status = 'CONFIRMED'",
                 JdbcOrderRepository::map, shopId, pickupCode)).stream().findFirst();

@@ -131,6 +131,8 @@ public final class AppContext implements AutoCloseable {
     private final AccountService accountService;
     private final CatalogService catalogService;
     private final com.sheshbazar.service.ChangeRequestService changeRequestService;
+    private final com.sheshbazar.service.OnboardingService onboardingService;
+    private final com.sheshbazar.service.GrowthService growthService;
     private final ListingService listingService;
     private final DiscountService discountService;
     private final SellerDashboardService sellerDashboardService;
@@ -205,6 +207,10 @@ public final class AppContext implements AutoCloseable {
         this.changeRequestService = new com.sheshbazar.service.ChangeRequestService(
                 new com.sheshbazar.repository.jdbc.JdbcChangeRequestRepository(tx), shopService, accountService, shops, products, listings,
                 users, audit, notifier, tx, clock);
+        this.onboardingService = new com.sheshbazar.service.OnboardingService(
+                new com.sheshbazar.repository.jdbc.JdbcOnboardingRepository(tx), shopService, clock);
+        this.growthService = new com.sheshbazar.service.GrowthService(
+                new com.sheshbazar.repository.jdbc.JdbcGrowthRepository(tx), clock);
         this.listingService = new ListingService(listings, batches, products, shopService, catalogService, settingsService, tx, clock);
 
         DiscountEngine engine = new DiscountEngine();
@@ -246,6 +252,7 @@ public final class AppContext implements AutoCloseable {
                 new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
                 new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds),
                 new BackgroundJobs.NamedJob("pickup-reminders", orderService::sendPickupReminders),
+                new BackgroundJobs.NamedJob("review-prompts", orderService::sendReviewPrompts),
                 new BackgroundJobs.NamedJob("weekly-reports", weeklyReportService::runIfDue),
                 new BackgroundJobs.NamedJob("daily-boxes", boxScheduleService::runIfDue)));
         if (config.demoRestock()) {
@@ -439,6 +446,14 @@ public final class AppContext implements AutoCloseable {
 
     public CatalogService catalogService() {
         return catalogService;
+    }
+
+    public com.sheshbazar.service.GrowthService growthService() {
+        return growthService;
+    }
+
+    public com.sheshbazar.service.OnboardingService onboardingService() {
+        return onboardingService;
     }
 
     public com.sheshbazar.service.ChangeRequestService changeRequestService() {

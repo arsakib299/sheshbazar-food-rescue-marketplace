@@ -315,6 +315,41 @@ public class OrderService {
         return sent;
     }
 
+    /** A collected order is asked for a rating this long after pickup. */
+    static final java.time.Duration REVIEW_PROMPT_AFTER = java.time.Duration.ofHours(3);
+    /** Orders collected longer ago than this are not prompted any more (e.g. after a long outage). */
+    static final java.time.Duration REVIEW_PROMPT_UNTIL = java.time.Duration.ofDays(2);
+
+    /**
+     * Asks customers to rate an order a few hours after they collected it: once per order, only when not rated
+     * yet, and never at night (22:00 to 09:00 Bangladesh time) so nobody is woken by a phone notification.
+     */
+    public int sendReviewPrompts() {
+        Instant now = clock.instant();
+        if (!promptHours(now)) {
+            return 0;
+        }
+        int sent = 0;
+        for (Order order : orders.findUnratedCompleted(now.minus(REVIEW_PROMPT_UNTIL), now.minus(REVIEW_PROMPT_AFTER))) {
+            try {
+                if (orders.markReviewPrompted(order.getId(), now)) {
+                    notifier.send(order.getCustomerId(), "notify.reviewPrompt", "/customer/order?id=" + order.getId() + "#rev-h",
+                            order.getShopName());
+                    sent++;
+                }
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Could not send the rating prompt for order " + order.getId(), e);
+            }
+        }
+        return sent;
+    }
+
+    /** Daytime in Bangladesh: 09:00 up to 22:00. */
+    static boolean promptHours(Instant now) {
+        int hour = now.atZone(com.sheshbazar.util.TimeUtil.DHAKA).getHour();
+        return hour >= 9 && hour < 22;
+    }
+
     /** False for an order confirmed in the final half hour of its pickup window (or never confirmed). */
     static boolean needsReminder(Order order) {
         Instant confirmed = order.getConfirmedAt();

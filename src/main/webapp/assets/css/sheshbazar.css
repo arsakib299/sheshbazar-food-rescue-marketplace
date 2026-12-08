@@ -668,3 +668,33 @@ body.has-bottom-nav .sticky-action { bottom: 56px; }
 .change-table .change-old { color: var(--sb-text-muted); text-decoration: line-through; text-decoration-color: rgba(86, 97, 91, .5); }
 .change-note { border-left: 3px solid var(--sb-border); padding: .35rem .75rem; color: var(--sb-text-muted); font-size: var(--sb-fs-sm); }
 .change-note-text { white-space: pre-line; }
+
+/* New-shop checklist on the seller dashboard */
+.onboarding { border-left: 4px solid var(--sb-orange-600); }
+.onboarding-count { font-weight: 600; font-size: var(--sb-fs-sm); background: var(--sb-bg); border: 1px solid var(--sb-border); border-radius: 999px; padding: .2rem .7rem; white-space: nowrap; }
+.onboarding-bar { height: 8px; border-radius: 999px; background: var(--sb-bg); border: 1px solid var(--sb-border); overflow: hidden; }
+.onboarding-bar span { display: block; height: 100%; background: var(--sb-green-600); border-radius: 999px; }
+.onboarding-steps li { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--sb-border); }
+.onboarding-steps li:first-child { border-top: 0; }
+.onboarding-mark { flex: 0 0 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sb-bg); border: 1px solid var(--sb-border); color: var(--sb-text-muted); }
+.onboarding-text { flex: 1 1 auto; min-width: 0; }
+.onboarding-steps li.done .onboarding-mark { background: var(--sb-success-bg); border-color: transparent; color: var(--sb-success); }
+.onboarding-steps li.done strong { color: var(--sb-text-muted); text-decoration: line-through; text-decoration-color: rgba(86, 97, 91, .45); font-weight: 500; }
+.onboarding-steps li.next .onboarding-mark { background: var(--sb-orange-100); border-color: transparent; color: var(--sb-orange-700); }
+
+/* Admin growth: weekly bar charts (one series each, so no legend; the heading names it) */
+.week-chart-now strong { font-size: var(--sb-fs-xl); }
+.week-bars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 140px; padding-top: 1.1rem;
+  border-bottom: 1px solid var(--sb-border); background: linear-gradient(var(--sb-border), var(--sb-border)) 0 1.1rem / 100% 1px no-repeat; }
+.week-bars-max { position: absolute; top: 0; right: 0; font-size: var(--sb-fs-xs); color: var(--sb-text-muted); line-height: 1; }
+.week-bar { position: relative; flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; cursor: default; outline: none; }
+.week-bar-fill { display: block; width: 100%; min-height: 0; background: var(--sb-green-600); opacity: .55; border-radius: 4px 4px 0 0; }
+.week-bar.current .week-bar-fill { opacity: 1; }
+.week-bar:hover .week-bar-fill, .week-bar:focus-visible .week-bar-fill { opacity: 1; }
+.week-bar:focus-visible { box-shadow: 0 0 0 2px var(--sb-surface), 0 0 0 4px var(--sb-green-600); border-radius: 4px; }
+.week-bar:hover::after, .week-bar:focus-visible::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%); white-space: nowrap; background: var(--sb-text); color: #fff; font-size: var(--sb-fs-xs);
+  padding: .25rem .5rem; border-radius: var(--sb-radius-sm); z-index: 2; pointer-events: none; }
+.week-bar:nth-child(-n+3):hover::after, .week-bar:nth-child(-n+3):focus-visible::after { left: 0; transform: none; }
+.week-bar:last-child:hover::after, .week-bar:last-child:focus-visible::after { left: auto; right: 0; transform: none; }
+.week-axis { display: flex; justify-content: space-between; font-size: var(--sb-fs-xs); color: var(--sb-text-muted); margin-top: .25rem; }

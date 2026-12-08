@@ -1,6 +1,7 @@
 <t:page title="adminDash.title" active="dashboard">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-    <div class="page-head"><h1><fmt:message key="adminDash.heading"/></h1></div>
+    <div class="page-head"><h1><fmt:message key="adminDash.heading"/></h1>
+        <a class="btn btn-sm btn-soft" href="${ctx}/admin/growth"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><fmt:message key="growth.link"/></a></div>
 
     <c:if test="${m.pendingSellers > 0 or m.moderationQueue > 0 or pendingChanges > 0}">
         <section class="sb-card sb-card-body next-panel mb-4" aria-labelledby="todo-h">

@@ -18,6 +18,7 @@ public class SellerDashboardServlet extends BaseServlet {
         SellerDashboardService.Dashboard dashboard = app().sellerDashboardService().dashboard(currentUser(req).getId());
         req.setAttribute("dash", dashboard);
         req.setAttribute("seller", dashboard.seller());
+        req.setAttribute("checklist", app().onboardingService().checklist(dashboard.seller()));
         render(req, resp, "seller/dashboard");
     }
 }

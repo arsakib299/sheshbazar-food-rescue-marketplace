@@ -76,6 +76,7 @@ CREATE TABLE shops (
     opens_at    TIME NULL,
     closes_at   TIME NULL,
     weekly_report_email BOOLEAN NOT NULL DEFAULT TRUE,  -- V16: seller gets the Monday report e-mail
+    poster_opened_at DATETIME(3) NULL,                  -- V18: seller first opened the QR poster (checklist step)
     created_at  DATETIME(3) NOT NULL,
     UNIQUE KEY uk_shops_seller (seller_id),
     KEY idx_shops_coords (lat, lon),
@@ -215,6 +216,7 @@ CREATE TABLE orders (
     confirmed_at     DATETIME(3) NULL,
     completed_at     DATETIME(3) NULL,
     pickup_reminded_at DATETIME(3) NULL,  -- V15: the "pickup ends soon" reminder was sent
+    review_prompted_at DATETIME(3) NULL,  -- V18: the "how was your food?" prompt was sent
     KEY idx_orders_customer (customer_id, created_at),
     KEY idx_orders_shop_status (shop_id, status),
     KEY idx_orders_hold (status, hold_expires_at),

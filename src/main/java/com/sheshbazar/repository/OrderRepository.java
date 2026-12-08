@@ -36,6 +36,12 @@ public interface OrderRepository extends Repository<Order> {
     /** Records the pickup reminder; false when it was already recorded (by another run or server). */
     boolean markPickupReminded(long orderId, Instant at);
 
+    /** Collected orders without a rating and not yet prompted, completed in {@code (from, to]}. */
+    List<Order> findUnratedCompleted(Instant from, Instant to);
+
+    /** Records the rating prompt; false when it was already recorded (by another run or server). */
+    boolean markReviewPrompted(long orderId, Instant at);
+
     Optional<Order> findConfirmedByShopAndCode(long shopId, String pickupCode);
 
     SavingsSummary savingsForCustomer(long customerId);

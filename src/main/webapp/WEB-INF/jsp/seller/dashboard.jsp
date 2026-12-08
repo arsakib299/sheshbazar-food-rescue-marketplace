@@ -9,6 +9,36 @@
     </div>
     <t:verificationBanner seller="${seller}"/>
 
+    <c:if test="${not checklist.complete}">
+        <section class="sb-card sb-card-body mb-4 onboarding" aria-labelledby="onb-h">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h2 class="h4 mb-1" id="onb-h"><i class="bi bi-rocket-takeoff text-accent" aria-hidden="true"></i> <fmt:message key="onboarding.heading"/></h2>
+                    <p class="small text-muted mb-0"><fmt:message key="onboarding.sub"/></p>
+                </div>
+                <span class="onboarding-count"><fmt:message key="onboarding.progress"><fmt:param value="${checklist.done}"/><fmt:param value="${checklist.total}"/></fmt:message></span>
+            </div>
+            <div class="onboarding-bar mt-3" role="progressbar" aria-labelledby="onb-h" aria-valuemin="0" aria-valuemax="${checklist.total}" aria-valuenow="${checklist.done}">
+                <span style="width: ${checklist.percent}%"></span>
+            </div>
+            <ol class="onboarding-steps list-unstyled mb-0 mt-3">
+                <c:forEach items="${checklist.steps}" var="s">
+                    <li class="${s.done ? 'done' : ''} ${checklist.nextKey == s.key ? 'next' : ''}">
+                        <span class="onboarding-mark" aria-hidden="true"><i class="bi bi-${s.done ? 'check-lg' : s.icon}"></i></span>
+                        <span class="onboarding-text">
+                            <strong><fmt:message key="onboarding.step.${s.key}"/></strong>
+                            <span class="visually-hidden">: <fmt:message key="${s.done ? 'onboarding.doneLabel' : 'onboarding.todoLabel'}"/></span>
+                            <c:if test="${not s.done}"><span class="small text-muted d-block"><fmt:message key="${s.waiting ? 'onboarding.waiting' : 'onboarding.why.'.concat(s.key)}"/></span></c:if>
+                        </span>
+                        <c:if test="${not s.done and not s.waiting}">
+                            <a class="btn btn-sm ${checklist.nextKey == s.key ? 'btn-primary' : 'btn-soft'}" href="${ctx}${s.link}"><fmt:message key="onboarding.go.${s.key}"/></a>
+                        </c:if>
+                    </li>
+                </c:forEach>
+            </ol>
+        </section>
+    </c:if>
+
     <div class="row g-3 mb-2">
         <div class="col-6 col-md-3"><a class="stat-tile d-block text-decoration-none" href="${ctx}/seller/listings"><i class="bi bi-broadcast" aria-hidden="true"></i><div class="stat-label"><fmt:message key="sellerDash.live"/></div><div class="stat-value">${dash.liveListings}</div></a></div>
         <div class="col-6 col-md-3"><div class="stat-tile"><i class="bi bi-percent" aria-hidden="true"></i><div class="stat-label"><fmt:message key="sellerDash.toDiscount"/></div><div class="stat-value">${fn:length(dash.discountNow)}</div></div></div>
