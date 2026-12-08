@@ -20,6 +20,8 @@ public class Shop {
     private Instant createdAt;
     /** Read-only view field: whether the owning seller is verified. */
     private boolean verified;
+    /** A demo shop (its seller uses a reserved .test address): for trying the site; no real food is handed over. */
+    private boolean demo;
     private LocalTime opensAt;
     private LocalTime closesAt;
     /** Last-change time (epoch ms) of the logo / cover photo, 0 when there is none. Used as a cache-busting key. */
@@ -209,5 +211,13 @@ public class Shop {
     /** Average rating rounded to one decimal, e.g. "4.6" (empty when there are no reviews). */
     public String getRatingText() {
         return ratingCount == 0 ? "" : String.format(java.util.Locale.ROOT, "%.1f", ratingAverage);
+    }
+
+    public boolean isDemo() {
+        return demo;
+    }
+
+    public void setDemo(boolean demo) {
+        this.demo = demo;
     }
 }

@@ -78,6 +78,7 @@
                             </c:choose>
                             <div class="fw-semibold text-body small"><c:out value="${s.name}"/>
                                 <i class="bi bi-patch-check-fill verified" aria-hidden="true"></i></div>
+                            <t:demoBadge shop="${s}"/>
                             <div class="small text-muted"><c:out value="${s.zoneName}"/></div>
                         </a>
                     </div>

@@ -19,6 +19,7 @@
                         <section class="sb-card sb-card-body mb-3">
                             <h2 class="h5 mb-1"><i class="bi bi-shop text-brand" aria-hidden="true"></i> <c:out value="${first.shop.name}"/></h2>
                             <p class="small text-muted mb-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> <c:out value="${first.shop.address}"/></p>
+                            <t:demoBadge shop="${first.shop}" notice="true"/>
                             <ul class="list-unstyled small mb-2">
                                 <c:forEach items="${group}" var="line">
                                     <li class="d-flex justify-content-between py-1 border-bottom"><span class="prod-line"><t:thumb productId="${line.listing.imageProductId}" version="${line.listing.imageVersion}" size="sm"/><span>${line.quantity} × <c:out value="${line.listing.title}"/>

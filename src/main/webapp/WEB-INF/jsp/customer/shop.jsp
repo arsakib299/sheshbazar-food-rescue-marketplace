@@ -20,6 +20,7 @@
                     <t:favouriteButton shopId="${s.id}" saved="${favourite}" back="/shop?id=${s.id}" small="true"/>
                 </div>
                 <p class="mb-1"><span class="sb-badge tone-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><fmt:message key="shop.verified"/></span>
+                    <t:demoBadge shop="${s}"/>
                     <span class="small text-muted"><fmt:message key="shopCategory.${s.category}"/></span></p>
                 <p class="small text-muted mb-0"><i class="bi bi-geo-alt" aria-hidden="true"></i> <c:out value="${s.address}"/>, <c:out value="${s.area}"/>
                     · <c:out value="${s.zoneName}"/><c:if test="${not empty page.distanceKm}"> · ${sb:km(page.distanceKm)}</c:if></p>
@@ -36,6 +37,7 @@
         </div>
     </section>
     <div class="mt-3">
+        <t:demoBadge shop="${s}" notice="true"/>
         <fmt:message key="share.shopText" var="shopShareText"><fmt:param value="${s.name}"/></fmt:message>
         <t:shareButtons link="${requestScope.canonical}" text="${shopShareText}" id="share-shop"/>
     </div>

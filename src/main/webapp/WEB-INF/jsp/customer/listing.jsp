@@ -40,6 +40,7 @@
                 <c:if test="${l.shop.ratingCount > 0}"><span class="deal-rating ms-1"><i class="bi bi-star-fill" aria-hidden="true"></i> ${l.shop.ratingText}<span class="text-muted"> (${l.shop.ratingCount})</span></span></c:if>
                 <span class="ms-1"><t:favouriteButton shopId="${l.shop.id}" saved="${favourite}" back="/listing?id=${l.id}" small="true"/></span>
                 <c:if test="${l.shop.verified}"><span class="sb-badge tone-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><fmt:message key="shop.verified"/></span></c:if>
+                <t:demoBadge shop="${l.shop}"/>
                 <c:if test="${not empty l.distanceKm}"><span>· ${sb:km(l.distanceKm)}</span></c:if>
             </p>
             <c:if test="${not available}">
@@ -78,6 +79,7 @@
                 <dd class="mb-0"><fmt:message key="listingPage.cancellationText"/></dd>
             </dl>
 
+            <t:demoBadge shop="${l.shop}" notice="true"/>
             <fmt:message key="share.dealText" var="dealShareText"><fmt:param value="${l.title}"/><fmt:param value="${l.payablePrice}"/><fmt:param value="${l.shop.name}"/></fmt:message>
             <t:shareButtons link="${requestScope.canonical}" text="${dealShareText}" id="share-deal"/>
 

@@ -24,7 +24,7 @@
                         <c:set var="first" value="${group[0].listing}"/>
                         <section class="sb-card mb-3" aria-label="${fn:escapeXml(first.shop.name)}">
                             <div class="sb-card-body pb-2 d-flex justify-content-between flex-wrap gap-2">
-                                <div><i class="bi bi-shop text-brand" aria-hidden="true"></i> <strong><c:out value="${first.shop.name}"/></strong>
+                                <div><i class="bi bi-shop text-brand" aria-hidden="true"></i> <strong><c:out value="${first.shop.name}"/></strong> <t:demoBadge shop="${first.shop}"/>
                                     <div class="small text-muted"><c:out value="${first.shop.address}"/></div></div>
                             </div>
                             <ul class="list-unstyled mb-0">
