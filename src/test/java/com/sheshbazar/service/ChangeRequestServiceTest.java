@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Edits of a verified shop wait for an admin; before verification they are saved straight away. */
+/** Verification details of a verified shop wait for an admin; product details and everyday edits save right away. */
 class ChangeRequestServiceTest {
     private static final long SELLER = 2;
     private static final long ADMIN = 1;
@@ -68,6 +68,8 @@ class ChangeRequestServiceTest {
     void setUp() {
         seller.setId(SELLER);
         seller.setStatus(SellerStatus.VERIFIED);
+        seller.setFullName("Rafiq Ahmed");
+        seller.setMobile("01711000000");
         shop.setId(SHOP);
         shop.setSellerId(SELLER);
         shop.setName("Old Bakery");
@@ -90,6 +92,12 @@ class ChangeRequestServiceTest {
         UserRepository users = fake(UserRepository.class, (p, m, a) -> switch (m.getName()) {
             case "findById" -> (Long) a[0] == SELLER ? Optional.of(seller) : Optional.empty();
             case "findAdminIds" -> List.of(ADMIN);
+            case "existsByMobile" -> false;
+            case "updateProfile" -> {
+                seller.setFullName((String) a[1]);
+                seller.setMobile((String) a[2]);
+                yield null;
+            }
             default -> throw new UnsupportedOperationException(m.getName());
         });
         ShopRepository shops = fake(ShopRepository.class, (p, m, a) -> switch (m.getName()) {
@@ -100,12 +108,16 @@ class ChangeRequestServiceTest {
                 shop.setName(s.getName());
                 shop.setCategory(s.getCategory());
                 shop.setAddress(s.getAddress());
+                shop.setArea(s.getArea());
+                shop.setZoneId(s.getZoneId());
+                shop.setOpensAt(s.getOpensAt());
+                shop.setClosesAt(s.getClosesAt());
                 yield null;
             }
             default -> throw new UnsupportedOperationException(m.getName());
         });
         ZoneRepository zones = fake(ZoneRepository.class, (p, m, a) -> switch (m.getName()) {
-            case "findById" -> Optional.of(new Zone(5, "Ashulia", "আশুলিয়া", ZoneType.NEIGHBOURHOOD, "Dhaka", "Ashulia",
+            case "findById" -> Optional.of(new Zone((Long) a[0], "Ashulia", "আশুলিয়া", ZoneType.NEIGHBOURHOOD, "Dhaka", "Ashulia",
                     new GeoPoint(23.88, 90.32), false));
             default -> throw new UnsupportedOperationException(m.getName());
         });
@@ -181,7 +193,8 @@ class ChangeRequestServiceTest {
         };
         Clock clock = Clock.fixed(Instant.parse("2026-12-08T06:00:00Z"), ZoneOffset.UTC);
         ShopService shopService = new ShopService(users, shops, zones, null, notifier, tx, clock);
-        service = new ChangeRequestService(repo, shopService, shops, products, listings, users, audit, notifier, tx, clock);
+        AccountService accounts = new AccountService(users, notifier, tx, clock);
+        service = new ChangeRequestService(repo, shopService, accounts, shops, products, listings, users, audit, notifier, tx, clock);
     }
 
     private static Shop copy(Shop s) {
@@ -220,15 +233,19 @@ class ChangeRequestServiceTest {
     }
 
     @Test
-    void verifiedShopNameWaitsForTheAdminButOtherDetailsSaveNow() {
-        ChangeRequestService.Outcome outcome = service.saveShop(SELLER, shopForm("New Bakery", "SWEET_SHOP", "Road 2"));
+    void verificationDetailsWaitForTheAdminButHoursSaveNow() {
+        Map<String, String> form = shopForm("New Bakery", "SWEET_SHOP", "Road 2");
+        form.put("opensAt", "08:00");
+        form.put("closesAt", "22:00");
+        ChangeRequestService.Outcome outcome = service.saveShop(SELLER, form);
 
         assertEquals(ChangeRequestService.Outcome.SENT_FOR_APPROVAL, outcome);
         assertEquals("Old Bakery", shop.getName(), "customers still see the old name");
         assertEquals(ShopCategory.BAKERY, shop.getCategory());
-        assertEquals("Road 2", shop.getAddress(), "the address is not held back");
+        assertEquals("Road 1", shop.getAddress(), "the verified address waits too");
+        assertEquals(java.time.LocalTime.of(8, 0), shop.getOpensAt(), "opening hours are saved right away");
         ChangeRequest r = service.pendingForShop(SELLER).orElseThrow();
-        assertEquals(Map.of("shopName", "New Bakery", "shopCategory", "SWEET_SHOP"), r.getNewValues());
+        assertEquals(Map.of("shopName", "New Bakery", "shopCategory", "SWEET_SHOP", "shopAddress", "Road 2"), r.getNewValues());
         assertEquals("Old Bakery", r.getOldValues().get("shopName"));
         assertNull(r.getNote(), "the note is optional");
         assertTrue(sent.contains(ADMIN + ":notify.changeRequestedShop"));
@@ -236,77 +253,89 @@ class ChangeRequestServiceTest {
         service.approve(ADMIN, r.getId());
         assertEquals("New Bakery", shop.getName());
         assertEquals(ShopCategory.SWEET_SHOP, shop.getCategory());
+        assertEquals("Road 2", shop.getAddress());
         assertTrue(audits.contains("CHANGE_APPROVE SHOP#" + SHOP));
         assertTrue(sent.contains(SELLER + ":notify.changeApproved"));
         assertThrows(BusinessException.class, () -> service.approve(ADMIN, r.getId()), "decided only once");
     }
 
     @Test
-    void unverifiedShopSavesTheNameRightAway() {
+    void unverifiedShopSavesEverythingRightAway() {
         seller.setStatus(SellerStatus.PENDING);
-        assertEquals(ChangeRequestService.Outcome.SAVED, service.saveShop(SELLER, shopForm("New Bakery", "BAKERY", "Road 1")));
+        assertEquals(ChangeRequestService.Outcome.SAVED, service.saveShop(SELLER, shopForm("New Bakery", "BAKERY", "Road 9")));
         assertEquals("New Bakery", shop.getName());
+        assertEquals("Road 9", shop.getAddress());
         assertTrue(requests.isEmpty());
     }
 
     @Test
-    void productChangeIsAppliedOnlyAfterApprovalAndUpdatesOpenDeals() {
-        Map<String, String> form = productForm("Butter Bun", "SNACKS", "25");
-        form.put("changeNote", "New recipe");
-        assertEquals(ChangeRequestService.Outcome.SENT_FOR_APPROVAL, service.editProduct(SELLER, 7, form));
-        assertEquals("Bun", product.getName());
+    void ownerNameWaitsAndJoinsTheShopRequest() {
+        service.saveShop(SELLER, shopForm("New Bakery", "BAKERY", "Road 1"));
+        Map<String, String> profile = new HashMap<>(Map.of("fullName", "Rafiq Hasan", "mobile", "01711000000",
+                "changeNote", "Name on my NID"));
+        ChangeRequestService.ProfileResult result = service.saveProfile(SELLER, profile);
 
-        ChangeRequest r = service.pendingForProduct(SELLER, 7).orElseThrow();
-        assertEquals(List.of("name", "category", "originalPrice"), new ArrayList<>(r.getNewValues().keySet()),
-                "only the changed fields are sent");
-        assertEquals("20", r.getOldValues().get("originalPrice"));
-        assertEquals("New recipe", r.getNote());
+        assertEquals(ChangeRequestService.Outcome.SENT_FOR_APPROVAL, result.outcome());
+        assertEquals("Rafiq Ahmed", seller.getFullName());
+        assertEquals(1, requests.size(), "one open request per shop");
+        ChangeRequest r = service.pendingForShop(SELLER).orElseThrow();
+        assertEquals(Map.of("shopName", "New Bakery", "fullName", "Rafiq Hasan"), r.getNewValues());
+        assertEquals("Name on my NID", r.getNote());
+
+        // Changing the shop name back keeps only the owner name in the request.
+        service.saveShop(SELLER, shopForm("Old Bakery", "BAKERY", "Road 1"));
+        assertEquals(Map.of("fullName", "Rafiq Hasan"), service.pendingForShop(SELLER).orElseThrow().getNewValues());
 
         service.approve(ADMIN, r.getId());
-        assertEquals("Butter Bun", product.getName());
-        assertEquals(ProductCategory.SNACKS, product.getCategory());
-        assertEquals(Money.of(25), product.getOriginalPrice());
-        assertEquals(List.of("Butter Bun/SNACKS"), listingUpdates);
+        assertEquals("Rafiq Hasan", seller.getFullName());
+        assertEquals("Old Bakery", shop.getName());
     }
 
     @Test
-    void editingAgainReplacesTheOpenRequest() {
-        service.editProduct(SELLER, 7, productForm("Butter Bun", "BAKERY", "20"));
-        service.editProduct(SELLER, 7, productForm("Milk Bun", "BAKERY", "20"));
-        assertEquals(1, requests.size());
-        assertEquals("Milk Bun", service.pendingForProduct(SELLER, 7).orElseThrow().getNewValues().get("name"));
-        assertEquals(1, sent.stream().filter(s -> s.endsWith("notify.changeRequestedProduct")).count(),
-                "the admin is told once");
+    void changingEverythingBackWithdrawsTheRequest() {
+        service.saveShop(SELLER, shopForm("New Bakery", "BAKERY", "Road 1"));
+        assertEquals(ChangeRequestService.Outcome.SAVED, service.saveShop(SELLER, shopForm("Old Bakery", "BAKERY", "Road 1")));
+        assertTrue(service.pendingForShop(SELLER).isEmpty());
+    }
+
+    @Test
+    void productDetailsAreTheSellersOwnAndSaveRightAway() {
+        service.editProduct(SELLER, 7, productForm("Butter Bun", "SNACKS", "25"));
+        assertEquals("Butter Bun", product.getName());
+        assertEquals(ProductCategory.SNACKS, product.getCategory());
+        assertEquals(Money.of(25), product.getOriginalPrice());
+        assertEquals(List.of("Butter Bun/SNACKS"), listingUpdates, "open deals show the new name");
+        assertTrue(requests.isEmpty(), "no admin approval");
     }
 
     @Test
     void rejectKeepsEverythingAndTellsTheSellerWhy() {
-        service.editProduct(SELLER, 7, productForm("Butter Bun", "BAKERY", "20"));
-        ChangeRequest r = service.pendingForProduct(SELLER, 7).orElseThrow();
-        service.reject(ADMIN, r.getId(), "Name does not match the photo");
-        assertEquals("Bun", product.getName());
+        service.saveShop(SELLER, shopForm("New Bakery", "BAKERY", "Road 1"));
+        ChangeRequest r = service.pendingForShop(SELLER).orElseThrow();
+        service.reject(ADMIN, r.getId(), "Show the trade licence first");
+        assertEquals("Old Bakery", shop.getName());
         assertEquals(ChangeRequest.Status.REJECTED, r.getStatus());
         assertTrue(sent.contains(SELLER + ":notify.changeRejectedReason"));
-        assertTrue(audits.contains("CHANGE_REJECT PRODUCT#7"));
+        assertTrue(audits.contains("CHANGE_REJECT SHOP#" + SHOP));
     }
 
     @Test
     void sellerCanWithdrawOnlyTheirOwnOpenRequest() {
-        service.editProduct(SELLER, 7, productForm("Butter Bun", "BAKERY", "20"));
-        ChangeRequest r = service.pendingForProduct(SELLER, 7).orElseThrow();
+        service.saveShop(SELLER, shopForm("New Bakery", "BAKERY", "Road 1"));
+        ChangeRequest r = service.pendingForShop(SELLER).orElseThrow();
         assertThrows(NotFoundException.class, () -> service.cancel(99, r.getId()));
         service.cancel(SELLER, r.getId());
         assertEquals(ChangeRequest.Status.CANCELLED, r.getStatus());
-        assertEquals("Bun", product.getName());
+        assertEquals("Old Bakery", shop.getName());
     }
 
     @Test
-    void unchangedOrInvalidEditsAreRefused() {
+    void unchangedOrInvalidProductEditsAreRefused() {
         assertThrows(BusinessException.class, () -> service.editProduct(SELLER, 7, productForm("Bun", "BAKERY", "20")));
         Map<String, String> bad = productForm("Bun", "BAKERY", "5");
         assertThrows(ValidationException.class, () -> service.editProduct(SELLER, 7, bad), "floor above price");
         assertThrows(NotFoundException.class, () -> service.editProduct(SELLER, 8, productForm("X", "BAKERY", "20")));
-        assertTrue(requests.isEmpty());
+        assertEquals("Bun", product.getName());
     }
 
     @Test

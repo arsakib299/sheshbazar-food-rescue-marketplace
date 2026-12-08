@@ -73,15 +73,6 @@
                             <t:fieldError name="shopCategory"/>
                         </div>
                     </div>
-                    <c:if test="${needsApproval}">
-                        <p class="form-text mt-n2 mb-2"><i class="bi bi-shield-check" aria-hidden="true"></i> <fmt:message key="change.shopHint"/></p>
-                        <div class="mb-3">
-                            <label class="form-label" for="f-changeNote"><fmt:message key="change.noteLabel"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
-                            <textarea class="form-control ${not empty errors.changeNote ? 'is-invalid' : ''}" id="f-changeNote" name="changeNote" rows="2" maxlength="500"
-                                      placeholder="<fmt:message key='change.notePlaceholder'/>"><c:out value="${form.changeNote}"/></textarea>
-                            <t:fieldError name="changeNote"/>
-                        </div>
-                    </c:if>
                     <t:field name="shopAddress" label="field.shopAddress" required="true" maxlength="255"/>
                     <div class="row">
                         <div class="col-md-4"><t:field name="division" label="field.division" required="true" maxlength="60"/></div>
@@ -122,6 +113,15 @@
                         <p class="small text-muted mt-1 mb-1"><fmt:message key="shopMap.hint"/></p>
                         <p class="small mb-0" id="shop-map-status" role="status" aria-live="polite"></p>
                     </div>
+                    <c:if test="${needsApproval}">
+                        <p class="form-text mb-2"><i class="bi bi-shield-check" aria-hidden="true"></i> <fmt:message key="change.shopHint"/></p>
+                        <div class="mb-3">
+                            <label class="form-label" for="f-changeNote"><fmt:message key="change.noteLabel"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
+                            <textarea class="form-control ${not empty errors.changeNote ? 'is-invalid' : ''}" id="f-changeNote" name="changeNote" rows="2" maxlength="500"
+                                      placeholder="<fmt:message key='change.notePlaceholder'/>"><c:out value="${form.changeNote}"/></textarea>
+                            <t:fieldError name="changeNote"/>
+                        </div>
+                    </c:if>
                     <div class="d-flex gap-2 flex-wrap align-items-center">
                         <button type="submit" class="btn btn-primary"><fmt:message key="common.save"/></button>
                         <button type="button" class="btn btn-soft" data-use-gps data-status="gps-status"><i class="bi bi-crosshair" aria-hidden="true"></i><fmt:message key="gps.useMine"/></button>
@@ -222,6 +222,15 @@
                     <t:csrf/>
                     <input type="hidden" name="action" value="profile">
                     <t:field name="fullName" label="field.fullName" required="true" maxlength="100" autocomplete="name"/>
+                    <c:if test="${needsApproval}">
+                        <p class="form-text mt-n2 mb-2"><i class="bi bi-shield-check" aria-hidden="true"></i> <fmt:message key="change.ownerHint"/></p>
+                        <details class="mb-3">
+                            <summary class="small text-brand"><fmt:message key="change.addNote"/></summary>
+                            <label class="visually-hidden" for="f-changeNote-owner"><fmt:message key="change.noteLabel"/></label>
+                            <textarea class="form-control mt-2" id="f-changeNote-owner" name="changeNote" rows="2" maxlength="500"
+                                      placeholder="<fmt:message key='change.notePlaceholder'/>"></textarea>
+                        </details>
+                    </c:if>
                     <t:field name="mobile" label="field.mobile" required="true" maxlength="20" inputmode="tel" autocomplete="tel" hint="account.mobileHint"/>
                     <p class="small mb-3">
                         <c:choose>

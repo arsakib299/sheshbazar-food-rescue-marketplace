@@ -86,22 +86,8 @@
 
             <section class="sb-card sb-card-body mt-4" aria-labelledby="pedit-h" id="product-edit">
                 <h2 class="h4" id="pedit-h"><i class="bi bi-pencil-square text-brand" aria-hidden="true"></i> <fmt:message key="change.productHeading"/></h2>
-                <c:if test="${not empty pendingChange}">
-                    <div class="change-pending mb-3" role="status">
-                        <p class="mb-2"><i class="bi bi-hourglass-split" aria-hidden="true"></i> <strong><fmt:message key="change.pendingTitle"/></strong>
-                            <span class="small text-muted">· ${sb:dateTime(pendingChange.createdAt)}</span></p>
-                        <p class="small mb-2"><fmt:message key="change.pendingText"/></p>
-                        <t:changeTable request="${pendingChange}"/>
-                        <form method="post" action="${ctx}/seller/product?id=${product.id}" class="mt-2">
-                            <t:csrf/>
-                            <input type="hidden" name="requestId" value="${pendingChange.id}">
-                            <button class="btn btn-sm btn-link text-danger px-0" name="action" value="cancelChange"><fmt:message key="change.cancel"/></button>
-                        </form>
-                    </div>
-                </c:if>
                 <details ${failedAction == 'edit' ? 'open' : ''}>
-                    <summary class="btn btn-sm btn-soft"><fmt:message key="${empty pendingChange ? 'change.productOpen' : 'change.productOpenAgain'}"/></summary>
-                    <p class="small text-muted mt-2"><fmt:message key="${needsApproval ? 'change.productHintApproval' : 'change.productHintDirect'}"/></p>
+                    <summary class="btn btn-sm btn-soft"><fmt:message key="change.productOpen"/></summary>
                     <form method="post" action="${ctx}/seller/product?id=${product.id}" novalidate>
                         <t:csrf/>
                         <input type="hidden" name="action" value="edit">
@@ -136,16 +122,8 @@
                             <div class="col-6 col-md-4"><t:field name="originalPrice" label="products.originalPrice" type="number" min="1" step="0.01" inputmode="decimal" required="true" value="${edit.originalPrice}"/></div>
                             <div class="col-6 col-md-4"><t:field name="floorPrice" label="products.floorPrice" type="number" min="0" step="0.01" inputmode="decimal" required="true" value="${edit.floorPrice}" hint="products.floorHint"/></div>
                         </div>
-                        <p class="small text-muted mt-n2"><fmt:message key="change.priceHint"/></p>
-                        <c:if test="${needsApproval}">
-                            <div class="mb-3">
-                                <label class="form-label" for="f-changeNote"><fmt:message key="change.noteLabel"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
-                                <textarea class="form-control ${not empty errors.changeNote ? 'is-invalid' : ''}" id="f-changeNote" name="changeNote" rows="2" maxlength="500"
-                                          placeholder="<fmt:message key='change.notePlaceholder'/>"><c:out value="${edit.changeNote}"/></textarea>
-                                <t:fieldError name="changeNote"/>
-                            </div>
-                        </c:if>
-                        <button type="submit" class="btn btn-primary"><fmt:message key="${needsApproval ? 'change.submitApproval' : 'common.save'}"/></button>
+                        <p class="small text-muted mt-n2 mt-2"><fmt:message key="change.priceHint"/></p>
+                        <button type="submit" class="btn btn-primary"><fmt:message key="common.save"/></button>
                     </form>
                 </details>
             </section>

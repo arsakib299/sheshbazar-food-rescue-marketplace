@@ -84,8 +84,7 @@ public class ShopService {
     public Optional<IdentityChange> updateShop(long sellerId, Map<String, String> form, boolean holdIdentity) {
         FormValidator v = new FormValidator();
         Shop shop = shopOf(sellerId);
-        String oldName = shop.getName();
-        ShopCategory oldCategory = shop.getCategory();
+        Map<String, String> before = identityValues(shop);
         shop.setName(v.required("shopName", form.get("shopName"), 120));
         shop.setCategory(v.enumValue("shopCategory", ShopCategory.class, form.get("shopCategory")));
         shop.setAddress(v.required("shopAddress", form.get("shopAddress"), 255));
@@ -121,24 +120,54 @@ public class ShopService {
         shop.setLocation(lat != null && lon != null ? new GeoPoint(lat, lon) : zone.getCenter());
         Optional<IdentityChange> held = Optional.empty();
         if (holdIdentity) {
+            Map<String, String> after = identityValues(shop);
             Map<String, String> oldValues = new java.util.LinkedHashMap<>();
             Map<String, String> newValues = new java.util.LinkedHashMap<>();
-            if (!shop.getName().equals(oldName)) {
-                oldValues.put("shopName", oldName);
-                newValues.put("shopName", shop.getName());
-            }
-            if (shop.getCategory() != oldCategory) {
-                oldValues.put("shopCategory", oldCategory.name());
-                newValues.put("shopCategory", shop.getCategory().name());
+            for (String key : IDENTITY_FIELDS) {
+                if (!before.get(key).equals(after.get(key))) {
+                    oldValues.put(key, before.get(key));
+                    newValues.put(key, after.get(key));
+                }
             }
             if (!newValues.isEmpty()) {
                 held = Optional.of(new IdentityChange(oldValues, newValues));
             }
-            shop.setName(oldName);
-            shop.setCategory(oldCategory);
+            applyIdentity(shop, before);
         }
         shops.update(shop);
         return held;
+    }
+
+    /** Shop details the admin checked when verifying the shop: they change only with the admin's approval. */
+    public static final List<String> IDENTITY_FIELDS =
+            List.of("shopName", "shopCategory", "shopAddress", "division", "district", "area", "zoneId");
+
+    public static Map<String, String> identityValues(Shop shop) {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        m.put("shopName", shop.getName());
+        m.put("shopCategory", shop.getCategory().name());
+        m.put("shopAddress", shop.getAddress());
+        m.put("division", shop.getDivision());
+        m.put("district", shop.getDistrict());
+        m.put("area", shop.getArea());
+        m.put("zoneId", String.valueOf(shop.getZoneId()));
+        return m;
+    }
+
+    /** Sets the given identity fields (only those present) on the shop. */
+    public static void applyIdentity(Shop shop, Map<String, String> values) {
+        values.forEach((key, value) -> {
+            switch (key) {
+                case "shopName" -> shop.setName(value);
+                case "shopCategory" -> shop.setCategory(ShopCategory.valueOf(value));
+                case "shopAddress" -> shop.setAddress(value);
+                case "division" -> shop.setDivision(value);
+                case "district" -> shop.setDistrict(value);
+                case "area" -> shop.setArea(value);
+                case "zoneId" -> shop.setZoneId(Long.parseLong(value));
+                default -> { }
+            }
+        });
     }
 
     /** Optional "HH:mm" time; blank means not set. Seconds are dropped. */

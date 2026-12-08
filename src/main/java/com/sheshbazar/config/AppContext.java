@@ -203,7 +203,7 @@ public final class AppContext implements AutoCloseable {
         this.accountService = new AccountService(users, notifier, tx, clock);
         this.catalogService = new CatalogService(products, batches, listings, new JdbcProductImageRepository(tx), shopService, tx, clock);
         this.changeRequestService = new com.sheshbazar.service.ChangeRequestService(
-                new com.sheshbazar.repository.jdbc.JdbcChangeRequestRepository(tx), shopService, shops, products, listings,
+                new com.sheshbazar.repository.jdbc.JdbcChangeRequestRepository(tx), shopService, accountService, shops, products, listings,
                 users, audit, notifier, tx, clock);
         this.listingService = new ListingService(listings, batches, products, shopService, catalogService, settingsService, tx, clock);
 

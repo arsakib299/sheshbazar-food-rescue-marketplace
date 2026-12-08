@@ -8,9 +8,10 @@ import com.sheshbazar.model.FoodType;
 import com.sheshbazar.model.Money;
 import com.sheshbazar.model.Product;
 import com.sheshbazar.model.ProductCategory;
+import com.sheshbazar.model.Seller;
 import com.sheshbazar.model.SellerStatus;
 import com.sheshbazar.model.Shop;
-import com.sheshbazar.model.ShopCategory;
+import com.sheshbazar.model.User;
 import com.sheshbazar.repository.AuditLogRepository;
 import com.sheshbazar.repository.ChangeRequestRepository;
 import com.sheshbazar.repository.ListingRepository;
@@ -21,21 +22,25 @@ import com.sheshbazar.service.notification.Notifier;
 import com.sheshbazar.util.FormValidator;
 
 import java.time.Clock;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Edits that wait for an admin. Once a shop is verified, a new shop name or category and new product details
- * (name, description, category, food type, unit, prices) are only shown to customers after an admin approves
- * them. Before verification the seller's edits are saved straight away, because the admin reviews the whole
- * shop anyway. The seller may add a note for the admin; it is optional.
+ * Seller edits, and the ones that wait for an admin.
+ * <p>
+ * Everyday details are the seller's own and are saved right away: product name, description, category, food type,
+ * unit and prices, opening hours, map pin, photos. Only the details the admin checked when verifying the shop wait
+ * for approval once the shop is verified: shop name, shop type, address (division, district, area, zone) and the
+ * owner's name. The seller may add a note for the admin; it is optional.
  */
 public class ChangeRequestService {
     /** Product fields a seller can change, in display order. */
     public static final List<String> PRODUCT_FIELDS =
             List.of("name", "description", "category", "foodType", "unit", "originalPrice", "floorPrice");
+    private static final List<String> OWNER_FIELDS = List.of("fullName");
     private static final int RECENT_DECIDED = 30;
 
     /** What happened to a seller's edit. */
@@ -43,6 +48,7 @@ public class ChangeRequestService {
 
     private final ChangeRequestRepository requests;
     private final ShopService shopService;
+    private final AccountService accountService;
     private final ShopRepository shops;
     private final ProductRepository products;
     private final ListingRepository listings;
@@ -52,11 +58,13 @@ public class ChangeRequestService {
     private final TransactionManager tx;
     private final Clock clock;
 
-    public ChangeRequestService(ChangeRequestRepository requests, ShopService shopService, ShopRepository shops,
-                                ProductRepository products, ListingRepository listings, UserRepository users,
-                                AuditLogRepository audit, Notifier notifier, TransactionManager tx, Clock clock) {
+    public ChangeRequestService(ChangeRequestRepository requests, ShopService shopService, AccountService accountService,
+                                ShopRepository shops, ProductRepository products, ListingRepository listings,
+                                UserRepository users, AuditLogRepository audit, Notifier notifier,
+                                TransactionManager tx, Clock clock) {
         this.requests = requests;
         this.shopService = shopService;
+        this.accountService = accountService;
         this.shops = shops;
         this.products = products;
         this.listings = listings;
@@ -67,7 +75,7 @@ public class ChangeRequestService {
         this.clock = clock;
     }
 
-    /** Edits of a verified (or suspended) shop are public-facing, so they wait for an admin. */
+    /** Verification details of a verified (or suspended) shop change only with an admin's approval. */
     public boolean needsApproval(long sellerId) {
         SellerStatus status = shopService.seller(sellerId).getStatus();
         return status == SellerStatus.VERIFIED || status == SellerStatus.SUSPENDED;
@@ -75,22 +83,53 @@ public class ChangeRequestService {
 
     // ---- seller side -------------------------------------------------------------------------------------------
 
-    /** Saves the shop form; a changed name or category of a verified shop is sent to the admin instead. */
+    /** Saves the shop form; a changed name, type or address of a verified shop is sent to the admin instead. */
     public Outcome saveShop(long sellerId, Map<String, String> form) {
         String note = validNote(form);
         return tx.inTransaction(() -> {
             Optional<ShopService.IdentityChange> held = shopService.updateShop(sellerId, form, needsApproval(sellerId));
-            if (held.isEmpty()) {
-                return Outcome.SAVED;
-            }
             Shop shop = shopService.shopOf(sellerId);
-            submit(ChangeRequest.Kind.SHOP, shop, null, sellerId, held.get().oldValues(), held.get().newValues(), note);
-            return Outcome.SENT_FOR_APPROVAL;
+            Map<String, String> oldValues = held.map(ShopService.IdentityChange::oldValues).orElse(Map.of());
+            Map<String, String> newValues = held.map(ShopService.IdentityChange::newValues).orElse(Map.of());
+            return submit(shop, sellerId, ShopService.IDENTITY_FIELDS, oldValues, newValues, note);
         });
     }
 
-    /** Validates new product details; saves them right away before verification, otherwise asks the admin. */
-    public Outcome editProduct(long sellerId, long productId, Map<String, String> form) {
+    /**
+     * Saves the owner's name and mobile. For a verified shop a new owner name waits for the admin; a new mobile
+     * number is saved and verified by code as before.
+     */
+    public ProfileResult saveProfile(long sellerId, Map<String, String> form) {
+        String note = validNote(form);
+        return tx.inTransaction(() -> {
+            Seller seller = shopService.seller(sellerId);
+            Map<String, String> values = new HashMap<>(form);
+            String wanted = form.get("fullName") == null ? "" : form.get("fullName").trim();
+            boolean hold = needsApproval(sellerId) && !wanted.isEmpty() && !wanted.equals(seller.getFullName());
+            if (hold) {
+                // Check the new name like the profile form does, then save everything else with the current name.
+                FormValidator v = new FormValidator();
+                String name = v.required("fullName", wanted, 100);
+                if (!name.isEmpty() && name.length() < 2) {
+                    v.reject("fullName", "validation.nameShort");
+                }
+                v.throwIfInvalid();
+                values.put("fullName", seller.getFullName());
+            }
+            AccountService.ProfileChange change = accountService.updateProfile(sellerId, values);
+            Outcome outcome = submit(seller.getShop(), sellerId, OWNER_FIELDS,
+                    hold ? Map.of("fullName", seller.getFullName()) : Map.of(),
+                    hold ? Map.of("fullName", wanted) : Map.of(), note);
+            return new ProfileResult(change, outcome);
+        });
+    }
+
+    /** Result of saving the owner's details. */
+    public record ProfileResult(AccountService.ProfileChange change, Outcome outcome) {
+    }
+
+    /** Product details are the seller's own: they are validated and saved right away. */
+    public void editProduct(long sellerId, long productId, Map<String, String> form) {
         Shop shop = shopService.shopOf(sellerId);
         Product product = products.findById(productId).filter(p -> p.getShopId() == shop.getId())
                 .orElseThrow(NotFoundException::new);
@@ -106,7 +145,6 @@ public class ChangeRequestService {
         if (original != null && floor != null && original.isLessThan(floor)) {
             v.reject("floorPrice", "validation.floorAbovePrice");
         }
-        String note = v.optional("changeNote", form.get("changeNote"), 500);
         v.throwIfInvalid();
         proposed.put("category", category.name());
         proposed.put("foodType", foodType.name());
@@ -114,35 +152,21 @@ public class ChangeRequestService {
         proposed.put("floorPrice", plain(floor));
 
         Map<String, String> current = productValues(product);
-        Map<String, String> oldValues = new LinkedHashMap<>();
-        Map<String, String> newValues = new LinkedHashMap<>();
+        Map<String, String> changed = new LinkedHashMap<>();
         for (String key : PRODUCT_FIELDS) {
-            String now = current.get(key);
             String next = proposed.get(key) == null ? "" : proposed.get(key);
-            if (!now.equals(next)) {
-                oldValues.put(key, now);
-                newValues.put(key, next);
+            if (!current.get(key).equals(next)) {
+                changed.put(key, next);
             }
         }
-        if (newValues.isEmpty()) {
+        if (changed.isEmpty()) {
             throw new BusinessException("change.nothing");
         }
-        return tx.inTransaction(() -> {
-            if (!needsApproval(sellerId)) {
-                applyProduct(product, newValues);
-                return Outcome.SAVED;
-            }
-            submit(ChangeRequest.Kind.PRODUCT, shop, product, sellerId, oldValues, newValues, note);
-            return Outcome.SENT_FOR_APPROVAL;
-        });
+        tx.run(() -> applyProduct(product, changed));
     }
 
     public Optional<ChangeRequest> pendingForShop(long sellerId) {
         return requests.findPending(ChangeRequest.Kind.SHOP, shopService.shopOf(sellerId).getId(), null);
-    }
-
-    public Optional<ChangeRequest> pendingForProduct(long sellerId, long productId) {
-        return requests.findPending(ChangeRequest.Kind.PRODUCT, shopService.shopOf(sellerId).getId(), productId);
     }
 
     /** The seller withdraws their own open request; nothing changes in the shop. */
@@ -154,33 +178,52 @@ public class ChangeRequestService {
         }
     }
 
-    private void submit(ChangeRequest.Kind kind, Shop shop, Product product, long sellerId,
-                        Map<String, String> oldValues, Map<String, String> newValues, String note) {
-        Long productId = product == null ? null : product.getId();
-        Optional<ChangeRequest> open = requests.findPending(kind, shop.getId(), productId);
+    /**
+     * Merges the fields one form held back into the shop's open request. {@code scope} are the fields that form
+     * covers: those not changed any more are dropped from the request, the others keep the latest value.
+     */
+    private Outcome submit(Shop shop, long sellerId, List<String> scope, Map<String, String> oldValues,
+                           Map<String, String> newValues, String note) {
+        Optional<ChangeRequest> open = requests.findPending(ChangeRequest.Kind.SHOP, shop.getId(), null);
+        if (open.isEmpty() && newValues.isEmpty()) {
+            return Outcome.SAVED;
+        }
+        Map<String, String> mergedOld = new LinkedHashMap<>();
+        Map<String, String> mergedNew = new LinkedHashMap<>();
         if (open.isPresent()) {
-            // Edited again before the admin decided: the request now shows the latest values.
-            requests.replacePending(open.get().getId(), ChangeRequest.encode(oldValues), ChangeRequest.encode(newValues),
-                    note, clock.instant());
-            return;
+            open.get().getNewValues().forEach((k, v) -> {
+                if (!scope.contains(k)) {
+                    mergedNew.put(k, v);
+                    mergedOld.put(k, open.get().getOldValues().getOrDefault(k, ""));
+                }
+            });
+        }
+        mergedOld.putAll(oldValues);
+        mergedNew.putAll(newValues);
+        if (open.isPresent()) {
+            if (mergedNew.isEmpty()) {
+                // Everything was changed back: the request is no longer needed.
+                requests.decide(open.get().getId(), ChangeRequest.Status.CANCELLED, null, null, clock.instant());
+                return Outcome.SAVED;
+            }
+            String keptNote = note != null ? note : open.get().getNote();
+            requests.replacePending(open.get().getId(), ChangeRequest.encode(mergedOld), ChangeRequest.encode(mergedNew),
+                    keptNote, clock.instant());
+            return newValues.isEmpty() ? Outcome.SAVED : Outcome.SENT_FOR_APPROVAL;
         }
         ChangeRequest r = new ChangeRequest();
-        r.setKind(kind);
+        r.setKind(ChangeRequest.Kind.SHOP);
         r.setShopId(shop.getId());
-        r.setProductId(productId);
         r.setSellerId(sellerId);
-        r.setOldValues(oldValues);
-        r.setNewValues(newValues);
+        r.setOldValues(mergedOld);
+        r.setNewValues(mergedNew);
         r.setNote(note);
         r.setCreatedAt(clock.instant());
         requests.insert(r);
         for (Long adminId : users.findAdminIds()) {
-            if (product == null) {
-                notifier.send(adminId, "notify.changeRequestedShop", "/admin/changes", shop.getName());
-            } else {
-                notifier.send(adminId, "notify.changeRequestedProduct", "/admin/changes", shop.getName(), product.getName());
-            }
+            notifier.send(adminId, "notify.changeRequestedShop", "/admin/changes", shop.getName());
         }
+        return Outcome.SENT_FOR_APPROVAL;
     }
 
     // ---- admin side --------------------------------------------------------------------------------------------
@@ -207,13 +250,23 @@ public class ChangeRequestService {
             String label;
             String link;
             if (r.isProduct()) {
+                // Older requests only: product details no longer need approval.
                 Product p = products.findById(r.getProductId()).orElseThrow(NotFoundException::new);
                 applyProduct(p, r.getNewValues());
                 label = p.getName();
                 link = "/seller/product?id=" + p.getId();
             } else {
                 Shop shop = shops.findById(r.getShopId()).orElseThrow(NotFoundException::new);
-                applyShop(shop, r.getNewValues());
+                Map<String, String> shopValues = new LinkedHashMap<>(r.getNewValues());
+                String ownerName = shopValues.remove("fullName");
+                if (!shopValues.isEmpty()) {
+                    ShopService.applyIdentity(shop, shopValues);
+                    shops.update(shop);
+                }
+                if (ownerName != null) {
+                    User owner = users.findById(r.getSellerId()).orElseThrow(NotFoundException::new);
+                    users.updateProfile(owner.getId(), ownerName, owner.getMobile(), owner.isMobileVerified());
+                }
                 label = shop.getName();
                 link = "/seller/shop";
             }
@@ -232,17 +285,16 @@ public class ChangeRequestService {
         v.throwIfInvalid();
         tx.run(() -> {
             ChangeRequest r = requests.findById(requestId).orElseThrow(NotFoundException::new);
-            String adminNote = note == null || note.isBlank() ? null : note;
-            if (!requests.decide(r.getId(), ChangeRequest.Status.REJECTED, adminId, adminNote, clock.instant())) {
+            if (!requests.decide(r.getId(), ChangeRequest.Status.REJECTED, adminId, note, clock.instant())) {
                 throw new BusinessException("change.alreadyDecided");
             }
-            audit.insert(adminId, "CHANGE_REJECT", r.getKind().name(), targetId(r), adminNote, clock.instant());
+            audit.insert(adminId, "CHANGE_REJECT", r.getKind().name(), targetId(r), note, clock.instant());
             String label = r.isProduct() ? r.getProductName() : r.getShopName();
             String link = r.isProduct() ? "/seller/product?id=" + r.getProductId() : "/seller/shop";
-            if (adminNote == null) {
+            if (note == null) {
                 notifier.send(r.getSellerId(), "notify.changeRejected", link, label);
             } else {
-                notifier.send(r.getSellerId(), "notify.changeRejectedReason", link, label, adminNote);
+                notifier.send(r.getSellerId(), "notify.changeRejectedReason", link, label, note);
             }
         });
     }
@@ -278,16 +330,6 @@ public class ChangeRequestService {
         listings.updateDetailsForProduct(p.getId(), p.getName(), p.getDescription(), p.getCategory());
     }
 
-    private void applyShop(Shop shop, Map<String, String> values) {
-        if (values.containsKey("shopName")) {
-            shop.setName(values.get("shopName"));
-        }
-        if (values.containsKey("shopCategory")) {
-            shop.setCategory(ShopCategory.valueOf(values.get("shopCategory")));
-        }
-        shops.update(shop);
-    }
-
     private static long targetId(ChangeRequest r) {
         return r.isProduct() ? r.getProductId() : r.getShopId();
     }
@@ -296,7 +338,7 @@ public class ChangeRequestService {
         FormValidator v = new FormValidator();
         String note = v.optional("changeNote", form.get("changeNote"), 500);
         v.throwIfInvalid();
-        return note == null || note.isBlank() ? null : note;
+        return note;
     }
 
     /** The product's current values in the same text form as a request. */

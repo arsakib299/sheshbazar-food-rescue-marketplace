@@ -56,6 +56,7 @@ public class SellerShopServlet extends BaseServlet {
         req.setAttribute("maxImageMb", ImageProcessor.MAX_UPLOAD_BYTES / (1024 * 1024));
         req.setAttribute("pendingChange", app().changeRequestService().pendingForShop(seller.getId()).orElse(null));
         req.setAttribute("needsApproval", app().changeRequestService().needsApproval(seller.getId()));
+        req.setAttribute("zoneById", zoneById(app().shopService().zones()));
         render(req, resp, VIEW);
     }
 
@@ -115,10 +116,13 @@ public class SellerShopServlet extends BaseServlet {
                     }
                 }
                 case "profile" -> {
-                    Map<String, String> values = form(req, "fullName", "mobile");
+                    Map<String, String> values = form(req, "fullName", "mobile", "changeNote");
                     AccountService.ProfileChange change;
+                    com.sheshbazar.service.ChangeRequestService.Outcome outcome;
                     try {
-                        change = app().accountService().updateProfile(sellerId, values);
+                        var result = app().changeRequestService().saveProfile(sellerId, values);
+                        change = result.change();
+                        outcome = result.outcome();
                     } catch (ValidationException e) {
                         invalid(req, resp, sellerId, e, values, "account-h");
                         return;
@@ -131,7 +135,11 @@ public class SellerShopServlet extends BaseServlet {
                         redirect(req, resp, "/verify-mobile");
                         return;
                     }
-                    flash(req, "success", "flash.profileSaved");
+                    if (outcome == com.sheshbazar.service.ChangeRequestService.Outcome.SENT_FOR_APPROVAL) {
+                        flash(req, "info", "change.flashNameSent");
+                    } else {
+                        flash(req, "success", "flash.profileSaved");
+                    }
                 }
                 case "password" -> {
                     try {
@@ -173,6 +181,13 @@ public class SellerShopServlet extends BaseServlet {
         } catch (BusinessException e) {
             failAndRedirect(req, resp, e, "/seller/shop");
         }
+    }
+
+    /** Zones by id (as text) so a change request can show a zone's name. */
+    public static Map<String, com.sheshbazar.model.Zone> zoneById(java.util.List<com.sheshbazar.model.Zone> zones) {
+        Map<String, com.sheshbazar.model.Zone> m = new HashMap<>();
+        zones.forEach(z -> m.put(String.valueOf(z.getId()), z));
+        return m;
     }
 
     /** Re-shows the page with inline errors; the other forms keep their saved values. */

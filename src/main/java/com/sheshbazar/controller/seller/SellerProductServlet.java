@@ -29,7 +29,7 @@ import java.util.Map;
 public class SellerProductServlet extends BaseServlet {
     private static final String VIEW = "seller/product";
     private static final String[] EDIT_FIELDS = {"name", "description", "category", "foodType", "unit", "originalPrice",
-            "floorPrice", "changeNote"};
+            "floorPrice"};
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -52,20 +52,11 @@ public class SellerProductServlet extends BaseServlet {
         req.setAttribute("buffer", app().settingsService().stopSellingBuffer());
         req.setAttribute("maxImageMb", ImageProcessor.MAX_UPLOAD_BYTES / (1024 * 1024));
         req.setAttribute("maxBytes", ImageProcessor.MAX_UPLOAD_BYTES);
-        var pending = app().changeRequestService().pendingForProduct(currentUser(req).getId(), productId).orElse(null);
         if (req.getAttribute("edit") == null) {
-            // With a request waiting, the form starts from the requested values so the seller can adjust them.
-            Map<String, String> edit = new HashMap<>(ChangeRequestService.productValues(product));
-            if (pending != null) {
-                edit.putAll(pending.getNewValues());
-                edit.put("changeNote", pending.getNote());
-            }
-            req.setAttribute("edit", edit);
+            req.setAttribute("edit", ChangeRequestService.productValues(product));
         }
         req.setAttribute("categories", ProductCategory.values());
         req.setAttribute("foodTypes", FoodType.values());
-        req.setAttribute("pendingChange", pending);
-        req.setAttribute("needsApproval", app().changeRequestService().needsApproval(currentUser(req).getId()));
         render(req, resp, VIEW);
     }
 
@@ -105,17 +96,8 @@ public class SellerProductServlet extends BaseServlet {
                     flash(req, "success", "flash.dietSaved");
                 }
                 case "edit" -> {
-                    ChangeRequestService.Outcome outcome = app().changeRequestService().editProduct(sellerId, productId,
-                            form(req, EDIT_FIELDS));
-                    if (outcome == ChangeRequestService.Outcome.SENT_FOR_APPROVAL) {
-                        flash(req, "info", "change.flashProductSent");
-                    } else {
-                        flash(req, "success", "change.flashProductSaved");
-                    }
-                }
-                case "cancelChange" -> {
-                    app().changeRequestService().cancel(sellerId, requiredId(req, "requestId"));
-                    flash(req, "success", "change.flashCancelled");
+                    app().changeRequestService().editProduct(sellerId, productId, form(req, EDIT_FIELDS));
+                    flash(req, "success", "change.flashProductSaved");
                 }
                 case "archive" -> {
                     app().catalogService().setProductActive(sellerId, productId, false);

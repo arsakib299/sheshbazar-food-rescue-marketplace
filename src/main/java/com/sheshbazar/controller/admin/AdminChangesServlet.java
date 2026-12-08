@@ -18,6 +18,7 @@ public class AdminChangesServlet extends BaseServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("pending", app().changeRequestService().pending());
         req.setAttribute("decided", app().changeRequestService().recentDecided());
+        req.setAttribute("zoneById", com.sheshbazar.controller.seller.SellerShopServlet.zoneById(app().shopService().zones()));
         render(req, resp, "admin/changes");
     }
 

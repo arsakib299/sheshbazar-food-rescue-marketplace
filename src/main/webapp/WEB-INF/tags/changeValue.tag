@@ -8,6 +8,7 @@
     <c:when test="${field == 'category'}"><fmt:message key="category.${value}"/></c:when>
     <c:when test="${field == 'foodType'}"><fmt:message key="foodType.${value}"/></c:when>
     <c:when test="${field == 'shopCategory'}"><fmt:message key="shopCategory.${value}"/></c:when>
+    <c:when test="${field == 'zoneId'}"><c:set var="zone" value="${requestScope.zoneById[value]}"/><c:out value="${empty zone ? value : zone.displayName(lang)}"/></c:when>
     <c:when test="${field == 'originalPrice' or field == 'floorPrice'}">৳<c:out value="${value}"/></c:when>
     <c:otherwise><c:out value="${value}"/></c:otherwise>
 </c:choose>
