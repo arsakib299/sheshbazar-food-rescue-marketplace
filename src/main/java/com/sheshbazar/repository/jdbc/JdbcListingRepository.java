@@ -37,7 +37,7 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
                    b.status AS b_status, b.created_at AS b_created,
                    sh.name AS shop_name, sh.address AS shop_address, sh.area AS shop_area, sh.category AS shop_category,
                    sh.lat AS shop_lat, sh.lon AS shop_lon, sh.zone_id AS shop_zone, sh.seller_id AS shop_seller,
-                   z.name AS zone_name, se.status AS seller_status, su.email LIKE '%.test' AS demo_shop,
+                   z.name AS zone_name, se.status AS seller_status, su.active AS seller_active, su.email LIKE '%.test' AS demo_shop,
                    pi.updated_at AS image_at, pi.credit AS image_credit, pi.license AS image_license,
                    pi.license_url AS image_license_url, pi.source_url AS image_source
             FROM listings l
@@ -312,7 +312,8 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
         shop.setZoneId(rs.getLong("shop_zone"));
         shop.setZoneName(rs.getString("zone_name"));
         shop.setLocation(new GeoPoint(rs.getDouble("shop_lat"), rs.getDouble("shop_lon")));
-        shop.setVerified("VERIFIED".equals(rs.getString("seller_status")));
+        // A disabled seller account counts as not verified: its deals cannot be bought, even from an old link or cart.
+        shop.setVerified("VERIFIED".equals(rs.getString("seller_status")) && rs.getBoolean("seller_active"));
         shop.setDemo(rs.getBoolean("demo_shop"));
         l.setShop(shop);
         Instant imageAt = instant(rs, "image_at");

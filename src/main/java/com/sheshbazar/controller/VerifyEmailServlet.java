@@ -45,6 +45,13 @@ public class VerifyEmailServlet extends BaseServlet {
         req.setAttribute("email", email);
         if ("send".equals(req.getParameter("action"))) {
             OtpService.Issued issued = app().otpService().issue(user.getId(), email, locale(req));
+            if (issued.isThrottled()) {
+                // Asked again within a minute, or today's limit is reached: keep the code box if a code is still valid.
+                req.setAttribute("sent", app().otpService().hasPending(user.getId()));
+                req.setAttribute("channel", "THROTTLED");
+                render(req, resp, "auth/verify-email");
+                return;
+            }
             req.setAttribute("sent", true);
             req.setAttribute("channel", issued.channel().name());
             req.setAttribute("devCode", issued.devCode());

@@ -91,7 +91,7 @@
                         </c:when>
                         <c:when test="${canReview}">
                             <section class="sb-card sb-card-body" aria-labelledby="rev-h">
-                                <h2 class="h5" id="rev-h"><i class="bi bi-star text-accent" aria-hidden="true"></i> <fmt:message key="review.heading"><fmt:param value="${o.shopName}"/></fmt:message></h2>
+                                <h2 class="h5" id="rev-h"><i class="bi bi-star text-accent" aria-hidden="true"></i> <fmt:message key="review.heading"><fmt:param value="${sb:arg(o.shopName)}"/></fmt:message></h2>
                                 <form method="post" action="${ctx}/customer/order?id=${o.id}">
                                     <t:csrf/>
                                     <input type="hidden" name="action" value="review">

@@ -50,6 +50,10 @@ public class SecurityHeadersFilter extends HttpFilter {
         resp.setHeader("X-Content-Type-Options", "nosniff");
         resp.setHeader("X-Frame-Options", "DENY");
         resp.setHeader("Referrer-Policy", "same-origin");
+        if (req.isSecure()) {
+            // Browsers then always use https for this site, even when someone types http:// or follows an old link.
+            resp.setHeader("Strict-Transport-Security", "max-age=31536000");
+        }
         String path = req.getRequestURI().substring(req.getContextPath().length());
         if (!path.startsWith("/assets/")) {
             resp.setHeader("Cache-Control", "no-store");

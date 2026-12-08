@@ -14,7 +14,12 @@
                         <div><fmt:message key="otp.emailNotice"><fmt:param><c:out value="${email}"/></fmt:param></fmt:message></div>
                     </div>
                 </c:if>
-                <c:if test="${sent and empty devCode and channel != 'EMAIL'}">
+                <c:if test="${channel == 'THROTTLED'}">
+                    <div class="alert alert-warning" role="status"><i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                        <div><fmt:message key="otp.throttled"/></div>
+                    </div>
+                </c:if>
+                <c:if test="${sent and empty devCode and channel != 'EMAIL' and channel != 'THROTTLED'}">
                     <div class="alert alert-info" role="status"><i class="bi bi-bell" aria-hidden="true"></i>
                         <div><fmt:message key="${channel == 'IN_APP' ? 'otp.inAppNotice' : 'otp.checkNotice'}"/>
                             <a href="${pageContext.request.contextPath}/account/notifications" target="_blank" rel="noopener"><fmt:message key="otp.openNotifications"/></a></div>

@@ -18,6 +18,7 @@ public class JdbcShopRepository extends JdbcSupport implements ShopRepository {
     private static final String SELECT = """
             SELECT sh.*, z.name AS zone_name, se.status AS seller_status,
                    (SELECT u0.email LIKE '%.test' FROM users u0 WHERE u0.id = sh.seller_id) AS demo_shop,
+                   (SELECT u1.active FROM users u1 WHERE u1.id = sh.seller_id) AS seller_active,
                    (SELECT i.updated_at FROM shop_images i WHERE i.shop_id = sh.id AND i.kind = 'LOGO') AS logo_at,
                    (SELECT i.updated_at FROM shop_images i WHERE i.shop_id = sh.id AND i.kind = 'COVER') AS cover_at
             FROM shops sh
@@ -87,7 +88,8 @@ public class JdbcShopRepository extends JdbcSupport implements ShopRepository {
         shop.setZoneName(rs.getString("zone_name"));
         shop.setLocation(new GeoPoint(rs.getDouble("lat"), rs.getDouble("lon")));
         shop.setCreatedAt(instant(rs, "created_at"));
-        shop.setVerified("VERIFIED".equals(rs.getString("seller_status")));
+        // A disabled seller account counts as not verified (hidden from customers, cannot sell).
+        shop.setVerified("VERIFIED".equals(rs.getString("seller_status")) && rs.getBoolean("seller_active"));
         shop.setDemo(rs.getBoolean("demo_shop"));
         Time opens = rs.getTime("opens_at");
         Time closes = rs.getTime("closes_at");

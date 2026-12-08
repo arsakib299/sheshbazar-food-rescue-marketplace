@@ -53,11 +53,12 @@ public class BackgroundJobs implements AutoCloseable {
         for (NamedJob job : jobs) {
             try {
                 job.task().run();
-            } catch (RuntimeException e) {
-                // A failing job must never kill the scheduler thread.
+            } catch (RuntimeException | Error e) {
+                // A failing job must never kill the scheduler thread: an exception (or an Error such as running out of
+                // memory) escaping here would silently cancel every future run, e.g. expired food would stay on sale.
                 LOG.log(Level.WARNING, "Background job failed: " + job.name(), e);
                 try {
-                    onFailure.accept(job.name(), e);
+                    onFailure.accept(job.name(), e instanceof RuntimeException r ? r : new IllegalStateException(e));
                 } catch (RuntimeException ignored) {
                     // alerting must never stop the jobs
                 }

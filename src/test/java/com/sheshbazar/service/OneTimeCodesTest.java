@@ -66,4 +66,30 @@ class OneTimeCodesTest {
         String[] bn = CodeEmail.build("mail.reset", "123456", 10, Locale.forLanguageTag("bn"));
         assertTrue(bn[0].startsWith("শেষবাজার"), bn[0]);
     }
+
+    @Test
+    void atMostTenCodesADay() {
+        for (int i = 0; i < OneTimeCodes.MAX_ISSUES_PER_DAY; i++) {
+            assertTrue(codes.issue(7) != null, "code " + (i + 1));
+            now = now.plusSeconds(61);
+        }
+        assertEquals(null, codes.issue(7), "the 11th code within 24 hours is refused");
+        now = T0.plus(Duration.ofHours(24));
+        assertTrue(codes.issue(7) != null, "a new day gives new codes");
+    }
+
+    @Test
+    void twentyWrongTriesADayLockEvenTheRightCode() {
+        String code = null;
+        for (int i = 0; i < OneTimeCodes.MAX_FAILURES_PER_DAY; i++) {
+            if (i % 5 == 0) {
+                now = now.plusSeconds(61);
+                code = codes.issue(7);
+            }
+            assertFalse(codes.verify(7, "000000".equals(code) ? "111111" : "000000"));
+        }
+        now = now.plusSeconds(61);
+        assertEquals(null, codes.issue(7), "no new code after 20 wrong tries");
+        assertFalse(codes.hasPending(7));
+    }
 }
