@@ -35,7 +35,7 @@ import java.util.Set;
 public class SellerShopServlet extends BaseServlet {
     private static final String VIEW = "seller/shop";
     private static final String[] FIELDS = {"shopName", "shopCategory", "shopAddress", "division", "district", "area",
-            "zoneId", "lat", "lon", "opensAt", "closesAt"};
+            "zoneId", "lat", "lon", "opensAt", "closesAt", "changeNote"};
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
     private static final int RECENT_NOTIFICATIONS = 5;
 
@@ -54,6 +54,8 @@ public class SellerShopServlet extends BaseServlet {
         req.setAttribute("openNow", seller.getShop().isOpenAt(app().clock().instant()));
         req.setAttribute("recentNotifications", app().notificationService().latest(seller.getId(), RECENT_NOTIFICATIONS));
         req.setAttribute("maxImageMb", ImageProcessor.MAX_UPLOAD_BYTES / (1024 * 1024));
+        req.setAttribute("pendingChange", app().changeRequestService().pendingForShop(seller.getId()).orElse(null));
+        req.setAttribute("needsApproval", app().changeRequestService().needsApproval(seller.getId()));
         render(req, resp, VIEW);
     }
 
@@ -143,19 +145,28 @@ public class SellerShopServlet extends BaseServlet {
                     startSession(req, currentUser(req));
                     flash(req, "success", "flash.passwordChanged");
                 }
+                case "cancelChange" -> {
+                    app().changeRequestService().cancel(sellerId, requiredId(req, "requestId"));
+                    flash(req, "success", "change.flashCancelled");
+                }
                 case "resubmit" -> {
                     app().shopService().resubmit(sellerId);
                     flash(req, "success", "flash.resubmitted");
                 }
                 default -> {
                     Map<String, String> values = form(req, FIELDS);
+                    com.sheshbazar.service.ChangeRequestService.Outcome outcome;
                     try {
-                        app().shopService().updateShop(sellerId, values);
+                        outcome = app().changeRequestService().saveShop(sellerId, values);
                     } catch (ValidationException e) {
                         invalid(req, resp, sellerId, e, values, "shop-form-h");
                         return;
                     }
-                    flash(req, "success", "flash.shopSaved");
+                    if (outcome == com.sheshbazar.service.ChangeRequestService.Outcome.SENT_FOR_APPROVAL) {
+                        flash(req, "info", "change.flashShopSent");
+                    } else {
+                        flash(req, "success", "flash.shopSaved");
+                    }
                 }
             }
             redirect(req, resp, "/seller/shop");

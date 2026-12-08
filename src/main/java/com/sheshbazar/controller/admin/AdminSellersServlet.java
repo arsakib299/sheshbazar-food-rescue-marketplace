@@ -18,6 +18,7 @@ public class AdminSellersServlet extends BaseServlet {
         SellerStatus status = enumParam(req, "status", SellerStatus.class);
         req.setAttribute("status", status);
         req.setAttribute("statuses", SellerStatus.values());
+        req.setAttribute("pendingChanges", app().changeRequestService().pendingCount());
         req.setAttribute("sellers", app().sellerAdminService().sellers(status));
         req.setAttribute("invites", app().referralService().recentInvites());
         render(req, resp, "admin/sellers");

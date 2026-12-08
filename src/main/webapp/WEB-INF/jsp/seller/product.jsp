@@ -83,6 +83,72 @@
                     </c:otherwise>
                 </c:choose>
             </section>
+
+            <section class="sb-card sb-card-body mt-4" aria-labelledby="pedit-h" id="product-edit">
+                <h2 class="h4" id="pedit-h"><i class="bi bi-pencil-square text-brand" aria-hidden="true"></i> <fmt:message key="change.productHeading"/></h2>
+                <c:if test="${not empty pendingChange}">
+                    <div class="change-pending mb-3" role="status">
+                        <p class="mb-2"><i class="bi bi-hourglass-split" aria-hidden="true"></i> <strong><fmt:message key="change.pendingTitle"/></strong>
+                            <span class="small text-muted">· ${sb:dateTime(pendingChange.createdAt)}</span></p>
+                        <p class="small mb-2"><fmt:message key="change.pendingText"/></p>
+                        <t:changeTable request="${pendingChange}"/>
+                        <form method="post" action="${ctx}/seller/product?id=${product.id}" class="mt-2">
+                            <t:csrf/>
+                            <input type="hidden" name="requestId" value="${pendingChange.id}">
+                            <button class="btn btn-sm btn-link text-danger px-0" name="action" value="cancelChange"><fmt:message key="change.cancel"/></button>
+                        </form>
+                    </div>
+                </c:if>
+                <details ${failedAction == 'edit' ? 'open' : ''}>
+                    <summary class="btn btn-sm btn-soft"><fmt:message key="${empty pendingChange ? 'change.productOpen' : 'change.productOpenAgain'}"/></summary>
+                    <p class="small text-muted mt-2"><fmt:message key="${needsApproval ? 'change.productHintApproval' : 'change.productHintDirect'}"/></p>
+                    <form method="post" action="${ctx}/seller/product?id=${product.id}" novalidate>
+                        <t:csrf/>
+                        <input type="hidden" name="action" value="edit">
+                        <t:field name="name" label="products.name" required="true" maxlength="120" value="${edit.name}"/>
+                        <div class="mb-3">
+                            <label class="form-label" for="f-description"><fmt:message key="products.description"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
+                            <textarea class="form-control ${not empty errors.description ? 'is-invalid' : ''}" id="f-description" name="description" rows="2" maxlength="500"><c:out value="${edit.description}"/></textarea>
+                            <t:fieldError name="description"/>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="f-category"><fmt:message key="products.category"/> <span class="text-danger" aria-hidden="true">*</span></label>
+                                <select class="form-select ${not empty errors.category ? 'is-invalid' : ''}" id="f-category" name="category" required>
+                                    <c:forEach items="${categories}" var="cat">
+                                        <option value="${cat}" ${edit.category == cat.name() ? 'selected' : ''}><fmt:message key="category.${cat}"/></option>
+                                    </c:forEach>
+                                </select>
+                                <t:fieldError name="category"/>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="f-foodType"><fmt:message key="products.foodType"/> <span class="text-danger" aria-hidden="true">*</span></label>
+                                <select class="form-select ${not empty errors.foodType ? 'is-invalid' : ''}" id="f-foodType" name="foodType" required>
+                                    <c:forEach items="${foodTypes}" var="ft">
+                                        <option value="${ft}" ${edit.foodType == ft.name() ? 'selected' : ''}><fmt:message key="foodType.${ft}"/></option>
+                                    </c:forEach>
+                                </select>
+                                <t:fieldError name="foodType"/>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4"><t:field name="unit" label="products.unit" required="true" maxlength="40" value="${edit.unit}"/></div>
+                            <div class="col-6 col-md-4"><t:field name="originalPrice" label="products.originalPrice" type="number" min="1" step="0.01" inputmode="decimal" required="true" value="${edit.originalPrice}"/></div>
+                            <div class="col-6 col-md-4"><t:field name="floorPrice" label="products.floorPrice" type="number" min="0" step="0.01" inputmode="decimal" required="true" value="${edit.floorPrice}" hint="products.floorHint"/></div>
+                        </div>
+                        <p class="small text-muted mt-n2"><fmt:message key="change.priceHint"/></p>
+                        <c:if test="${needsApproval}">
+                            <div class="mb-3">
+                                <label class="form-label" for="f-changeNote"><fmt:message key="change.noteLabel"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
+                                <textarea class="form-control ${not empty errors.changeNote ? 'is-invalid' : ''}" id="f-changeNote" name="changeNote" rows="2" maxlength="500"
+                                          placeholder="<fmt:message key='change.notePlaceholder'/>"><c:out value="${edit.changeNote}"/></textarea>
+                                <t:fieldError name="changeNote"/>
+                            </div>
+                        </c:if>
+                        <button type="submit" class="btn btn-primary"><fmt:message key="${needsApproval ? 'change.submitApproval' : 'common.save'}"/></button>
+                    </form>
+                </details>
+            </section>
         </div>
         <div class="col-lg-4">
             <section class="sb-card sb-card-body mb-4" aria-labelledby="pdiet-h" id="product-diet">

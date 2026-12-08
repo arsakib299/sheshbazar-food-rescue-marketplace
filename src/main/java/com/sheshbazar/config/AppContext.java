@@ -130,6 +130,7 @@ public final class AppContext implements AutoCloseable {
     private final ShopService shopService;
     private final AccountService accountService;
     private final CatalogService catalogService;
+    private final com.sheshbazar.service.ChangeRequestService changeRequestService;
     private final ListingService listingService;
     private final DiscountService discountService;
     private final SellerDashboardService sellerDashboardService;
@@ -201,6 +202,9 @@ public final class AppContext implements AutoCloseable {
         this.shopService = new ShopService(users, shops, zones, new JdbcShopImageRepository(tx), notifier, tx, clock);
         this.accountService = new AccountService(users, notifier, tx, clock);
         this.catalogService = new CatalogService(products, batches, listings, new JdbcProductImageRepository(tx), shopService, tx, clock);
+        this.changeRequestService = new com.sheshbazar.service.ChangeRequestService(
+                new com.sheshbazar.repository.jdbc.JdbcChangeRequestRepository(tx), shopService, shops, products, listings,
+                users, audit, notifier, tx, clock);
         this.listingService = new ListingService(listings, batches, products, shopService, catalogService, settingsService, tx, clock);
 
         DiscountEngine engine = new DiscountEngine();
@@ -435,6 +439,10 @@ public final class AppContext implements AutoCloseable {
 
     public CatalogService catalogService() {
         return catalogService;
+    }
+
+    public com.sheshbazar.service.ChangeRequestService changeRequestService() {
+        return changeRequestService;
     }
 
     public ListingService listingService() {

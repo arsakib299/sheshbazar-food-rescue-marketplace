@@ -399,6 +399,26 @@ CREATE TABLE seller_weekly_reports (
     CONSTRAINT fk_weekly_reports_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE change_requests (
+    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+    kind        ENUM('SHOP','PRODUCT') NOT NULL,
+    shop_id     BIGINT NOT NULL,
+    product_id  BIGINT NULL,
+    seller_id   BIGINT NOT NULL,
+    old_values  TEXT NOT NULL,             -- V17: one "field=value" line each, values URL-encoded
+    new_values  TEXT NOT NULL,
+    note        VARCHAR(500) NULL,         -- optional message from the seller to the admin
+    status      ENUM('PENDING','APPROVED','REJECTED','CANCELLED') NOT NULL DEFAULT 'PENDING',
+    admin_note  VARCHAR(300) NULL,
+    created_at  DATETIME(3) NOT NULL,
+    decided_at  DATETIME(3) NULL,
+    decided_by  BIGINT NULL,
+    KEY idx_change_requests_status (status, created_at),
+    KEY idx_change_requests_shop (shop_id, status),
+    CONSTRAINT fk_change_requests_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+    CONSTRAINT fk_change_requests_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE push_subscriptions (
     id            BIGINT PRIMARY KEY AUTO_INCREMENT,
     user_id       BIGINT NOT NULL,

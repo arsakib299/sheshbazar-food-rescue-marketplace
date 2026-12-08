@@ -44,6 +44,20 @@
         <div class="col-lg-7">
             <section class="sb-card sb-card-body" aria-labelledby="shop-form-h">
                 <h2 class="h4" id="shop-form-h"><fmt:message key="shop.details"/></h2>
+                <c:if test="${not empty pendingChange}">
+                    <div class="change-pending mb-3" role="status">
+                        <p class="mb-2"><i class="bi bi-hourglass-split" aria-hidden="true"></i> <strong><fmt:message key="change.pendingTitle"/></strong>
+                            <span class="small text-muted">· ${sb:dateTime(pendingChange.createdAt)}</span></p>
+                        <p class="small mb-2"><fmt:message key="change.pendingText"/></p>
+                        <t:changeTable request="${pendingChange}"/>
+                        <form method="post" action="${ctx}/seller/shop" class="mt-2">
+                            <t:csrf/>
+                            <input type="hidden" name="action" value="cancelChange">
+                            <input type="hidden" name="requestId" value="${pendingChange.id}">
+                            <button class="btn btn-sm btn-link text-danger px-0"><fmt:message key="change.cancel"/></button>
+                        </form>
+                    </div>
+                </c:if>
                 <form method="post" action="${ctx}/seller/shop" novalidate>
                     <t:csrf/>
                     <input type="hidden" name="action" value="update">
@@ -59,6 +73,15 @@
                             <t:fieldError name="shopCategory"/>
                         </div>
                     </div>
+                    <c:if test="${needsApproval}">
+                        <p class="form-text mt-n2 mb-2"><i class="bi bi-shield-check" aria-hidden="true"></i> <fmt:message key="change.shopHint"/></p>
+                        <div class="mb-3">
+                            <label class="form-label" for="f-changeNote"><fmt:message key="change.noteLabel"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
+                            <textarea class="form-control ${not empty errors.changeNote ? 'is-invalid' : ''}" id="f-changeNote" name="changeNote" rows="2" maxlength="500"
+                                      placeholder="<fmt:message key='change.notePlaceholder'/>"><c:out value="${form.changeNote}"/></textarea>
+                            <t:fieldError name="changeNote"/>
+                        </div>
+                    </c:if>
                     <t:field name="shopAddress" label="field.shopAddress" required="true" maxlength="255"/>
                     <div class="row">
                         <div class="col-md-4"><t:field name="division" label="field.division" required="true" maxlength="60"/></div>

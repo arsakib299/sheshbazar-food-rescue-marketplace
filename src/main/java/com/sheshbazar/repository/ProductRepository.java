@@ -13,4 +13,7 @@ public interface ProductRepository extends Repository<Product> {
     void setActive(long productId, boolean active);
 
     void updateDietaryTags(long productId, String dietaryTags);
+
+    /** Name, description, category, food type, unit and prices (an approved change request). */
+    void updateDetails(Product product);
 }

@@ -37,6 +37,9 @@ public interface ListingRepository extends Repository<Listing> {
     /** Copies a product's new dietary tags to its open (active or paused) deals. */
     int updateDietaryTagsForProduct(long productId, String dietaryTags);
 
+    /** Copies a product's approved new name, description and category to its open (active or paused) deals. */
+    int updateDetailsForProduct(long productId, String title, String description, com.sheshbazar.model.ProductCategory category);
+
     /** Increments and returns the new report count. */
     int incrementReportCount(long listingId);
 

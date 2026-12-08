@@ -206,6 +206,15 @@ public class JdbcListingRepository extends JdbcSupport implements ListingReposit
     }
 
     @Override
+    public int updateDetailsForProduct(long productId, String title, String description,
+                                       com.sheshbazar.model.ProductCategory category) {
+        return update("""
+                        UPDATE listings SET title = ?, description = ?, category = ?
+                        WHERE product_id = ? AND type = 'SINGLE' AND status IN ('ACTIVE', 'PAUSED')""",
+                title, description, category, productId);
+    }
+
+    @Override
     public int incrementReportCount(long listingId) {
         update("UPDATE listings SET report_count = report_count + 1 WHERE id = ?", listingId);
         return (int) queryLong("SELECT report_count FROM listings WHERE id = ?", listingId);

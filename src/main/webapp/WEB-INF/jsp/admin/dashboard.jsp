@@ -2,13 +2,19 @@
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <div class="page-head"><h1><fmt:message key="adminDash.heading"/></h1></div>
 
-    <c:if test="${m.pendingSellers > 0 or m.moderationQueue > 0}">
+    <c:if test="${m.pendingSellers > 0 or m.moderationQueue > 0 or pendingChanges > 0}">
         <section class="sb-card sb-card-body next-panel mb-4" aria-labelledby="todo-h">
             <h2 class="h4" id="todo-h"><fmt:message key="adminDash.todo"/></h2>
             <c:if test="${m.pendingSellers > 0}">
                 <div class="action-row">
                     <span><i class="bi bi-patch-check text-accent" aria-hidden="true"></i> <fmt:message key="adminDash.pendingSellers"><fmt:param value="${m.pendingSellers}"/></fmt:message></span>
                     <a class="btn btn-sm btn-primary" href="${ctx}/admin/sellers?status=PENDING"><fmt:message key="adminSellers.review"/></a>
+                </div>
+            </c:if>
+            <c:if test="${pendingChanges > 0}">
+                <div class="action-row">
+                    <span><i class="bi bi-pencil-square text-accent" aria-hidden="true"></i> <fmt:message key="adminDash.pendingChanges"><fmt:param value="${pendingChanges}"/></fmt:message></span>
+                    <a class="btn btn-sm btn-primary" href="${ctx}/admin/changes"><fmt:message key="adminSellers.review"/></a>
                 </div>
             </c:if>
             <c:if test="${m.moderationQueue > 0}">

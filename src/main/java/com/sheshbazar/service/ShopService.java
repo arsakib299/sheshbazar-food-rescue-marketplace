@@ -69,9 +69,23 @@ public class ShopService {
         return zones.findAll();
     }
 
+    /** A held change of the shop's name or category: only the changed fields, old and new. */
+    public record IdentityChange(Map<String, String> oldValues, Map<String, String> newValues) {
+    }
+
     public void updateShop(long sellerId, Map<String, String> form) {
+        updateShop(sellerId, form, false);
+    }
+
+    /**
+     * Validates and saves the shop details. With {@code holdIdentity} a changed name or category is not saved but
+     * returned, so it can wait for an admin; every other field is saved right away.
+     */
+    public Optional<IdentityChange> updateShop(long sellerId, Map<String, String> form, boolean holdIdentity) {
         FormValidator v = new FormValidator();
         Shop shop = shopOf(sellerId);
+        String oldName = shop.getName();
+        ShopCategory oldCategory = shop.getCategory();
         shop.setName(v.required("shopName", form.get("shopName"), 120));
         shop.setCategory(v.enumValue("shopCategory", ShopCategory.class, form.get("shopCategory")));
         shop.setAddress(v.required("shopAddress", form.get("shopAddress"), 255));
@@ -105,7 +119,26 @@ public class ShopService {
         shop.setClosesAt(closes);
         shop.setZoneId(zone.getId());
         shop.setLocation(lat != null && lon != null ? new GeoPoint(lat, lon) : zone.getCenter());
+        Optional<IdentityChange> held = Optional.empty();
+        if (holdIdentity) {
+            Map<String, String> oldValues = new java.util.LinkedHashMap<>();
+            Map<String, String> newValues = new java.util.LinkedHashMap<>();
+            if (!shop.getName().equals(oldName)) {
+                oldValues.put("shopName", oldName);
+                newValues.put("shopName", shop.getName());
+            }
+            if (shop.getCategory() != oldCategory) {
+                oldValues.put("shopCategory", oldCategory.name());
+                newValues.put("shopCategory", shop.getCategory().name());
+            }
+            if (!newValues.isEmpty()) {
+                held = Optional.of(new IdentityChange(oldValues, newValues));
+            }
+            shop.setName(oldName);
+            shop.setCategory(oldCategory);
+        }
         shops.update(shop);
+        return held;
     }
 
     /** Optional "HH:mm" time; blank means not set. Seconds are dropped. */

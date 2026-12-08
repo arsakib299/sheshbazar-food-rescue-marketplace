@@ -56,6 +56,16 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
         update("UPDATE products SET dietary_tags = ? WHERE id = ?", dietaryTags, productId);
     }
 
+    @Override
+    public void updateDetails(Product p) {
+        update("""
+                        UPDATE products SET name = ?, description = ?, category = ?, food_type = ?, unit = ?,
+                                            original_price = ?, floor_price = ?
+                        WHERE id = ?""",
+                p.getName(), p.getDescription(), p.getCategory(), p.getFoodType(), p.getUnit(), p.getOriginalPrice(),
+                p.getFloorPrice(), p.getId());
+    }
+
     private static Product map(ResultSet rs) throws SQLException {
         Product p = new Product();
         p.setId(rs.getLong("id"));

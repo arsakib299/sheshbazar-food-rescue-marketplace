@@ -1,6 +1,8 @@
 <t:page title="adminSellers.title" active="sellers">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-    <div class="page-head"><h1><fmt:message key="adminSellers.heading"/></h1></div>
+    <div class="page-head"><h1><fmt:message key="adminSellers.heading"/></h1>
+        <a class="btn btn-sm ${pendingChanges > 0 ? 'btn-primary' : 'btn-soft'}" href="${ctx}/admin/changes"><i class="bi bi-pencil-square" aria-hidden="true"></i><fmt:message key="adminChanges.link"/>
+            <c:if test="${pendingChanges > 0}"> <span class="badge text-bg-light">${pendingChanges}</span></c:if></a></div>
     <nav class="sb-chips mb-3" aria-label="<fmt:message key='common.filter'/>">
         <a class="sb-chip ${empty status ? 'active' : ''}" href="${ctx}/admin/sellers" ${empty status ? 'aria-current="page"' : ''}><fmt:message key="common.all"/></a>
         <c:forEach items="${statuses}" var="st">
