@@ -53,4 +53,17 @@
             <button class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i> <fmt:message key="adminPush.send"/></button>
         </form>
     </section>
+
+    <section class="sb-card sb-card-body mt-4 mw-form" id="admin-password" aria-labelledby="admin-password-h">
+        <h2 class="h5" id="admin-password-h"><i class="bi bi-shield-lock text-brand" aria-hidden="true"></i> <fmt:message key="account.passwordHeading"/></h2>
+        <form method="post" action="${ctx}/admin/password" novalidate>
+            <t:csrf/>
+            <%-- Hidden username helps password managers update the right entry. --%>
+            <input type="text" name="username" value="<c:out value='${adminEmail}'/>" autocomplete="username" hidden>
+            <t:field name="currentPassword" label="field.currentPassword" type="password" required="true" autocomplete="current-password"/>
+            <t:field name="newPassword" label="field.newPassword" type="password" required="true" autocomplete="new-password" hint="field.passwordHint" maxlength="100"/>
+            <t:field name="confirmPassword" label="field.confirmPassword" type="password" required="true" autocomplete="new-password" maxlength="100"/>
+            <button type="submit" class="btn btn-outline-primary"><fmt:message key="account.changePassword"/></button>
+        </form>
+    </section>
 </t:page>
