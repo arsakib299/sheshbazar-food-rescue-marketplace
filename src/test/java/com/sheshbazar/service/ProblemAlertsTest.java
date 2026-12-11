@@ -58,4 +58,11 @@ class ProblemAlertsTest {
         assertTrue(m[1].contains("3 more time(s)"));
         assertFalse(m[2].contains("<script"));
     }
+
+    @Test
+    void backupMailsDoNotPointToTheRenderLogs() {
+        assertTrue(alerts().mail("A page crashed (error 500)", "x", null, T, 0)[1].contains("Render logs"));
+        assertFalse(alerts().mail("The daily database backup failed", "x", null, T, 0)[1].contains("Render"));
+        assertFalse(alerts().mail("No database backup for 40 hours", "x", null, T, 0)[1].contains("Render"));
+    }
 }

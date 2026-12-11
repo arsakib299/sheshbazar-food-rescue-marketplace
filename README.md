@@ -81,7 +81,8 @@ site sleeps, so the first visit can take up to a minute to load.
 - Cart → **Review your order** → 15-minute stock hold → **Cash on Pickup** → pickup code (also e-mailed).
 - **Cancel order** until the pickup window starts; stock goes back exactly once.
 - **Favourite shops**: save a shop with the heart and hear about its new deals (notification and e-mail, at most one per shop every 6 hours; e-mails can be turned off in one click).
-- **Ratings and reviews**: after collecting an order, rate the shop 1-5 stars with an optional comment (once per order, within 14 days). Shop pages show the average and recent reviews; deal cards show the stars.
+- **Ratings and reviews**: after collecting an order, rate the shop 1-5 stars with an optional comment (once per order, within 14 days). A reminder arrives a few hours after pickup (daytime only). Shop pages show the average and recent reviews; deal cards show the stars.
+- **Push notifications** on the phone (optional), and **invite links** to bring friends.
 - Order history, **Your Impact** tracker (money saved, items saved, completed orders) and reports about unsafe food or wrong expiry.
 
 **Sellers**
@@ -93,14 +94,21 @@ site sleeps, so the first visit can take up to a minute to load.
 - **Hybrid discounts**: the system suggests, the seller accepts, adjusts, rejects or sets a custom percentage or amount; the minimum price is never crossed.
 - Today's actions, Rescue Boxes (optionally repeated every day: listed automatically 3 hours before pickup), relisting, pickup confirmation by code and no-show marking.
 - **My Shop**: logo and cover photo, opening hours, map preview, profile and password change, notifications. Optional **product photos**.
+- **New-shop checklist** on the dashboard (logo, hours, first product, first deal, phone alerts, shop poster) and a printable **QR poster** for the counter.
+- **Edit products any time** (name, price, unit, description). For a verified shop, changes to the details it was verified with (shop name, type, address, owner name) go to the admin for approval, with an optional note.
+- **Weekly report** e-mail with the shop's sales and rescued food.
 
 **Admins** (separate login URL)
 - Seller verification (approve, reject, request information, suspend, reinstate), all recorded in an audit log. A new seller ready for approval is e-mailed to the admin and can be approved from the e-mail.
 - Listing moderation (three customer reports pause a listing), customer management, order monitoring (cancel an open order with a reason) and platform metrics.
 - **Revenue**: commission rate, commission today / this month / all time, what each shop still owes and "Mark paid" when a shop settles.
+- **Change requests**: approve or reject (with an optional reason) a verified shop's request to change its name, type, address or owner name; the seller is notified.
+- **Growth**: 12-week charts of new customers, new shops, orders and rescued items, and verified shops that have gone quiet.
+- **Problem alerts by e-mail**: a crashed page, a failed background job, an unexpected restart, or a failed / missing daily database backup.
+- Change the admin's own password from the dashboard.
 - **Demo clock**: fast-forward application time to show expiry, alerts and hold release live.
 
-**Everywhere**: forgot password by e-mailed code (customers and sellers), English and Bangla, mobile-first layout (tested at 360 px), low-data mode, accessible markup and friendly empty and error states.
+**Everywhere**: demo shops are clearly marked so nobody mistakes a test order for a real one; forgot password by e-mailed code (customers and sellers), English and Bangla, mobile-first layout (tested at 360 px), low-data mode, accessible markup and friendly empty and error states.
 
 ---
 
@@ -198,7 +206,7 @@ The seed data creates these accounts (all on the reserved `.test` domain):
 
 | Role | Login | Notes |
 |------|-------|-------|
-| Admin | `sakib@sheshbazar.test` | log in at **/admin-login** |
+| Admin | `sakib@sheshbazar.test` (seed data) | log in at **/admin-login**; the live site's admin uses a private login |
 | Seller | `seller@sheshbazar.test` | Golden Crust Bakery, verified, with a waiting pickup |
 | Seller | `shirin@`, `tanvir@`, `kamal@`, `nasima@sheshbazar.test` | verified shops (grocery, supermarket, restaurant, sweets) |
 | Seller | `jahid@sheshbazar.test` | Bhai Bhai Store, **pending** verification |
@@ -239,7 +247,7 @@ Maps use OpenStreetMap's volunteer tile server and Nominatim, following their us
 mvn test
 ```
 
-200 JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules and the English/Bangla bundles.
+250+ JUnit 5 tests cover the discount engine and price floor, expiry logic and food-safety policies, stock reservation with concurrent buyers, state transitions, alert uniqueness, pickup windows, cancellation rules, distance calculations, validation, role rules and open-redirect protection, HTML escaping and the Content-Security-Policy, image upload validation, password rules, one-time code limits, change requests, the new-shop checklist, growth charts, review reminders, backup alerts and the English/Bangla bundles.
 
 > `JdbcStockDecrementTest` runs real SQL when a database is configured (it adds and removes a temporary probe product). Point `DB_URL` at a **test** database before running the tests; without a database it skips itself.
 
@@ -270,7 +278,7 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 **Limitations**
 - No SMS gateway (SMS costs money): accounts are verified by e-mail instead. Without an e-mail provider configured, or if sending fails, the code goes to the in-app notifications.
 - No online payment yet: customers pay cash at pickup, and sellers settle the commission with the admin.
-- One photo per product; product name and prices cannot be edited after creation.
+- One photo per product. New prices apply to the next deals, not to deals already listed.
 - Shop opening hours are one daily range and informational only.
 - Distance is straight-line (Haversine), not road distance.
 - The demo clock only moves forward.
@@ -280,7 +288,7 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 - SMS notifications (the `Notifier` interface is ready for an SMS implementation).
 - bKash and Nagad payments as new `PaymentMethod` implementations.
 - NGO accounts and donations for unsold food.
-- Seller trust score, ratings and reviews.
+- Seller trust score.
 - A native mobile app on the same services.
 
 ---

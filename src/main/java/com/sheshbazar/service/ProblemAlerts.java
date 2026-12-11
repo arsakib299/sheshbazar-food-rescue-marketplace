@@ -155,7 +155,9 @@ public class ProblemAlerts {
                 }
             }
         }
-        text.append("\nThe Render logs have the full details (dashboard > sheshbazar > Logs, around the time above).\n");
+        if (!title.contains("backup")) { // backups run on the owner's computer; their mail says where the log is
+            text.append("\nThe Render logs have the full details (dashboard > sheshbazar > Logs, around the time above).\n");
+        }
         String subject = "[" + siteName + "] " + title;
         String html = "<div style=\"font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#1f2937\">"
                 + "<h2 style=\"color:#b42318;margin:0 0 12px\">" + escape(title) + "</h2>"
