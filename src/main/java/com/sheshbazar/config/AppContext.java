@@ -254,7 +254,9 @@ public final class AppContext implements AutoCloseable {
                 new BackgroundJobs.NamedJob("pickup-reminders", orderService::sendPickupReminders),
                 new BackgroundJobs.NamedJob("review-prompts", orderService::sendReviewPrompts),
                 new BackgroundJobs.NamedJob("weekly-reports", weeklyReportService::runIfDue),
-                new BackgroundJobs.NamedJob("daily-boxes", boxScheduleService::runIfDue)));
+                new BackgroundJobs.NamedJob("daily-boxes", boxScheduleService::runIfDue),
+                new BackgroundJobs.NamedJob("backup-watch", new com.sheshbazar.service.BackupWatch(
+                        settingsRepository, problemAlerts::backupProblem, Clock.systemUTC())::runIfDue)));
         if (config.demoRestock()) {
             // Runs after the expiry scan, so deals that just ended are already marked EXPIRED.
             DemoRestockService demoRestock = new DemoRestockService(users, listings, products, listingService,

@@ -66,6 +66,11 @@ public class ProblemAlerts {
         report("job:" + jobName + ":" + rootType(error), "A background job failed", "Job: " + jobName, error);
     }
 
+    /** The daily database backup (run on the owner's computer) failed or has not run; see {@link BackupWatch}. */
+    public void backupProblem(String title, String details) {
+        report("backup", title, details, null);
+    }
+
     /** On startup: mails when the previous run did not shut down cleanly; then marks this run as running. */
     public void started(SettingsRepository settings) {
         try {
