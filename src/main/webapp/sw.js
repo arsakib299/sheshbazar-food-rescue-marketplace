@@ -2,7 +2,7 @@
    displays push notifications. Pages are never cached (prices, stock and pickup codes must always be live); only
    the offline page and its stylesheet are kept. */
 'use strict';
-var CACHE = 'sb-offline-v1';
+var CACHE = 'sb-offline-v2';
 var OFFLINE = '/offline.html';
 
 self.addEventListener('install', function (event) {
