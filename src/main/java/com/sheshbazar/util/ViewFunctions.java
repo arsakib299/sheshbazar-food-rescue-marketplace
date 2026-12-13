@@ -123,12 +123,49 @@ public final class ViewFunctions {
             return "";
         }
         if ("bn".equals(lang)) {
-            StringBuilder year = new StringBuilder();
-            for (char c : String.valueOf(month.getYear()).toCharArray()) {
-                year.append((char) ('০' + (c - '0')));
-            }
-            return BN_MONTHS[month.getMonthValue() - 1] + " " + year;
+            return BN_MONTHS[month.getMonthValue() - 1] + " " + bangla(month.getYear());
         }
         return month.getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH) + " " + month.getYear();
+    }
+
+    private static String bangla(long number) {
+        StringBuilder out = new StringBuilder();
+        for (char c : String.valueOf(number).toCharArray()) {
+            out.append((char) ('০' + (c - '0')));
+        }
+        return out.toString();
+    }
+
+    private static String count(long n, String english, String bangla, String lang) {
+        return "bn".equals(lang) ? bangla(n) + " " + bangla : n + " " + english + (n == 1 ? "" : "s");
+    }
+
+    /** True with more than 10 days left: then a customer is shown the date as well as the time left. */
+    public static boolean far(Instant now, Instant end) {
+        return now != null && end != null && Duration.between(now, end).compareTo(Duration.ofDays(10)) > 0;
+    }
+
+    /**
+     * How long an item stays good, as customers read it: "30 December 2026 (17 days 4 hours left)" when that is more
+     * than 10 days away, otherwise "2 days 4 hours left" or "5 hours 49 minutes left".
+     */
+    public static String expiry(Instant now, Instant end, String lang) {
+        if (now == null || end == null || !end.isAfter(now)) {
+            return "";
+        }
+        boolean bn = "bn".equals(lang);
+        Duration left = Duration.between(now, end);
+        long days = left.toDays();
+        String big = days > 0 ? count(days, "day", "দিন", lang) : left.toHours() > 0 ? count(left.toHours(), "hour", "ঘণ্টা", lang) : "";
+        long rest = days > 0 ? left.toHoursPart() : left.toMinutesPart();
+        String small = rest == 0 && !big.isEmpty() ? "" : days > 0 ? count(rest, "hour", "ঘণ্টা", lang) : count(rest, "minute", "মিনিট", lang);
+        String text = (big + " " + small).trim();
+        text = bn ? "আর " + text : text + " left";
+        if (!far(now, end)) {
+            return text;
+        }
+        java.time.LocalDate day = end.atZone(TimeUtil.DHAKA).toLocalDate();
+        return (bn ? bangla(day.getDayOfMonth()) : String.valueOf(day.getDayOfMonth())) + " "
+                + month(java.time.YearMonth.from(day), lang) + " (" + text + ")";
     }
 }

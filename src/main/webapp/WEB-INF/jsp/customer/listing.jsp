@@ -59,8 +59,9 @@
                 <p class="mb-2"><fmt:message key="listingPage.boxValue"><fmt:param value="${l.declaredMinimumValue}"/></fmt:message></p>
             </c:if>
             <c:if test="${available}">
+                <div class="mb-2"><t:itemExpiry l="${l}"/></div>
                 <div class="d-flex gap-2 align-items-center flex-wrap mb-3">
-                    <t:countdown end="${l.endsAt}"/>
+                    <t:countdown end="${l.endsAt}" label="deal.endsIn"/>
                     <span class="small text-muted"><fmt:message key="deal.left"><fmt:param value="${l.stock}"/></fmt:message></span>
                 </div>
             </c:if>

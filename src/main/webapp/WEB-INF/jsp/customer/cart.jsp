@@ -38,7 +38,7 @@
                                                 <div class="small text-muted">${line.listing.payablePrice}
                                                     <c:if test="${line.listing.discountPercent > 0}"><span class="price-was">${line.listing.originalPrice}</span></c:if>
                                                     · <fmt:message key="listingPage.pickup"/> ${sb:pickupWindow(line.listing.pickupWindow)}</div>
-                                                <t:countdown end="${line.listing.endsAt}"/>
+                                                <t:itemExpiry l="${line.listing}"/><t:countdown end="${line.listing.endsAt}" label="deal.endsIn"/>
                                             </div>
                                             </div>
                                             <div class="d-flex align-items-center gap-2">

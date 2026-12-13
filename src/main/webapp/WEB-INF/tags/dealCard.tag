@@ -53,8 +53,9 @@
             </c:if>
             <c:if test="${l.rescueBox}"><span class="sb-badge tone-accent"><fmt:message key="deal.box"/></span></c:if>
         </div>
+        <t:itemExpiry l="${l}"/>
         <div class="deal-meta">
-            <t:countdown end="${l.endsAt}"/>
+            <t:countdown end="${l.endsAt}" label="deal.endsIn"/>
             <span class="text-muted"><fmt:message key="deal.left"><fmt:param value="${l.stock}"/></fmt:message></span>
         </div>
         <div class="deal-actions">
