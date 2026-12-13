@@ -61,7 +61,8 @@
       data-t-d="<fmt:message key='time.d'/>" data-t-h="<fmt:message key='time.h'/>"
       data-t-m="<fmt:message key='time.m'/>" data-t-s="<fmt:message key='time.s'/>"
       data-t-ended="<fmt:message key='countdown.ended'/>" data-t-locating="<fmt:message key='gps.locating'/>"
-      data-t-located="<fmt:message key='gps.located'/>" data-t-gps="<fmt:message key='gps.denied'/>">
+      data-t-located="<fmt:message key='gps.located'/>" data-t-gps="<fmt:message key='gps.denied'/>"
+      data-t-choose="<fmt:message key='common.choose'/>" data-t-time="<fmt:message key='common.time'/>">
 <a class="skip-link" href="#main"><fmt:message key="a11y.skip"/></a>
 <c:if test="${clockShifted}">
     <div class="sb-demo-banner" role="status"><i class="bi bi-clock-history" aria-hidden="true"></i>

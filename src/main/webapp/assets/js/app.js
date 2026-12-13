@@ -446,6 +446,7 @@
     time.add(new Option(t.tChoose, ''));
     fillTimes(time, (old[1] || '').slice(0, 5));
     time.value = (old[1] || '').slice(0, 5);
+    day.setAttribute('aria-invalid', String(field.classList.contains('is-invalid')));
     day.id = field.id + '-day';
     time.setAttribute('aria-label', t.tTime);
     var label = document.querySelector('label[for="' + field.id + '"]');
@@ -457,6 +458,10 @@
       field.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
+
+  /* ---------- Pickup times (up to 7 days ahead) and the collection time of a donation (within a day) ---------- */
+  document.querySelectorAll('input[name="pickupStart"], input[name="pickupEnd"]').forEach(function (field) { splitDateTime(field, 0, 8, body.dataset); });
+  document.querySelectorAll('input[name="collectBy"]').forEach(function (field) { splitDateTime(field, 0, 1, body.dataset); });
 
   /* ---------- Expiry: a date as printed on the pack ("25/12/26", "25DEC26", "12/2026") or a number of hours, chosen with a switch ---------- */
   document.querySelectorAll('[data-printed-date]').forEach(function (box) {
