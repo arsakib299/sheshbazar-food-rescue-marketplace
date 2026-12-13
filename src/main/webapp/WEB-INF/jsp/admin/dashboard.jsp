@@ -3,10 +3,11 @@
     <div class="page-head"><h1><fmt:message key="adminDash.heading"/></h1>
         <div class="d-flex gap-2 flex-wrap">
             <a class="btn btn-sm btn-soft" href="${ctx}/admin/ngos"><i class="bi bi-box2-heart" aria-hidden="true"></i><fmt:message key="ngos.link"/></a>
+            <a class="btn btn-sm btn-soft" href="${ctx}/admin/issues"><i class="bi bi-chat-square-text" aria-hidden="true"></i><fmt:message key="issues.title"/></a>
             <a class="btn btn-sm btn-soft" href="${ctx}/admin/growth"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><fmt:message key="growth.link"/></a>
         </div></div>
 
-    <c:if test="${m.pendingSellers > 0 or m.moderationQueue > 0 or pendingChanges > 0}">
+    <c:if test="${m.pendingSellers > 0 or m.moderationQueue > 0 or pendingChanges > 0 or openIssues > 0}">
         <section class="sb-card sb-card-body next-panel mb-4" aria-labelledby="todo-h">
             <h2 class="h4" id="todo-h"><fmt:message key="adminDash.todo"/></h2>
             <c:if test="${m.pendingSellers > 0}">
@@ -19,6 +20,12 @@
                 <div class="action-row">
                     <span><i class="bi bi-pencil-square text-accent" aria-hidden="true"></i> <fmt:message key="adminDash.pendingChanges"><fmt:param value="${pendingChanges}"/></fmt:message></span>
                     <a class="btn btn-sm btn-primary" href="${ctx}/admin/changes"><fmt:message key="adminSellers.review"/></a>
+                </div>
+            </c:if>
+            <c:if test="${openIssues > 0}">
+                <div class="action-row">
+                    <span><i class="bi bi-chat-square-text text-accent" aria-hidden="true"></i> <fmt:message key="issue.adminWaiting"><fmt:param value="${openIssues}"/></fmt:message></span>
+                    <a class="btn btn-sm btn-primary" href="${ctx}/admin/issues"><fmt:message key="adminSellers.review"/></a>
                 </div>
             </c:if>
             <c:if test="${m.moderationQueue > 0}">

@@ -109,6 +109,48 @@
                             </section>
                         </c:when>
                     </c:choose>
+                    <c:choose>
+                        <c:when test="${not empty issue}">
+                            <section class="sb-card sb-card-body mt-3" id="issue" aria-labelledby="issue-h">
+                                <div class="d-flex justify-content-between gap-2 flex-wrap mb-2">
+                                    <h2 class="h5 mb-0" id="issue-h"><fmt:message key="issue.yours"/></h2>
+                                    <t:status value="${issue.status}" prefix="status.issue"/>
+                                </div>
+                                <t:issueBody issue="${issue}"/>
+                                <p class="small text-muted mt-3 mb-0"><fmt:message key="issue.customerState.${issue.status}"/>
+                                    <c:if test="${issue.status == 'OPEN'}"> <t:countdown end="${issue.deadline}"/></c:if></p>
+                                <c:if test="${issue.status == 'ANSWERED' or issue.status == 'OPEN'}">
+                                    <form method="post" action="${ctx}/customer/order?id=${o.id}" class="d-flex flex-wrap gap-2 mt-3">
+                                        <t:csrf/>
+                                        <input type="hidden" name="issueId" value="${issue.id}">
+                                        <button class="btn ${issue.status == 'ANSWERED' ? 'btn-primary' : 'btn-outline-primary'}" name="action" value="issue-solved"><fmt:message key="issue.isSolved"/></button>
+                                        <c:if test="${issue.status == 'ANSWERED'}"><button class="btn btn-outline-secondary" name="action" value="issue-escalate"><fmt:message key="issue.notSolved"/></button></c:if>
+                                    </form>
+                                </c:if>
+                            </section>
+                        </c:when>
+                        <c:when test="${canReport}">
+                            <details class="sb-card sb-card-body mt-3" id="issue">
+                                <summary class="fw-semibold"><fmt:message key="issue.start"/></summary>
+                                <p class="small text-muted mt-2"><fmt:message key="issue.startText"/></p>
+                                <form method="post" action="${ctx}/customer/order?id=${o.id}" enctype="multipart/form-data">
+                                    <t:csrf/>
+                                    <input type="hidden" name="action" value="issue-report">
+                                    <label class="form-label" for="f-kind"><fmt:message key="issue.what"/></label>
+                                    <select class="form-select mb-3" id="f-kind" name="kind" required>
+                                        <option value=""><fmt:message key="common.choose"/></option>
+                                        <c:forEach items="${issueKinds}" var="k"><option value="${k}"><fmt:message key="issue.kind.${k}"/></option></c:forEach>
+                                    </select>
+                                    <label class="form-label" for="f-details"><fmt:message key="issue.details"/></label>
+                                    <textarea class="form-control mb-3" id="f-details" name="details" rows="3" maxlength="500" required></textarea>
+                                    <label class="form-label" for="f-photo"><fmt:message key="issue.photo"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
+                                    <input class="form-control" type="file" id="f-photo" name="photo" accept="image/jpeg,image/png" aria-describedby="h-photo">
+                                    <div class="form-text mb-3" id="h-photo"><fmt:message key="issue.photoHint"/></div>
+                                    <button class="btn btn-primary"><fmt:message key="issue.send"/></button>
+                                </form>
+                            </details>
+                        </c:when>
+                    </c:choose>
                 </c:when>
                 <c:otherwise>
                     <div class="alert alert-info"><i class="bi bi-info-circle" aria-hidden="true"></i>

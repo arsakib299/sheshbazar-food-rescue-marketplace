@@ -102,14 +102,17 @@ CREATE TABLE products (
     name            VARCHAR(120) NOT NULL,
     description     VARCHAR(500) NULL,
     dietary_tags    VARCHAR(300) NULL,
-    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES') NOT NULL,
-    food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE') NOT NULL,
+    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES','PERSONAL_CARE','HOUSEHOLD') NOT NULL,
+    food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE','NON_FOOD') NOT NULL,
     unit            VARCHAR(40) NOT NULL,
     original_price  DECIMAL(10,2) NOT NULL,
     floor_price     DECIMAL(10,2) NOT NULL,
     active          BOOLEAN NOT NULL DEFAULT TRUE,
     created_at      DATETIME(3) NOT NULL,
     KEY idx_products_shop (shop_id, active),
+    barcode         VARCHAR(14) NULL,                  -- V22: EAN/UPC digits
+    UNIQUE KEY uk_products_barcode (shop_id, barcode),
+    KEY idx_products_barcode (barcode),
     CONSTRAINT fk_products_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
     CONSTRAINT chk_products_price CHECK (original_price > 0 AND floor_price >= 0 AND floor_price <= original_price)
 ) ENGINE=InnoDB;
@@ -154,8 +157,8 @@ CREATE TABLE listings (
     title           VARCHAR(120) NOT NULL,
     description     VARCHAR(500) NULL,
     dietary_tags    VARCHAR(300) NULL,
-    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES') NOT NULL,
-    food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE') NOT NULL,
+    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES','PERSONAL_CARE','HOUSEHOLD') NOT NULL,
+    food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE','NON_FOOD') NOT NULL,
     -- For RESCUE_BOX: original_price = declared minimum value, floor_price = fixed box price.
     original_price  DECIMAL(10,2) NOT NULL,
     floor_price     DECIMAL(10,2) NOT NULL,
@@ -495,4 +498,29 @@ CREATE TABLE donation_offers (
     KEY idx_donation_offers_ngo (ngo_id),
     CONSTRAINT fk_donation_offers_donation FOREIGN KEY (donation_id) REFERENCES donations(id) ON DELETE CASCADE,
     CONSTRAINT fk_donation_offers_ngo FOREIGN KEY (ngo_id) REFERENCES ngos(id)
+) ENGINE=InnoDB;
+
+-- V21: problems reported after pickup.
+CREATE TABLE order_issues (
+    id             BIGINT PRIMARY KEY AUTO_INCREMENT,
+    order_id       BIGINT NOT NULL,
+    shop_id        BIGINT NOT NULL,
+    customer_id    BIGINT NOT NULL,
+    kind           ENUM('QUALITY','EXPIRED','MISSING','WRONG_ITEM','OTHER') NOT NULL,
+    details        VARCHAR(500) NOT NULL,
+    photo          MEDIUMBLOB NULL,
+    photo_type     VARCHAR(30) NULL,
+    status         ENUM('OPEN','ANSWERED','ESCALATED','RESOLVED','UPHELD','DISMISSED') NOT NULL DEFAULT 'OPEN',
+    offer          ENUM('REFUND','REPLACEMENT','EXPLANATION') NULL,  -- what the shop offered
+    reply          VARCHAR(500) NULL,
+    admin_note     VARCHAR(500) NULL,
+    created_at     DATETIME(3) NOT NULL,
+    replied_at     DATETIME(3) NULL,
+    closed_at      DATETIME(3) NULL,
+    UNIQUE KEY uk_order_issues_order (order_id),                     -- one case per order
+    KEY idx_order_issues_shop (shop_id, status),
+    KEY idx_order_issues_status (status, created_at),
+    CONSTRAINT fk_order_issues_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_issues_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_issues_customer FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

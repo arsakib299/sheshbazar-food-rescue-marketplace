@@ -9,7 +9,8 @@ public enum NotificationFilter {
     EXPIRY(List.of("notify.batchExpiring", "notify.batchExpired", "notify.listingAutoPaused")),
     ORDERS(List.of("notify.newOrder", "notify.orderConfirmed", "notify.orderCancelled", "notify.holdExpired",
             "notify.pickupDone", "notify.noShow", "notify.pickupReminder", "notify.reviewPrompt",
-            "notify.donationAccepted", "notify.donationDeclined", "notify.donationNext", "notify.donationExpired", "notify.donationMissed")),
+            "notify.donationAccepted", "notify.donationDeclined", "notify.donationNext",
+            "notify.issueNew", "notify.issueAnswered", "notify.issueSolved", "notify.issueEscalated", "notify.issueNoAnswer", "notify.issueDecided", "notify.donationExpired", "notify.donationMissed")),
     ACCOUNT(List.of("notify.passwordChanged", "notify.profileUpdated", "notify.otp", "notify.codRevoked",
             "notify.codRestored"));
 

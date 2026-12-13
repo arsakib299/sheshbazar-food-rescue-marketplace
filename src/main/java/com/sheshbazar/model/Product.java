@@ -12,6 +12,7 @@ public class Product {
     private String name;
     private String description;
     private DietaryTags dietaryTags = DietaryTags.NONE;
+    private String barcode;
     private ProductCategory category;
     private FoodType foodType;
     private String unit;
@@ -86,6 +87,14 @@ public class Product {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getBarcode() {
+        return barcode;
+    }
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode;
     }
 
     public DietaryTags getDietaryTags() {

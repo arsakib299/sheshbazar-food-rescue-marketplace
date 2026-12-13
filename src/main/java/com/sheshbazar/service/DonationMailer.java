@@ -131,7 +131,9 @@ public class DonationMailer {
             if (d.getExpiryAt() != null) {
                 row(text, html, b.getString("mail.donation.expiry"), MailLayout.when(d.getExpiryAt(), locale));
             }
-            row(text, html, b.getString("mail.donation.allergens"), allergens(d, b));
+            if (d.isFood()) {
+                row(text, html, b.getString("mail.donation.allergens"), allergens(d, b));
+            }
             row(text, html, b.getString("mail.donation.collectBy"), MailLayout.when(d.getCollectBy(), locale));
             if (!accepted) {
                 row(text, html, b.getString("mail.donation.answerBy"), MailLayout.when(d.getRespondBy(), locale));

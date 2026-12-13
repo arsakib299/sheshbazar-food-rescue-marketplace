@@ -3,6 +3,8 @@ package com.sheshbazar.service;
 import com.sheshbazar.config.TransactionManager;
 import com.sheshbazar.exception.NotFoundException;
 import com.sheshbazar.model.Batch;
+import com.sheshbazar.policy.FoodSafetyPolicyFactory;
+import com.sheshbazar.model.CookedStorage;
 import com.sheshbazar.model.BatchStatus;
 import com.sheshbazar.model.FoodType;
 import com.sheshbazar.model.Money;
@@ -99,6 +101,13 @@ public class CatalogService {
         p.setDietaryTags(v.dietaryTags("diet", form.get("dietaryTags")));
         p.setCategory(v.enumValue("category", ProductCategory.class, form.get("category")));
         p.setFoodType(v.enumValue("foodType", FoodType.class, form.get("foodType")));
+        if (p.getCategory() != null && p.getFoodType() != null && !p.getCategory().fits(p.getFoodType())) {
+            v.reject("foodType", "validation.typeMismatch");
+        }
+        if (p.getFoodType() == FoodType.NON_FOOD) {
+            p.setDietaryTags(com.sheshbazar.model.DietaryTags.NONE); // diets and allergens are about food
+        }
+        p.setBarcode(barcode(v, p.getShopId(), 0, form.get("barcode")));
         p.setUnit(v.required("unit", form.get("unit"), 40));
         Money original = v.money("originalPrice", form.get("originalPrice"), false);
         Money floor = v.money("floorPrice", form.get("floorPrice"), true);
@@ -109,6 +118,28 @@ public class CatalogService {
         p.setPricing(original, floor);
         p.setCreatedAt(clock.instant());
         return p;
+    }
+
+    /** Optional; must be a real barcode that no other product of the shop uses. */
+    private String barcode(FormValidator v, long shopId, long productId, String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        String code = com.sheshbazar.model.Barcode.parse(value);
+        if (code == null) {
+            v.reject("barcode", "validation.barcode");
+        } else if (products.findByBarcode(shopId, code).filter(other -> other.getId() != productId).isPresent()) {
+            v.reject("barcode", "validation.barcodeTaken");
+        }
+        return code;
+    }
+
+    public void saveBarcode(long sellerId, long productId, String value) {
+        Product p = product(sellerId, productId);
+        FormValidator v = new FormValidator();
+        String code = barcode(v, p.getShopId(), productId, value);
+        v.throwIfInvalid();
+        products.updateBarcode(productId, code);
     }
 
     /** Uploads or replaces the photo of one of the seller's own products. */
@@ -158,13 +189,47 @@ public class CatalogService {
         return saved ? ImportResult.SAVED : ImportResult.ALREADY_HAS_IMAGE;
     }
 
+    /** The form gives the cooking time and storage instead of an exact expiry. */
+    static boolean usesCookingTime(Map<String, String> form) {
+        String kept = form.get("keptAs");
+        // The seller's form always sends cookedAt; without a storage choice it must be rejected, not read as "exact".
+        return !"EXACT".equals(kept) && (kept != null && !kept.isBlank() || form.get("cookedAt") != null);
+    }
+
+    /** Cooking time plus the safe time for that storage, and the shop's own small change; null (with a message on the form) when it cannot be sold. */
+    static Instant cookedExpiry(FormValidator v, Map<String, String> form, Instant now) {
+        CookedStorage kept = v.enumValue("keptAs", CookedStorage.class, form.get("keptAs"));
+        Instant cookedAt = v.dateTime("cookedAt", form.get("cookedAt"));
+        String change = form.get("keptAdjust");
+        int minutes = change == null || change.isBlank() ? 0
+                : v.intRange("keptAdjust", change, -CookedStorage.MAX_ADJUST_MINUTES, CookedStorage.MAX_ADJUST_MINUTES);
+        if (kept == null || cookedAt == null) {
+            return null;
+        }
+        if (cookedAt.isAfter(now)) {
+            v.reject("cookedAt", "cooked.future");
+            return null;
+        }
+        Instant until = kept.safeUntil(cookedAt).plus(Duration.ofMinutes(minutes));
+        if (!until.isAfter(now.plus(FoodSafetyPolicyFactory.forType(FoodType.COOKED).minimumBuffer()))) {
+            v.reject("cookedAt", "cooked.late");
+            return null;
+        }
+        return until;
+    }
+
     public Batch addBatch(long sellerId, long productId, Map<String, String> form) {
         Product product = product(sellerId, productId);
         FormValidator v = new FormValidator();
         String number = v.required("batchNumber", form.get("batchNumber"), 40);
         int qty = v.intRange("quantity", form.get("quantity"), 1, 10_000);
-        Instant expiry = v.dateTime("expiryAt", form.get("expiryAt"));
         Instant now = clock.instant();
+        boolean cooked = product.getFoodType() == FoodType.COOKED;
+        boolean workedOut = cooked && usesCookingTime(form);
+        Instant expiry = workedOut ? cookedExpiry(v, form, now) : v.dateTime("expiryAt", form.get("expiryAt"));
+        if (cooked && !workedOut && expiry != null && expiry.isAfter(now.plus(CookedStorage.LONGEST))) {
+            v.reject("expiryAt", "cooked.tooLong");
+        }
         if (expiry != null && !expiry.isAfter(now)) {
             v.reject("expiryAt", "validation.expiryPast");
         }

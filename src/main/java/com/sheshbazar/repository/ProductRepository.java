@@ -10,6 +10,13 @@ public interface ProductRepository extends Repository<Product> {
 
     List<Product> findByShop(long shopId);
 
+    java.util.Optional<Product> findByBarcode(long shopId, String barcode);
+
+    /** The newest product of any shop with this barcode: a starting point for another shop's form. */
+    java.util.Optional<Product> findAnyByBarcode(String barcode);
+
+    void updateBarcode(long productId, String barcodeOrNull);
+
     void setActive(long productId, boolean active);
 
     void updateDietaryTags(long productId, String dietaryTags);

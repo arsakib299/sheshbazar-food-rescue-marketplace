@@ -55,6 +55,7 @@ public class SellerProductServlet extends BaseServlet {
         if (req.getAttribute("edit") == null) {
             req.setAttribute("edit", ChangeRequestService.productValues(product));
         }
+        req.setAttribute("cookedNow", TimeUtil.toLocalInput(app().clock().instant()));
         req.setAttribute("categories", ProductCategory.values());
         req.setAttribute("foodTypes", FoodType.values());
         render(req, resp, VIEW);
@@ -70,7 +71,7 @@ public class SellerProductServlet extends BaseServlet {
             switch (action == null ? "" : action) {
                 case "addBatch" -> {
                     Batch b = app().catalogService().addBatch(sellerId, productId,
-                            form(req, "batchNumber", "quantity", "expiryAt"));
+                            form(req, "batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust"));
                     flash(req, "success", "flash.batchAdded", b.getBatchNumber());
                 }
                 case "publish" -> {
@@ -90,6 +91,10 @@ public class SellerProductServlet extends BaseServlet {
                 case "removeImage" -> {
                     app().catalogService().removeImage(sellerId, productId);
                     flash(req, "success", "flash.productImageRemoved");
+                }
+                case "barcode" -> {
+                    app().catalogService().saveBarcode(sellerId, productId, req.getParameter("barcode"));
+                    flash(req, "success", "barcode.saved");
                 }
                 case "diet" -> {
                     app().catalogService().saveDietaryTags(sellerId, productId, dietParam(req));
@@ -112,8 +117,9 @@ public class SellerProductServlet extends BaseServlet {
             redirect(req, resp, back);
         } catch (ValidationException e) {
             req.setAttribute("errors", e.getFieldErrors());
-            req.setAttribute("form", form(req, "batchNumber", "quantity", "expiryAt", "pickupStart", "pickupEnd"));
+            req.setAttribute("form", form(req, "batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust", "pickupStart", "pickupEnd"));
             req.setAttribute("failedAction", action);
+            req.setAttribute("typedBarcode", req.getParameter("barcode"));
             req.setAttribute("dietCsv", dietParam(req));
             req.setAttribute("failedBatch", req.getParameter("batchId"));
             if ("edit".equals(action)) {

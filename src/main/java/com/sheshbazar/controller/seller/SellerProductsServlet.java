@@ -25,7 +25,7 @@ import java.util.Map;
 @MultipartConfig(maxFileSize = 10 * 1024 * 1024, maxRequestSize = 11 * 1024 * 1024, fileSizeThreshold = 512 * 1024)
 public class SellerProductsServlet extends BaseServlet {
     private static final String VIEW = "seller/products";
-    private static final String[] FIELDS = {"name", "description", "category", "foodType", "unit", "originalPrice", "floorPrice"};
+    private static final String[] FIELDS = {"name", "description", "category", "foodType", "unit", "originalPrice", "floorPrice", "barcode"};
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

@@ -129,7 +129,20 @@
             </section>
         </div>
         <div class="col-lg-4">
-            <section class="sb-card sb-card-body mb-4" aria-labelledby="pdiet-h" id="product-diet">
+            <section class="sb-card sb-card-body mb-4" aria-labelledby="pcode-h" id="product-barcode">
+                <h2 class="h5" id="pcode-h"><fmt:message key="barcode.label"/></h2>
+                <form method="post" action="${ctx}/seller/product?id=${product.id}">
+                    <t:csrf/>
+                    <input type="hidden" name="action" value="barcode">
+                    <label class="visually-hidden" for="p-code"><fmt:message key="barcode.label"/></label>
+                    <div class="d-flex gap-2"><input class="form-control ${failedAction == 'barcode' ? 'is-invalid' : ''}" id="p-code" name="barcode" inputmode="numeric" maxlength="18" autocomplete="off"
+                           value="<c:out value='${failedAction == "barcode" ? typedBarcode : product.barcode}'/>" aria-describedby="p-code-h">
+                        <button class="btn btn-outline-primary"><fmt:message key="common.save"/></button></div>
+                    <c:if test="${failedAction == 'barcode'}"><t:fieldError name="barcode"/></c:if>
+                    <div class="form-text" id="p-code-h"><fmt:message key="barcode.hint"/></div>
+                </form>
+            </section>
+            <c:if test="${product.foodType.food}"><section class="sb-card sb-card-body mb-4" aria-labelledby="pdiet-h" id="product-diet">
                 <h2 class="h5" id="pdiet-h"><i class="bi bi-flower1 text-brand" aria-hidden="true"></i> <fmt:message key="diet.heading"/></h2>
                 <form method="post" action="${ctx}/seller/product">
                     <t:csrf/>
@@ -139,7 +152,7 @@
                     <button type="submit" class="btn btn-outline-primary btn-sm"><fmt:message key="diet.save"/></button>
                 </form>
             </section>
-            <section class="sb-card sb-card-body mb-4" aria-labelledby="pphoto-h" id="product-photo">
+            </c:if><section class="sb-card sb-card-body mb-4" aria-labelledby="pphoto-h" id="product-photo">
                 <h2 class="h5" id="pphoto-h"><i class="bi bi-image text-brand" aria-hidden="true"></i> <fmt:message key="productPhoto.heading"/></h2>
                 <div class="photo-frame photo-product">
                     <img class="keep" id="pv-product" alt="<c:out value='${product.name}'/>"
@@ -168,14 +181,18 @@
                     </form>
                 </c:if>
             </section>
-            <section class="sb-card sb-card-body" aria-labelledby="addbatch-h">
+            <section class="sb-card sb-card-body" id="add-batch" aria-labelledby="addbatch-h">
                 <h2 class="h4" id="addbatch-h"><fmt:message key="product.addBatch"/></h2>
                 <form method="post" action="${ctx}/seller/product?id=${product.id}" novalidate>
                     <t:csrf/>
                     <input type="hidden" name="action" value="addBatch">
                     <t:field name="batchNumber" label="product.batchNumber" required="true" maxlength="40" placeholder="B-1001" noErrors="${failedAction != 'addBatch'}"/>
                     <t:field name="quantity" label="product.quantity" type="number" min="1" max="10000" inputmode="numeric" required="true" noErrors="${failedAction != 'addBatch'}"/>
-                    <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="product.expiryHint"
+                    <c:choose>
+                        <c:when test="${product.foodType == 'COOKED'}"><t:cookedTime noErrors="${failedAction != 'addBatch'}"/></c:when>
+                        <c:otherwise><t:printedDate/></c:otherwise>
+                    </c:choose>
+                    <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="${product.foodType == 'COOKED' ? 'cooked.exactHint' : 'product.expiryHint'}"
                              value="${failedAction == 'addBatch' ? form.expiryAt : defaultExpiry}" noErrors="${failedAction != 'addBatch'}"/>
                     <button type="submit" class="btn btn-primary w-100"><fmt:message key="product.addBatchSubmit"/></button>
                 </form>

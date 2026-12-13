@@ -1,6 +1,7 @@
 <t:page title="sellerOrders.title" active="sorders">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-    <div class="page-head"><h1><fmt:message key="sellerOrders.heading"/></h1></div>
+    <div class="page-head"><h1><fmt:message key="sellerOrders.heading"/></h1>
+        <a class="btn btn-soft" href="${ctx}/seller/issues"><fmt:message key="issues.title"/></a></div>
 
     <section class="sb-card sb-card-body next-panel mb-4" aria-labelledby="code-h">
         <h2 class="h4" id="code-h"><fmt:message key="sellerDash.confirmPickup"/></h2>

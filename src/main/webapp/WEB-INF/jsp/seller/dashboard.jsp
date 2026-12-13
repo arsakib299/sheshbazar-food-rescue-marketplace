@@ -46,9 +46,15 @@
         <div class="col-6 col-md-3"><a class="stat-tile d-block text-decoration-none" href="${ctx}/seller/orders"><i class="bi bi-bag-check" aria-hidden="true"></i><div class="stat-label"><fmt:message key="sellerDash.awaiting"/></div><div class="stat-value">${fn:length(dash.awaitingPickup)}</div></a></div>
     </div>
 
-    <section class="sb-card sb-card-body mt-3 next-panel ${dash.allClear ? 'calm' : ''}" aria-labelledby="today-h">
+    <section class="sb-card sb-card-body mt-3 next-panel ${dash.allClear and openIssues == 0 ? 'calm' : ''}" aria-labelledby="today-h">
         <h2 class="h3" id="today-h"><fmt:message key="sellerDash.today"/></h2>
-        <c:if test="${dash.allClear}">
+        <c:if test="${openIssues > 0}">
+            <div class="action-row">
+                <span><strong><fmt:message key="issue.waiting"><fmt:param value="${openIssues}"/></fmt:message></strong></span>
+                <a class="btn btn-sm btn-primary" href="${ctx}/seller/issues"><fmt:message key="issue.seeAnswer"/></a>
+            </div>
+        </c:if>
+        <c:if test="${dash.allClear and openIssues == 0}">
             <p class="text-muted mb-0"><fmt:message key="sellerDash.allClear"/></p>
         </c:if>
 
@@ -118,6 +124,11 @@
                 </div>
             </c:forEach>
         </c:if>
+    </section>
+    <section class="sb-card sb-card-body mt-4" aria-labelledby="trust-h">
+        <div class="d-flex justify-content-between gap-2 mb-2"><h2 class="h5 mb-0" id="trust-h"><fmt:message key="trust.yours"/></h2>
+            <a class="small" href="${ctx}/seller/issues#trust"><fmt:message key="trust.howTitle"/></a></div>
+        <t:trustScore trust="${trust}" details="true"/>
     </section>
     <section class="sb-card sb-card-body mt-4 d-flex flex-wrap gap-3 align-items-center" aria-labelledby="poster-h">
         <i class="bi bi-qr-code fs-1 text-brand" aria-hidden="true"></i>

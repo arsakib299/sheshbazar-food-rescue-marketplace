@@ -32,7 +32,7 @@ public class JdbcDonationRepository extends JdbcSupport implements DonationRepos
     private static final String DONATION = "SELECT d.*, " + NGO_COLUMNS + """
             , s.name AS s_name, s.address AS s_address, s.area AS s_area, s.district AS s_district,
             s.lat AS s_lat, s.lon AS s_lon, s.seller_id AS s_seller, u.mobile AS s_mobile,
-            b.expiry_at AS b_expiry, l.dietary_tags AS l_tags
+            b.expiry_at AS b_expiry, l.dietary_tags AS l_tags, l.food_type AS l_type
             FROM donations d
             LEFT JOIN ngos n ON n.id = d.ngo_id
             LEFT JOIN zones z ON z.id = n.zone_id
@@ -226,6 +226,7 @@ public class JdbcDonationRepository extends JdbcSupport implements DonationRepos
         d.setUnitValue(money(rs, "unit_value"));
         d.setNote(rs.getString("note"));
         d.setLang(rs.getString("lang"));
+        d.setFood(!"NON_FOOD".equals(rs.getString("l_type")));
         d.setStatus(enumOf(DonationStatus.class, rs, "status"));
         d.setPickupCode(rs.getString("pickup_code"));
         d.setRespondBy(instant(rs, "respond_by"));

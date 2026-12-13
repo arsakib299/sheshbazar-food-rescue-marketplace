@@ -21,7 +21,7 @@ import java.util.Map;
 @WebServlet("/seller/relist")
 public class SellerRelistServlet extends BaseServlet {
     private static final String VIEW = "seller/relist";
-    private static final String[] FIELDS = {"batchNumber", "quantity", "expiryAt", "pickupStart", "pickupEnd"};
+    private static final String[] FIELDS = {"batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust", "pickupStart", "pickupEnd"};
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -35,6 +35,7 @@ public class SellerRelistServlet extends BaseServlet {
     }
 
     private void show(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        req.setAttribute("cookedNow", TimeUtil.toLocalInput(app().clock().instant()));
         req.setAttribute("template", app().listingService().ownedListing(currentUser(req).getId(), requiredId(req, "id")));
         render(req, resp, VIEW);
     }

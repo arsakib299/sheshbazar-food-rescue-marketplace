@@ -22,7 +22,11 @@
                     <div class="col-7"><t:field name="batchNumber" label="product.batchNumber" required="true" maxlength="40"/></div>
                     <div class="col-5"><t:field name="quantity" label="product.quantity" type="number" min="1" max="10000" inputmode="numeric" required="true"/></div>
                 </div>
-                <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="product.expiryHint"/>
+                <c:choose>
+                    <c:when test="${template.foodType == 'COOKED'}"><t:cookedTime/></c:when>
+                    <c:otherwise><t:printedDate/></c:otherwise>
+                </c:choose>
+                <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="${template.foodType == 'COOKED' ? 'cooked.exactHint' : 'product.expiryHint'}"/>
                 <div class="row">
                     <div class="col-sm-6"><t:field name="pickupStart" label="product.pickupStart" type="datetime-local" required="true"/></div>
                     <div class="col-sm-6"><t:field name="pickupEnd" label="product.pickupEnd" type="datetime-local" required="true" hint="product.pickupHint"/></div>

@@ -122,6 +122,7 @@ public final class AppContext implements AutoCloseable {
     private final com.sheshbazar.service.DonationMailer donationMailer;
     private final com.sheshbazar.service.ShopMapService shopMapService;
     private final com.sheshbazar.service.DonationService donationService;
+    private final com.sheshbazar.service.IssueService issueService;
     private final ReviewService reviewService;
     private final BoxScheduleService boxScheduleService;
     private final PasswordResetService passwordResetService;
@@ -133,6 +134,7 @@ public final class AppContext implements AutoCloseable {
     private final ShopService shopService;
     private final AccountService accountService;
     private final CatalogService catalogService;
+    private final com.sheshbazar.service.BarcodeService barcodeService;
     private final com.sheshbazar.service.ChangeRequestService changeRequestService;
     private final com.sheshbazar.service.OnboardingService onboardingService;
     private final com.sheshbazar.service.GrowthService growthService;
@@ -207,6 +209,7 @@ public final class AppContext implements AutoCloseable {
         this.shopService = new ShopService(users, shops, zones, new JdbcShopImageRepository(tx), notifier, tx, clock);
         this.accountService = new AccountService(users, notifier, tx, clock);
         this.catalogService = new CatalogService(products, batches, listings, new JdbcProductImageRepository(tx), shopService, tx, clock);
+        this.barcodeService = new com.sheshbazar.service.BarcodeService(products, shopService, config.siteUrl());
         this.changeRequestService = new com.sheshbazar.service.ChangeRequestService(
                 new com.sheshbazar.repository.jdbc.JdbcChangeRequestRepository(tx), shopService, accountService, shops, products, listings,
                 users, audit, notifier, tx, clock);
@@ -248,6 +251,8 @@ public final class AppContext implements AutoCloseable {
         this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock, orderService);
         this.boxScheduleService = new BoxScheduleService(new JdbcBoxScheduleRepository(tx), listingService, shopService, clock);
         this.reviewService = new ReviewService(reviewRepository, orderService, shopService, notifier, clock);
+        this.issueService = new com.sheshbazar.service.IssueService(new com.sheshbazar.repository.jdbc.JdbcIssueRepository(tx),
+                orderService, shopService, audit, notifier, emailSender, config.siteUrl(), clock);
         this.favouriteService = new FavouriteService(new JdbcFavouriteRepository(tx), shopService, notifier, emailSender, clock);
         String siteUrl = config.siteUrl();
         this.weeklyReportService = new com.sheshbazar.service.WeeklyReportService(
@@ -262,6 +267,7 @@ public final class AppContext implements AutoCloseable {
         List<BackgroundJobs.NamedJob> jobList = new ArrayList<>(List.of(
                 new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
                 new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds),
+                new BackgroundJobs.NamedJob("issue-deadlines", issueService::runIfDue),
                 new BackgroundJobs.NamedJob("donation-release", donationService::runIfDue),
                 new BackgroundJobs.NamedJob("pickup-reminders", orderService::sendPickupReminders),
                 new BackgroundJobs.NamedJob("review-prompts", orderService::sendReviewPrompts),
@@ -410,6 +416,10 @@ public final class AppContext implements AutoCloseable {
         return donationMailer;
     }
 
+    public com.sheshbazar.service.IssueService issueService() {
+        return issueService;
+    }
+
     public ReviewService reviewService() {
         return reviewService;
     }
@@ -468,6 +478,10 @@ public final class AppContext implements AutoCloseable {
 
     public ShopService shopService() {
         return shopService;
+    }
+
+    public com.sheshbazar.service.BarcodeService barcodeService() {
+        return barcodeService;
     }
 
     public CatalogService catalogService() {

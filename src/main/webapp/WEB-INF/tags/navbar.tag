@@ -5,8 +5,8 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<%-- Admins have the longest menu, so it collapses into the hamburger below 1200px (xl); everyone else below 992px (lg). --%>
-<c:set var="bp" value="${not empty me and me.admin ? 'xl' : 'lg'}"/>
+<%-- Admins and sellers have long menus, so they collapse into the hamburger below 1200px (xl); everyone else below 992px (lg). --%>
+<c:set var="bp" value="${not empty me and not me.customer ? 'xl' : 'lg'}"/>
 <nav class="navbar navbar-expand-${bp} sb-navbar sticky-top" aria-label="<fmt:message key='nav.main'/>">
     <div class="container">
         <a class="sb-brand" href="${ctx}${empty me ? '/home' : me.homePath}">

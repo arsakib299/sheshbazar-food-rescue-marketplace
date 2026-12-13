@@ -1,6 +1,8 @@
 package com.sheshbazar.service;
 
 import com.sheshbazar.model.Batch;
+import com.sheshbazar.model.CookedStorage;
+import com.sheshbazar.model.FoodType;
 import com.sheshbazar.model.DiscountType;
 import com.sheshbazar.model.Listing;
 import com.sheshbazar.model.ListingStatus;
@@ -177,7 +179,11 @@ public class DemoRestockService {
         lastEndedSingle.forEach((productId, template) -> {
             if (!openProducts.contains(productId) && waitedLongEnough(template, "p" + productId, now)) {
                 Batch b = template.getBatch();
-                Instant expiry = now.plus(lifetime(b.getCreatedAt(), b.getExpiryAt()));
+                Duration life = lifetime(b.getCreatedAt(), b.getExpiryAt());
+                if (template.getFoodType() == FoodType.COOKED && life.compareTo(CookedStorage.LONGEST) > 0) {
+                    life = CookedStorage.LONGEST;
+                }
+                Instant expiry = now.plus(life);
                 Map<String, String> form = new HashMap<>();
                 form.put("batchNumber", batchNumber);
                 form.put("quantity", String.valueOf(Math.max(1, b.getInitialQuantity())));

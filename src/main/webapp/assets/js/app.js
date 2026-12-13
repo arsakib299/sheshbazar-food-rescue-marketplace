@@ -326,6 +326,238 @@
     show();
   });
 
+  /* ---------- Items that are not food: pick the matching type and hide diets and allergens ---------- */
+  document.querySelectorAll('select[name="category"]').forEach(function (cat) {
+    var form = cat.form;
+    var type = form && form.querySelector('select[name="foodType"]');
+    if (!type) { return; }
+    var nonFood = ['PERSONAL_CARE', 'HOUSEHOLD'];
+    function diets() {
+      form.querySelectorAll('[data-food-only]').forEach(function (el) { el.hidden = type.value === 'NON_FOOD'; });
+    }
+    cat.addEventListener('change', function () {
+      if (nonFood.indexOf(cat.value) >= 0) { type.value = 'NON_FOOD'; } else if (type.value === 'NON_FOOD') { type.value = ''; }
+      diets();
+    });
+    type.addEventListener('change', diets);
+    diets();
+  });
+
+  /* ---------- Expiry date as printed on the pack ("25/12/26", "25DEC26", "12/2026"): no counting, no calendar ---------- */
+  document.querySelectorAll('[data-printed-date]').forEach(function (box) {
+    var t = box.dataset;
+    var target = document.getElementById(t.printedDate);
+    var input = box.querySelector('input');
+    var out = box.querySelector('#r-printed');
+    var exact = box.querySelector('[data-printed-exact]');
+    if (!target) { return; }
+    var field = target.closest('.mb-3');
+    var MONTHS = [['jan', 'জানু'], ['feb', 'ফেব্রু'], ['mar', 'মার্চ'], ['apr', 'এপ্রি'], ['may', 'মে'], ['jun', 'জুন'], ['jul', 'জুলা'],
+      ['aug', 'আগস্ট', 'অগাস্ট'], ['sep', 'সেপ্ট'], ['oct', 'অক্টো'], ['nov', 'নভে'], ['dec', 'ডিসে']];
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function full(y) { return y < 100 ? 2000 + y : y; }
+    /** {y, m, d} with d = 0 for "month and year only", or null. Day comes before month, as printed in Bangladesh. */
+    function read(text) {
+      var s = text.toLowerCase().replace(/মে(য়|য়)াদ/g, ' ').replace(/[০-৯]/g, function (c) { return String(c.charCodeAt(0) - 0x9e6); });
+      var word = 0;
+      MONTHS.forEach(function (names, i) {
+        names.forEach(function (n) {
+          var at = s.indexOf(n);
+          if (at >= 0 && !word) { word = i + 1; s = s.slice(0, at) + ' ' + s.slice(at).replace(/^[^\d\s\/.,-]+/, ' '); }
+        });
+      });
+      var n = s.match(/\d+/g) || [];
+      var v = n.map(Number);
+      if (word) {
+        if (v.length === 1) { return { y: full(v[0]), m: word, d: 0 }; }
+        return v.length === 2 ? (n[0].length === 4 ? { y: v[0], m: word, d: v[1] } : { y: full(v[1]), m: word, d: v[0] }) : null;
+      }
+      if (n.length === 3) { return n[0].length === 4 ? { y: v[0], m: v[1], d: v[2] } : { y: full(v[2]), m: v[1], d: v[0] }; }
+      if (n.length === 2) { return n[0].length === 4 ? { y: v[0], m: v[1], d: 0 } : { y: full(v[1]), m: v[0], d: 0 }; }
+      if (n.length !== 1) { return null; }
+      var x = n[0];
+      if (x.length === 8) {
+        return x.slice(0, 2) === '20' && +x.slice(4, 6) <= 12 ? { y: +x.slice(0, 4), m: +x.slice(4, 6), d: +x.slice(6) }
+          : { y: +x.slice(4), m: +x.slice(2, 4), d: +x.slice(0, 2) };
+      }
+      if (x.length === 6) {
+        return +x.slice(2, 4) >= 1 && +x.slice(2, 4) <= 12 ? { y: full(+x.slice(4)), m: +x.slice(2, 4), d: +x.slice(0, 2) }
+          : { y: +x.slice(2), m: +x.slice(0, 2), d: 0 };
+      }
+      return null;
+    }
+    function show(text, good) { out.textContent = text; out.className = 'mb-1 mt-1 fw-semibold ' + (good ? 'text-brand' : 'text-danger'); }
+    function update(finished) {
+      target.value = ''; // never keep an earlier date while the new one is unclear
+      var text = input.value.trim();
+      if (!text) { show('', true); return; }
+      var p = read(text);
+      var day = p && p.m >= 1 && p.m <= 12 && p.y >= 2000 && p.y < 2100 ? p.d || new Date(Date.UTC(p.y, p.m, 0)).getUTCDate() : 0;
+      var when = day ? new Date(Date.UTC(p.y, p.m - 1, day)) : null;
+      if (!when || when.getUTCDate() !== day || when.getUTCMonth() !== p.m - 1) { show(finished ? t.tUnclear : '', false); return; }
+      var now = new Date(+document.body.dataset.serverNow + 6 * 3600 * 1000); // today in Bangladesh
+      var days = Math.round((when - Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) / 86400000);
+      if (days < 0) { show(t.tPast, false); return; }
+      if (days > 729) { show(t.tFar, false); return; }
+      target.value = p.y + '-' + two(p.m) + '-' + two(day) + 'T23:59';
+      var lang = document.documentElement.lang === 'bn' ? 'bn-BD' : 'en-GB';
+      var name = when.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      show(name + ' · ' + (days ? t.tLeft.replace('#', days.toLocaleString(lang)) : t.tToday) + (p.d ? '' : ' · ' + t.tMonth), true);
+    }
+    var keep = field.querySelector('.is-invalid') && target.value;
+    if (keep) { return; } // the exact time was used and needs a correction: leave that field on screen
+    box.hidden = false;
+    field.hidden = true;
+    target.value = '';
+    input.addEventListener('input', function () { update(false); });
+    input.addEventListener('blur', function () { update(true); });
+    input.form.addEventListener('submit', function (e) {
+      if (field.hidden && !target.value) { e.preventDefault(); update(true); if (!out.textContent) { show(t.tUnclear, false); } input.focus(); }
+    });
+    if (window.location.hash === '#add-batch') { // arrived from the barcode scanner
+      var first = input.form.querySelector('[name="batchNumber"]');
+      // After the page has settled: jumping to the #add-batch part of the page clears the focus.
+      if (first && !first.value) { window.addEventListener('load', function () { setTimeout(function () { first.focus(); }, 50); }); }
+    }
+    exact.addEventListener('click', function () { box.hidden = true; field.hidden = false; target.focus(); });
+  });
+
+  /* ---------- Cooked items: cooking time + storage show the safe time at once (the server works it out again) ---------- */
+  document.querySelectorAll('[data-cooked]').forEach(function (box) {
+    var t = box.dataset;
+    var target = document.getElementById(t.cooked);
+    var field = target.closest('.mb-3');
+    var when = box.querySelector('[name="cookedAt"]');
+    var whenField = when.closest('.mb-3');
+    var adjust = box.querySelector('[data-cooked-adjust]');
+    var out = box.querySelector('[data-cooked-result]');
+    var HOURS = { ROOM: 4, FRIED: 6, FRIDGE: 24 }; // as in CookedStorage
+    function show(text, good) { out.textContent = text; out.className = 'mb-0 fw-semibold ' + (good ? 'text-brand' : 'text-danger'); }
+    function update() {
+      var kept = box.querySelector('[name="keptAs"]:checked');
+      var exact = !!kept && kept.value === 'EXACT';
+      field.hidden = !exact;
+      whenField.hidden = exact;
+      adjust.hidden = !kept || exact;
+      var cooked = Date.parse(when.value + ':00+06:00'); // the field is Bangladesh time
+      if (!kept || exact || isNaN(cooked)) { show('', true); return; }
+      var now = +document.body.dataset.serverNow + performance.now();
+      if (cooked > now) { show(t.tFuture, false); return; }
+      var until = cooked + HOURS[kept.value] * 3600000 + adjust.querySelector('select').value * 60000;
+      if (until <= now + 3600000) { show(t.tLate, false); return; }
+      var lang = document.documentElement.lang === 'bn' ? 'bn-BD' : 'en-GB';
+      var day = new Date(until).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' });
+      var min = Math.floor((until - now) / 60000);
+      var left = num(Math.floor(min / 60)) + ' ' + t.tHour + (min < 1440 && min % 60 ? ' ' + num(min % 60) + ' ' + t.tMin : '');
+      show(t.tUntil.replace('#', day + ', ' + clock(until)) + ' · ' + t.tLeft.replace('#', left), true);
+      function num(n) { return n.toLocaleString(lang); }
+      /** "9:45 PM", or in Bangla with the part of the day: "রাত ৯:৪৫". */
+      function clock(ms) {
+        var d = new Date(ms + 6 * 3600000);
+        var h = d.getUTCHours();
+        var m = d.getUTCMinutes();
+        var text = num(h % 12 || 12) + ':' + (m < 10 ? num(0) : '') + num(m);
+        if (lang === 'en-GB') { return text + (h < 12 ? ' AM' : ' PM'); }
+        return (h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত') + ' ' + text;
+      }
+    }
+    box.addEventListener('input', update);
+    box.addEventListener('change', update);
+    setInterval(update, 60000);
+    update();
+  });
+
+  /* ---------- Barcode scanner: the browser's own detector, or ZXing (loaded only when needed, e.g. on iPhones) ---------- */
+  document.querySelectorAll('[data-scan]').forEach(function (box) {
+    var t = box.dataset;
+    var view = box.querySelector('[data-scan-view]');
+    var video = box.querySelector('video');
+    var start = box.querySelector('[data-scan-start]');
+    var stop = box.querySelector('[data-scan-stop]');
+    var status = box.querySelector('[data-scan-status]');
+    var input = box.querySelector('#scan-code');
+    var stream = null;
+    var reader = null;
+    box.hidden = false;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { start.hidden = true; }
+    function say(text) { status.textContent = text; }
+    function end() {
+      if (reader) { reader.reset(); reader = null; }
+      if (stream) { stream.getTracks().forEach(function (track) { track.stop(); }); stream = null; }
+      video.srcObject = null;
+      view.hidden = true;
+      stop.hidden = true;
+      start.hidden = !navigator.mediaDevices;
+    }
+    function fill(form, name, value) {
+      var field = form.querySelector('[name="' + name + '"]');
+      if (field && value) { field.value = value; field.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+    function find(code) {
+      say(t.tSearch);
+      fetch(t.scan + '?code=' + encodeURIComponent(code), { headers: { Accept: 'application/json' } }).then(function (r) {
+        if (r.status !== 400 && !r.ok) { throw new Error(String(r.status)); }
+        return r.json();
+      }).then(function (p) {
+        if (p.source === 'INVALID') { say(t.tInvalid); return; }
+        if (p.source === 'OWN') { say(t.tOwn + ' ' + p.name); window.location.href = t.product + p.id + '#add-batch'; return; }
+        var form = document.querySelector('#add-product form');
+        fill(form, 'barcode', code.replace(/\D/g, ''));
+        fill(form, 'name', p.name);
+        fill(form, 'unit', p.unit);
+        fill(form, 'category', p.category);
+        fill(form, 'foodType', p.foodType);
+        say(p.source === 'OPEN_FACTS' ? t.tFacts : p.source === 'SHOPS' ? t.tFilled : t.tNone);
+        var next = form.querySelector(p.name ? '[name="originalPrice"]' : '[name="name"]');
+        next.scrollIntoView({ block: 'center' });
+        next.focus({ preventScroll: true });
+      }).catch(function () { say(t.tError); });
+    }
+    function found(code) { if (!stream) { return; } end(); input.value = code; find(code); }
+    function native() {
+      var detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'itf'] });
+      (function look() {
+        if (!stream) { return; }
+        detector.detect(video).then(function (codes) {
+          if (codes.length) { found(codes[0].rawValue); } else { setTimeout(look, 150); }
+        }, function () { setTimeout(look, 300); });
+      }());
+    }
+    function zxing() {
+      function run() {
+        if (!stream) { return; }
+        reader = new window.ZXing.BrowserMultiFormatReader();
+        reader.decodeFromStream(stream, video, function (result) { if (result) { found(result.getText()); } });
+      }
+      if (window.ZXing) { run(); return; }
+      var script = document.createElement('script');
+      script.src = t.zxing;
+      script.onload = run;
+      script.onerror = function () { end(); say(t.tError); };
+      document.head.appendChild(script);
+    }
+    start.addEventListener('click', function () {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+        stream = s;
+        view.hidden = false;
+        stop.hidden = false;
+        start.hidden = true;
+        say(t.tAim);
+        video.srcObject = s;
+        var supported = 'BarcodeDetector' in window ? window.BarcodeDetector.getSupportedFormats() : Promise.resolve([]);
+        video.play().then(function () { return supported; }).then(function (formats) {
+          if (formats.indexOf('ean_13') >= 0) { native(); } else { zxing(); }
+        }).catch(zxing);
+      }, function () { say(t.tCamera); });
+    });
+    stop.addEventListener('click', function () { end(); say(''); });
+    window.addEventListener('pagehide', end);
+    box.querySelector('[data-scan-form]').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (input.value.trim()) { find(input.value.trim()); }
+    });
+  });
+
   /* ---------- Diet picker: typed "Contains" entries become ticked boxes (without JS the text itself is saved) ---------- */
   document.querySelectorAll('[data-diet-own]').forEach(function (box) {
     var input = box.querySelector('input');

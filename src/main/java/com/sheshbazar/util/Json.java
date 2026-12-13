@@ -40,4 +40,38 @@ public final class Json {
     public static String num(double value) {
         return String.format(java.util.Locale.ROOT, "%.6f", value);
     }
+
+    /** The text of one string field anywhere in a JSON document, or null. Enough for reading a few known fields. */
+    public static String field(String json, String name) {
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("\"" + java.util.regex.Pattern.quote(name) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(json);
+        if (!m.find()) {
+            return null;
+        }
+        String raw = m.group(1);
+        StringBuilder out = new StringBuilder(raw.length());
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c != '\\') {
+                out.append(c);
+                continue;
+            }
+            char e = raw.charAt(++i);
+            switch (e) {
+                case 'n', 'r', 't', 'b', 'f' -> out.append(' ');
+                case 'u' -> {
+                    if (i + 4 < raw.length()) {
+                        try {
+                            out.append((char) Integer.parseInt(raw.substring(i + 1, i + 5), 16));
+                        } catch (NumberFormatException ignored) {
+                            out.append(' ');
+                        }
+                    }
+                    i += 4;
+                }
+                default -> out.append(e);
+            }
+        }
+        return out.toString();
+    }
 }

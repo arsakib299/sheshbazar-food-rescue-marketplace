@@ -83,13 +83,20 @@ site sleeps, so the first visit can take up to a minute to load.
 - **Favourite shops**: save a shop with the heart and hear about its new deals (notification and e-mail, at most one per shop every 6 hours; e-mails can be turned off in one click).
 - **Ratings and reviews**: after collecting an order, rate the shop 1-5 stars with an optional comment (once per order, within 14 days). A reminder arrives a few hours after pickup (daytime only). Shop pages show the average and recent reviews; deal cards show the stars.
 - **Push notifications** on the phone (optional), and **invite links** to bring friends.
+- **Report a problem** with a collected order within 48 hours, with a photo. The shop answers first; if that does not help, the admin decides.
+- **Trust score** (0 to 100) of each shop from ratings and unsolved problems of the last six months, with how it is calculated.
+- Items that are not food too (personal care, household).
 - Order history, **Your Impact** tracker (money saved, items saved, completed orders) and reports about unsafe food or wrong expiry.
 
 **Sellers**
 - Registration with e-mail verification; publishing unlocks after admin approval.
 - **Earnings**: a 30-day sales chart, monthly sales, the platform commission (default 10%) and the commission to pay SheshBazar at the end of the month.
 - New-order e-mails (without the pickup code, which the customer shows at pickup).
+- **Barcode scanner**: scan a pack with the phone camera (or type the number); the shop's own product opens for new stock, otherwise the form is filled from other shops or Open Food Facts.
+- **Customer problems and trust score**: answer reported problems within 24 hours; solved problems never lower the score.
 - **Diet and allergens**: tick the common ones or type your own (e.g. sesame); a typed "peanut" also counts as nuts for the customers' allergy filter.
+- Expiry dates typed exactly as printed on the pack (25/12/26, 25 DEC 2026, 12/2026), shown back in words with the days left.
+- Cooked items: the shop gives the cooking time and how the food is kept, and the safe-until time is worked out (outside the fridge 4 hours, fried snacks 6 hours, in the fridge 24 hours). The shop can shorten or extend the result by up to 2 hours.
 - Products with many batches, each with its own quantity and expiry; expired batches disappear automatically.
 - Expiry alerts (3 days, 1 day, 12 h, 6 h), sent once per batch and threshold.
 - **Hybrid discounts**: the system suggests, the seller accepts, adjusts, rejects or sets a custom percentage or amount; the minimum price is never crossed.
@@ -105,6 +112,7 @@ site sleeps, so the first visit can take up to a minute to load.
 - Listing moderation (three customer reports pause a listing), customer management, order monitoring (cancel an open order with a reason) and platform metrics.
 - **Revenue**: commission rate, commission today / this month / all time, what each shop still owes and "Mark paid" when a shop settles.
 - **Change requests**: approve or reject (with an optional reason) a verified shop's request to change its name, type, address or owner name; the seller is notified.
+- **Customer problems**: decide the cases the shop and the customer could not solve, with a reason both see.
 - **Partner organisations**: add, edit or pause the NGOs and orphanages that receive donations, and see what was donated.
 - **Growth**: 12-week charts of new customers, new shops, orders and rescued items, and verified shops that have gone quiet.
 - **Problem alerts by e-mail**: a crashed page, a failed background job, an unexpected restart, or a failed / missing daily database backup.
@@ -290,7 +298,6 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 **Roadmap**
 - SMS notifications (the `Notifier` interface is ready for an SMS implementation).
 - bKash and Nagad payments as new `PaymentMethod` implementations.
-- Seller trust score.
 - A native mobile app on the same services.
 
 ---
@@ -299,6 +306,7 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 
 - Demo product photos: Wikimedia Commons contributors, under CC BY, CC BY-SA and CC0 licences. Author, source and licence for every photo are in [db/product-images/manifest.tsv](db/product-images/manifest.tsv) and [CREDITS.md](db/product-images/CREDITS.md), and shown on each deal page.
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; maps by [Leaflet](https://leafletjs.com/).
+- Barcode reading on browsers without their own detector: [ZXing](https://github.com/zxing-js/library) (Apache License 2.0). Product names from barcodes: [Open Food Facts](https://openfoodfacts.org) and Open Beauty Facts contributors, under the Open Database License.
 - UI built with [Bootstrap](https://getbootstrap.com/) and [Bootstrap Icons](https://icons.getbootstrap.com/); fonts Inter and Hind Siliguri.
 
 **Licence**: the source code is released under the [MIT License](LICENSE). The demo product photos are **not** covered by it: they keep their own Creative Commons licences (see the credits above).

@@ -26,6 +26,7 @@ public class Donation {
     private Money unitValue;
     private String note;
     private String lang = "bn";
+    private boolean food = true;
     private DonationStatus status = DonationStatus.OFFERED;
     private String pickupCode;
     private Instant respondBy;
@@ -202,6 +203,14 @@ public class Donation {
 
     public void setLang(String lang) {
         this.lang = "en".equals(lang) ? "en" : "bn";
+    }
+
+    public boolean isFood() {
+        return food;
+    }
+
+    public void setFood(boolean food) {
+        this.food = food;
     }
 
     public String getNote() {

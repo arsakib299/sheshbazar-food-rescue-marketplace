@@ -20,6 +20,7 @@
                     <t:favouriteButton shopId="${s.id}" saved="${favourite}" back="/shop?id=${s.id}" small="true"/>
                 </div>
                 <p class="mb-1"><span class="sb-badge tone-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><fmt:message key="shop.verified"/></span>
+                    <t:trustScore trust="${trust}"/>
                     <t:demoBadge shop="${s}"/>
                     <span class="small text-muted"><fmt:message key="shopCategory.${s.category}"/></span></p>
                 <p class="small text-muted mb-0"><i class="bi bi-geo-alt" aria-hidden="true"></i> <c:out value="${s.address}"/>, <c:out value="${s.area}"/>
@@ -50,6 +51,10 @@
             </div>
         </c:otherwise>
     </c:choose>
+    <section class="sb-card sb-card-body mt-4" id="trust" aria-labelledby="trust-h">
+        <h2 class="h5" id="trust-h"><fmt:message key="trust.title"/></h2>
+        <t:trustScore trust="${trust}" details="true"/>
+    </section>
     <section class="mt-4" aria-labelledby="reviews-h">
         <h2 class="h5" id="reviews-h"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> <fmt:message key="review.shopHeading"/>
             <c:if test="${s.ratingCount > 0}"><span class="deal-rating ms-1">${s.ratingText}<span class="text-muted"> · <fmt:message key="review.count"><fmt:param value="${s.ratingCount}"/></fmt:message></span></span></c:if></h2>

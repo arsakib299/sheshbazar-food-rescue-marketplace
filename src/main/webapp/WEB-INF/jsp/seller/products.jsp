@@ -5,6 +5,7 @@
         <a class="btn btn-primary" href="#add-product"><i class="bi bi-plus-lg" aria-hidden="true"></i><fmt:message key="products.add"/></a>
     </div>
 
+    <t:barcodeScan/>
     <c:choose>
         <c:when test="${empty products}">
             <t:empty icon="box-seam" title="products.emptyTitle" text="products.emptyText"/>
@@ -62,6 +63,7 @@
         <form method="post" action="${ctx}/seller/products" enctype="multipart/form-data" novalidate>
             <t:csrf/>
             <t:field name="name" label="products.name" required="true" maxlength="120"/>
+            <t:field name="barcode" label="barcode.label" inputmode="numeric" maxlength="18" hint="barcode.hint"/>
             <div class="mb-3">
                 <label class="form-label" for="f-description"><fmt:message key="products.description"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
                 <textarea class="form-control" id="f-description" name="description" rows="2" maxlength="500"><c:out value="${form.description}"/></textarea>
@@ -118,7 +120,7 @@
                     </div>
                 </div>
             </fieldset>
-            <t:dietPicker selected="${form.dietaryTags}"/>
+            <div data-food-only><t:dietPicker selected="${form.dietaryTags}"/></div>
             <button type="submit" class="btn btn-primary"><fmt:message key="products.save"/></button>
         </form>
     </section>

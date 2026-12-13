@@ -14,6 +14,7 @@ public final class FoodSafetyPolicyFactory {
         register(new BakeryPolicy());
         register(new PackagedPolicy());
         register(new ProducePolicy());
+        register(new NonFoodPolicy());
     }
 
     private FoodSafetyPolicyFactory() {

@@ -7,6 +7,7 @@ import com.sheshbazar.model.Order;
 import com.sheshbazar.model.PaymentType;
 import com.sheshbazar.service.OrderService;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,6 +16,7 @@ import java.io.IOException;
 
 /** One order: pay a held reservation, show the pickup code, or cancel. */
 @WebServlet("/customer/order")
+@MultipartConfig(maxFileSize = 10 * 1024 * 1024, maxRequestSize = 11 * 1024 * 1024, fileSizeThreshold = 512 * 1024)
 public class CustomerOrderServlet extends BaseServlet {
 
     @Override
@@ -27,11 +29,14 @@ public class CustomerOrderServlet extends BaseServlet {
         req.setAttribute("customer", orders.customer(customerId));
         req.setAttribute("review", app().reviewService().reviewOf(order.getId()).orElse(null));
         req.setAttribute("canReview", app().reviewService().canReview(order));
+        req.setAttribute("issue", app().issueService().ofOrder(order.getId()).orElse(null));
+        req.setAttribute("canReport", app().issueService().canReport(order));
+        req.setAttribute("issueKinds", com.sheshbazar.model.OrderIssue.Kind.values());
         render(req, resp, "customer/order");
     }
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         long customerId = currentUser(req).getId();
         long orderId = requiredId(req, "id");
         String back = "/customer/order?id=" + orderId;
@@ -40,6 +45,11 @@ public class CustomerOrderServlet extends BaseServlet {
                 app().reviewService().submit(customerId, orderId, req.getParameter("rating"), req.getParameter("comment"));
                 flash(req, "success", "review.thanks");
                 redirect(req, resp, back);
+                return;
+            }
+            if (String.valueOf(req.getParameter("action")).startsWith("issue-")) {
+                issue(req, customerId, orderId);
+                redirect(req, resp, back + "#issue");
                 return;
             }
             if ("cancel".equals(req.getParameter("action"))) {
@@ -56,6 +66,24 @@ public class CustomerOrderServlet extends BaseServlet {
             flash(req, "danger", e.getMessageKey(), e.getArgs());
         }
         redirect(req, resp, back);
+    }
+
+    /** A problem with a collected order: report it, or say whether the shop's answer solved it. */
+    private void issue(HttpServletRequest req, long customerId, long orderId) throws ServletException, IOException {
+        switch (req.getParameter("action")) {
+            case "issue-report" -> {
+                app().issueService().report(customerId, orderId, form(req, "kind", "details"), uploadedPhoto(req, false));
+                flash(req, "success", "issue.sent");
+            }
+            case "issue-solved" -> {
+                app().issueService().solved(customerId, requiredId(req, "issueId"));
+                flash(req, "success", "issue.thanksSolved");
+            }
+            default -> {
+                app().issueService().escalate(customerId, requiredId(req, "issueId"));
+                flash(req, "success", "issue.escalated");
+            }
+        }
     }
 
     /** Pickup code to the customer and the new order to the seller by e-mail (in the background). */

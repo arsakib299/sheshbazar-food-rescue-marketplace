@@ -40,6 +40,7 @@
                 <c:if test="${l.shop.ratingCount > 0}"><span class="deal-rating ms-1"><i class="bi bi-star-fill" aria-hidden="true"></i> ${l.shop.ratingText}<span class="text-muted"> (${l.shop.ratingCount})</span></span></c:if>
                 <span class="ms-1"><t:favouriteButton shopId="${l.shop.id}" saved="${favourite}" back="/listing?id=${l.id}" small="true"/></span>
                 <c:if test="${l.shop.verified}"><span class="sb-badge tone-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i><fmt:message key="shop.verified"/></span></c:if>
+                <a class="text-decoration-none" href="${ctx}/shop?id=${l.shop.id}#trust"><t:trustScore trust="${trust}"/></a>
                 <t:demoBadge shop="${l.shop}"/>
                 <c:if test="${not empty l.distanceKm}"><span>· ${sb:km(l.distanceKm)}</span></c:if>
             </p>

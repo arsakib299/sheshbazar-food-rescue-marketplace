@@ -39,7 +39,7 @@
                             <c:if test="${view == 'ACCEPTED'}">
                                 <dt class="col-sm-4"><fmt:message key="donation.phone"/></dt><dd class="col-sm-8"><a href="tel:<c:out value='${d.sellerMobile}'/>"><c:out value="${d.sellerMobile}"/></a></dd>
                             </c:if>
-                            <c:if test="${not d.dietaryTags.allergensStated and empty d.dietaryTags.own}">
+                            <c:if test="${d.food and not d.dietaryTags.allergensStated and empty d.dietaryTags.own}">
                                 <dt class="col-sm-4"><fmt:message key="mail.donation.allergens"/></dt><dd class="col-sm-8"><fmt:message key="mail.donation.allergensUnknown"/></dd>
                             </c:if>
                             <c:if test="${not empty d.note}">

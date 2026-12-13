@@ -44,7 +44,7 @@ public class ImpactService {
         Instant now = clock.instant();
         if (cached == null || now.isAfter(cachedAt.plus(CACHE))) {
             try {
-                cached = of(orders.platformSavings(), shops.verifiedShops(), donatedItems.getAsLong());
+                cached = of(orders.platformSavings(), shops.verifiedShops(), donatedItems.getAsLong(), shops.nonFoodItems());
                 cachedAt = now;
             } catch (RuntimeException e) {
                 LOG.log(Level.WARNING, "Impact numbers could not be read", e);
@@ -54,9 +54,9 @@ public class ImpactService {
         return cached.show() ? cached : null;
     }
 
-    static Impact of(SavingsSummary s, long shopCount, long donated) {
+    static Impact of(SavingsSummary s, long shopCount, long donated, long nonFood) {
         long items = s.getItemsRescued() + donated;
-        return new Impact(items, s.getSavings(), shopCount, Math.round(items * KG_CO2E_PER_ITEM), donated);
+        return new Impact(items, s.getSavings(), shopCount, Math.round(Math.max(0, items - nonFood) * KG_CO2E_PER_ITEM), donated);
     }
 
     public record Impact(long items, Money saved, long shops, long kgCo2e, long donated) {
@@ -89,11 +89,23 @@ public class ImpactService {
     /** Number of approved shops. */
     public interface ShopCounter {
         long verifiedShops();
+
+        /** Collected items that are not food: the greenhouse gas estimate is for food only. */
+        long nonFoodItems();
     }
 
     public static class JdbcShopCounter extends JdbcSupport implements ShopCounter {
         public JdbcShopCounter(TransactionManager tx) {
             super(tx);
+        }
+
+        @Override
+        public long nonFoodItems() {
+            return queryLong("""
+                    SELECT (SELECT COALESCE(SUM(i.quantity), 0) FROM order_items i JOIN orders o ON o.id = i.order_id
+                            JOIN listings l ON l.id = i.listing_id WHERE o.status = 'COMPLETED' AND l.food_type = 'NON_FOOD')
+                         + (SELECT COALESCE(SUM(d.quantity), 0) FROM donations d JOIN listings l ON l.id = d.listing_id
+                            WHERE d.status = 'COLLECTED' AND l.food_type = 'NON_FOOD')""");
         }
 
         @Override

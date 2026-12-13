@@ -17,6 +17,7 @@ public class AdminDashboardServlet extends BaseServlet {
         req.setAttribute("m", app().adminService().metrics());
         req.setAttribute("pendingChanges", app().changeRequestService().pendingCount());
         req.setAttribute("adminEmail", app().authService().emailOf(currentUser(req).getId()));
+        req.setAttribute("openIssues", app().issueService().waitingForAdmin());
         render(req, resp, "admin/dashboard");
     }
 }

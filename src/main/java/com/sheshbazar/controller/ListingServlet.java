@@ -29,6 +29,7 @@ public class ListingServlet extends BaseServlet {
         req.setAttribute("jsonLd", com.sheshbazar.util.StructuredData.product(listing, url,
                 listing.isHasImage() ? siteBase(req) + "/media/product?id=" + listing.getImageProductId() + "&v=" + listing.getImageVersion() + "&w=800" : null,
                 Boolean.TRUE.equals(req.getAttribute("available"))));
+        req.setAttribute("trust", app().issueService().trust(listing.getShopId()));
         render(req, resp, "customer/listing");
     }
 }

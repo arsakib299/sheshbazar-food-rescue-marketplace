@@ -32,10 +32,11 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
     public long insert(Product p) {
         long id = insert("""
                         INSERT INTO products (shop_id, name, description, category, food_type, unit, original_price,
-                                              floor_price, active, created_at, dietary_tags)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                              floor_price, active, created_at, dietary_tags, barcode)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 p.getShopId(), p.getName(), p.getDescription(), p.getCategory(), p.getFoodType(), p.getUnit(),
-                p.getOriginalPrice(), p.getFloorPrice(), p.isActive(), p.getCreatedAt(), p.getDietaryTags().toDb());
+                p.getOriginalPrice(), p.getFloorPrice(), p.isActive(), p.getCreatedAt(), p.getDietaryTags().toDb(),
+                p.getBarcode());
         p.setId(id);
         return id;
     }
@@ -44,6 +45,21 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
     public List<Product> findByShop(long shopId) {
         return query(SELECT + " WHERE p.shop_id = ? ORDER BY p.active DESC, p.name",
                 JdbcProductRepository::map, shopId);
+    }
+
+    @Override
+    public Optional<Product> findByBarcode(long shopId, String barcode) {
+        return queryOne(SELECT + " WHERE p.shop_id = ? AND p.barcode = ?", JdbcProductRepository::map, shopId, barcode);
+    }
+
+    @Override
+    public Optional<Product> findAnyByBarcode(String barcode) {
+        return queryOne(SELECT + " WHERE p.barcode = ? ORDER BY p.created_at DESC LIMIT 1", JdbcProductRepository::map, barcode);
+    }
+
+    @Override
+    public void updateBarcode(long productId, String barcode) {
+        update("UPDATE products SET barcode = ? WHERE id = ?", barcode, productId);
     }
 
     @Override
@@ -75,6 +91,7 @@ public class JdbcProductRepository extends JdbcSupport implements ProductReposit
         p.setDietaryTags(com.sheshbazar.model.DietaryTags.fromDb(rs.getString("dietary_tags")));
         p.setCategory(enumOf(ProductCategory.class, rs, "category"));
         p.setFoodType(enumOf(FoodType.class, rs, "food_type"));
+        p.setBarcode(rs.getString("barcode"));
         p.setUnit(rs.getString("unit"));
         p.setPricing(money(rs, "original_price"), money(rs, "floor_price"));
         p.setActive(rs.getBoolean("active"));
