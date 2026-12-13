@@ -79,7 +79,7 @@ class OtpServiceTest {
         otp.issue(7, "rafi@example.com", Locale.ENGLISH);
         assertTrue(otp.hasPending(7), "coming back to the page keeps the code box");
 
-        now = T0.plus(Duration.ofMinutes(4));
+        now = T0.plus(Duration.ofMinutes(9));
         assertTrue(otp.verify(7, inApp.get(0)));
         assertFalse(otp.hasPending(7), "a used code is gone");
     }
@@ -88,7 +88,7 @@ class OtpServiceTest {
     void anExpiredOrOverTriedCodeIsNoLongerPending() {
         OtpService otp = otp(EmailSender.DISABLED);
         otp.issue(7, "a@example.com", Locale.ENGLISH);
-        now = T0.plus(Duration.ofMinutes(6));
+        now = T0.plus(Duration.ofMinutes(11));
         assertFalse(otp.hasPending(7));
 
         otp.issue(8, "b@example.com", Locale.ENGLISH);

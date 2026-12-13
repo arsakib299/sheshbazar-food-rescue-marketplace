@@ -80,7 +80,7 @@ class DonationServiceTest {
         l.setStatus(ListingStatus.EXPIRED);
         DonationService.Plan plan = DonationService.plan(l, T0, BUFFER, 3);
         assertTrue(plan.isPossible());
-        assertEquals(T0.plus(Duration.ofHours(3)), plan.suggested());
+        assertEquals(T0.plus(Duration.ofHours(2)), plan.suggested());
     }
 
     @Test
@@ -112,14 +112,14 @@ class DonationServiceTest {
     }
 
     @Test
-    void partnerHasTwoHoursToAnswerButNeverPastCollection() {
+    void partnerHasAnHourToAnswerAndAlwaysTimeToTravel() {
         SingleItemListing l = listing(FoodType.PACKAGED, 5, Duration.ofHours(8));
         Donation relaxed = Donation.offer(l, List.of(ngo("a@b.org", "en")), 1, null, "000000", T0.plus(Duration.ofHours(5)), T0);
-        assertEquals(T0.plus(Duration.ofHours(2)), relaxed.getRespondBy());
+        assertEquals(T0.plus(Duration.ofMinutes(60)), relaxed.getRespondBy());
         Donation urgent = Donation.offer(l, List.of(ngo("a@b.org", "en")), 1, null, "000000", T0.plus(Duration.ofHours(1)), T0);
-        assertEquals(T0.plus(Duration.ofMinutes(45)), urgent.getRespondBy());
-        assertTrue(urgent.isAnswerableAt(T0.plus(Duration.ofMinutes(44))));
-        assertFalse(urgent.isAnswerableAt(T0.plus(Duration.ofMinutes(45))));
+        assertEquals(T0.plus(Duration.ofMinutes(30)), urgent.getRespondBy(), "30 minutes left to travel");
+        assertTrue(urgent.isAnswerableAt(T0.plus(Duration.ofMinutes(29))));
+        assertFalse(urgent.isAnswerableAt(T0.plus(Duration.ofMinutes(30))));
     }
 
     @Test
@@ -169,7 +169,7 @@ class DonationServiceTest {
     @Test
     void withLittleTimeTheOthersAreAskedSooner() {
         Donation d = Donation.offer(listing(FoodType.PACKAGED, 5, Duration.ofHours(8)), List.of(ngo("a@b.org", "en"), ngo("c@d.org", "en")),
-                1, null, "000000", T0.plus(Duration.ofMinutes(45)), T0);
+                1, null, "000000", T0.plus(Duration.ofMinutes(60)), T0);
         assertEquals(T0.plus(Duration.ofMinutes(15)), d.getOffers().get(1).opensAt(), "half of the 30 minutes left to answer");
     }
 
@@ -191,9 +191,9 @@ class DonationServiceTest {
         Donation.Offer firstChoice = d.getOffers().get(0);
         Donation.Offer other = d.getOffers().get(1);
         assertTrue(firstChoice.isOpenAt(T0), "the first choice is asked at once");
-        assertFalse(other.isOpenAt(T0.plus(Duration.ofMinutes(29))), "the others wait for their turn");
-        assertTrue(other.isOpenAt(T0.plus(Duration.ofMinutes(30))));
-        assertTrue(firstChoice.isOpenAt(T0.plus(Duration.ofMinutes(31))), "the first choice may still accept later");
+        assertFalse(other.isOpenAt(T0.plus(Duration.ofMinutes(19))), "the others wait for their turn");
+        assertTrue(other.isOpenAt(T0.plus(Duration.ofMinutes(20))));
+        assertTrue(firstChoice.isOpenAt(T0.plus(Duration.ofMinutes(21))), "the first choice may still accept later");
         d.setNgo(second);
         assertEquals("Second Home", d.getPartnerNames());
     }
@@ -285,5 +285,15 @@ class DonationServiceTest {
             assertFalse(t.contains("482913"));
         }
         assertNull(mailer.whatsapp(d, donation("demo@x.test", "en").getOffers().get(0)), "example numbers are never contacted");
+    }
+
+    @Test
+    void cookedFoodIsCollectedWithinFourHoursAndNothingIsHeldLongerThanADay() {
+        assertEquals(T0.plus(Duration.ofHours(4)),
+                DonationService.plan(listing(FoodType.COOKED, 5, Duration.ofHours(20)), T0, BUFFER, 3).latest());
+        assertEquals(T0.plus(Duration.ofHours(24)),
+                DonationService.plan(listing(FoodType.PACKAGED, 5, Duration.ofDays(10)), T0, BUFFER, 3).latest());
+        assertEquals(T0.plus(Duration.ofHours(2)),
+                DonationService.plan(listing(FoodType.COOKED, 5, Duration.ofHours(3)), T0, BUFFER, 3).latest(), "never past the expiry buffer");
     }
 }

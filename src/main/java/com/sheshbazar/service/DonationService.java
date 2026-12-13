@@ -6,6 +6,7 @@ import com.sheshbazar.exception.NotFoundException;
 import com.sheshbazar.model.BatchStatus;
 import com.sheshbazar.model.Donation;
 import com.sheshbazar.model.DonationStatus;
+import com.sheshbazar.model.FoodType;
 import com.sheshbazar.model.Listing;
 import com.sheshbazar.model.ListingStatus;
 import com.sheshbazar.model.Ngo;
@@ -41,10 +42,14 @@ import java.util.logging.Logger;
  */
 public class DonationService {
     private static final Logger LOG = Logger.getLogger(DonationService.class.getName());
-    /** The partner needs at least this long to answer and travel. */
-    static final Duration MIN_NOTICE = Duration.ofMinutes(45);
-    private static final Duration USUAL_NOTICE = Duration.ofHours(3);
-    private static final Duration MAX_AHEAD = Duration.ofDays(3);
+    /** The partner needs at least this long: half to answer, half to travel. */
+    static final Duration MIN_NOTICE = Duration.ofMinutes(60);
+    /** Suggested in the form: an hour to answer and an hour to come. */
+    private static final Duration USUAL_NOTICE = Duration.ofHours(2);
+    /** Accepted items cannot be sold, so they are not kept longer than a day. */
+    static final Duration MAX_AHEAD = Duration.ofHours(24);
+    /** Cooked food may have been out of the fridge: the 4-hour food-safety limit. */
+    static final Duration COOKED_MAX_AHEAD = Duration.ofHours(4);
     /** An accepted donation is kept this long after the agreed time before it counts as missed. */
     static final Duration GRACE = Duration.ofMinutes(15);
     static final int MAX_OPEN = 10;
@@ -133,12 +138,14 @@ public class DonationService {
         return listingService.listingsForSeller(sellerId).stream()
                 .map(l -> plan(l, now, buffer, threshold))
                 .filter(Plan::isPossible)
-                .sorted(Comparator.comparing(Plan::latest))
+                .sorted(Comparator.comparing(Plan::latest).thenComparing(p -> latestCollection(p.listing(), buffer)))
                 .toList();
     }
 
     static Plan plan(Listing l, Instant now, Duration buffer, int reportThreshold) {
-        Instant latest = latestCollection(l, buffer);
+        Instant cap = now.plus(l.getFoodType() == FoodType.COOKED ? COOKED_MAX_AHEAD : MAX_AHEAD);
+        Instant safe = latestCollection(l, buffer);
+        Instant latest = safe.isBefore(cap) ? safe : cap;
         String blocked = null;
         if (l.getStatus() == ListingStatus.REMOVED
                 || (l.getStatus() == ListingStatus.PAUSED && l.getReportCount() >= reportThreshold)) {
@@ -210,13 +217,11 @@ public class DonationService {
         String note = v.optional("note", form.get("note"), 300);
         Instant collectBy = v.dateTime("collectBy", form.get("collectBy"));
         if (collectBy != null) {
-            // The form has no seconds, so a time picked as "45 minutes from now" may be up to a minute short.
+            // The form has no seconds, so a time picked as "60 minutes from now" may be up to a minute short.
             if (collectBy.isBefore(now.plus(MIN_NOTICE).minusSeconds(60))) {
                 v.reject("collectBy", "validation.donateTooSoon");
             } else if (collectBy.isAfter(plan.latest())) {
                 v.reject("collectBy", "validation.donateTooLate");
-            } else if (collectBy.isAfter(now.plus(MAX_AHEAD))) {
-                v.reject("collectBy", "validation.donateTooFar");
             }
         }
         String first = form.get("ngoId") == null ? "" : form.get("ngoId").trim();

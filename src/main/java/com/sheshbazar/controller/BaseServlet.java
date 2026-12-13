@@ -78,6 +78,9 @@ public abstract class BaseServlet extends HttpServlet {
         req.changeSessionId();
         HttpSession session = req.getSession();
         session.setAttribute(SESSION_USER, user);
+        if (user.isAdmin()) {
+            session.setMaxInactiveInterval(30 * 60); // an admin left signed in is riskier; everyone else has 60 minutes
+        }
         CsrfFilter.rotate(session);
     }
 

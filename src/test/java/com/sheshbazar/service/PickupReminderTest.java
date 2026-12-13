@@ -24,18 +24,18 @@ class PickupReminderTest {
 
     @Test
     void remindsHalfAnHourBeforeTheEnd() {
-        assertEquals(Duration.ofMinutes(30), OrderService.PICKUP_REMINDER);
+        assertEquals(Duration.ofMinutes(60), OrderService.PICKUP_REMINDER);
     }
 
     @Test
     void ordersConfirmedEarlierAreReminded() {
         assertTrue(OrderService.needsReminder(confirmedAt(END.minus(Duration.ofHours(2)))));
-        assertTrue(OrderService.needsReminder(confirmedAt(END.minus(Duration.ofMinutes(31)))));
+        assertTrue(OrderService.needsReminder(confirmedAt(END.minus(Duration.ofMinutes(61)))));
     }
 
     @Test
     void ordersConfirmedInTheLastHalfHourAreNot() {
-        assertFalse(OrderService.needsReminder(confirmedAt(END.minus(Duration.ofMinutes(30)))));
+        assertFalse(OrderService.needsReminder(confirmedAt(END.minus(Duration.ofMinutes(60)))));
         assertFalse(OrderService.needsReminder(confirmedAt(END.minus(Duration.ofMinutes(5)))));
         assertFalse(OrderService.needsReminder(confirmedAt(null)));
     }

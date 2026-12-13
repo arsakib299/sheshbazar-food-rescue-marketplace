@@ -291,12 +291,12 @@ public class OrderService {
     }
 
     /** How long before the end of the pickup window a customer with an uncollected order is reminded. */
-    static final java.time.Duration PICKUP_REMINDER = java.time.Duration.ofMinutes(30);
+    static final java.time.Duration PICKUP_REMINDER = java.time.Duration.ofMinutes(60);
 
     /**
-     * Background job: reminds each customer once, about 30 minutes before the pickup window ends, that a confirmed
+     * Background job: reminds each customer once, about an hour before the pickup window ends (time to travel), that a confirmed
      * order is still waiting (in-app and, when they turned it on, on their phone). Orders confirmed inside that last
-     * half hour are skipped: the customer has just ordered and knows. Returns the number of reminders sent.
+     * hour are skipped: the customer has just ordered and knows. Returns the number of reminders sent.
      */
     public int sendPickupReminders() {
         Instant now = clock.instant();

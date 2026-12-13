@@ -97,7 +97,7 @@ site sleeps, so the first visit can take up to a minute to load.
 - **My Shop**: logo and cover photo, opening hours, map preview, profile and password change, notifications. Optional **product photos**.
 - **New-shop checklist** on the dashboard (logo, hours, first product, first deal, phone alerts, shop poster) and a printable **QR poster** for the counter.
 - **Edit products any time** (name, price, unit, description). For a verified shop, changes to the details it was verified with (shop name, type, address, owner name) go to the admin for approval, with an optional note.
-- **Donate unsold food**: offer the remaining stock to a partner organisation of your choice; if it declines or does not answer within 30 minutes, the others are asked automatically and the first to accept receives it. They answer from a signed link in their e-mail (no account) and collect with a 6-digit code, always before the food-safety limit. If nobody accepts or comes, the items go back on sale.
+- **Donate unsold food**: offer the remaining stock to a partner organisation of your choice; if it declines or does not answer within 20 minutes, the others are asked automatically and the first to accept receives it. They answer from a signed link in their e-mail (no account) and collect with a 6-digit code, always before the food-safety limit. If nobody accepts or comes, the items go back on sale.
 - **Weekly report** e-mail with the shop's sales and rescued food.
 
 **Admins** (separate login URL)

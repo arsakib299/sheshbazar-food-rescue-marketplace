@@ -8,12 +8,12 @@ import java.util.stream.Collectors;
 
 /** Unsold items a shop offers to partner organisations, free of charge: first to the seller's choice, then to others. */
 public class Donation {
-    /** How long the partner has to answer before the food goes back on sale. */
-    public static final Duration ANSWER_WITHIN = Duration.ofHours(2);
+    /** How long the partners have to answer. The items cannot be sold meanwhile, so it is short. */
+    public static final Duration ANSWER_WITHIN = Duration.ofMinutes(60);
     /** The seller's first choice is the only one asked for this long (less when there is little time). */
-    public static final Duration FIRST_CHOICE_ALONE = Duration.ofMinutes(30);
-    /** The partner must answer at least this long before collection closes. */
-    private static final Duration ANSWER_MARGIN = Duration.ofMinutes(15);
+    public static final Duration FIRST_CHOICE_ALONE = Duration.ofMinutes(20);
+    /** Whoever accepts always has at least this long to travel to the shop. */
+    private static final Duration ANSWER_MARGIN = Duration.ofMinutes(30);
 
     private long id;
     private long shopId;

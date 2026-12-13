@@ -20,7 +20,7 @@ import java.util.OptionalLong;
 public class DonationServlet extends BaseServlet {
     public static final String ACTION = "donation";
     /** Longer than any donation can stay open, so the page still shows how it ended. */
-    public static final Duration VALID_FOR = Duration.ofDays(7);
+    public static final Duration VALID_FOR = Duration.ofDays(2);
     private static final String VIEW = "donation";
 
     @Override

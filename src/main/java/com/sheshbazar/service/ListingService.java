@@ -100,7 +100,7 @@ public class ListingService {
         if (start != null && end != null) {
             if (!end.isAfter(start)) {
                 v.reject("pickupEnd", "validation.pickupOrder");
-            } else if (!end.isAfter(now.plus(Duration.ofMinutes(15)))) {
+            } else if (!end.isAfter(now.plus(Duration.ofMinutes(30)))) {
                 v.reject("pickupEnd", "validation.pickupPast");
             } else if (latestEnd != null && end.isAfter(latestEnd)) {
                 v.reject("pickupEnd", "validation.pickupAfterExpiry");

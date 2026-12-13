@@ -13,7 +13,7 @@ import java.util.Locale;
  * In dev mode it is also returned so the page can show it.
  */
 public class OtpService {
-    static final Duration VALIDITY = Duration.ofMinutes(5);
+    static final Duration VALIDITY = Duration.ofMinutes(10); // e-mail can be slow; 5 wrong tries still end a code
     private static final int MAX_ATTEMPTS = 5;
 
     /** Where a code was delivered. */
