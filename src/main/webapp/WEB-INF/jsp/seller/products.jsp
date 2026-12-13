@@ -62,12 +62,9 @@
         <c:if test="${openForm}"><span data-focus-section="add-h" hidden></span></c:if>
         <form method="post" action="${ctx}/seller/products" enctype="multipart/form-data" novalidate>
             <t:csrf/>
+            <p class="fw-semibold" data-scan-note hidden></p>
             <t:field name="name" label="products.name" required="true" maxlength="120"/>
             <t:field name="barcode" label="barcode.label" inputmode="numeric" maxlength="18" hint="barcode.hint"/>
-            <div class="mb-3">
-                <label class="form-label" for="f-description"><fmt:message key="products.description"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
-                <textarea class="form-control" id="f-description" name="description" rows="2" maxlength="500"><c:out value="${form.description}"/></textarea>
-            </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label class="form-label" for="f-category"><fmt:message key="products.category"/> <span class="text-danger" aria-hidden="true">*</span></label>
@@ -95,6 +92,23 @@
                 <div class="col-md-4"><t:field name="unit" label="products.unit" required="true" maxlength="40" placeholder="1 piece / 500 g"/></div>
                 <div class="col-6 col-md-4"><t:field name="originalPrice" label="products.originalPrice" type="number" min="1" step="0.01" inputmode="decimal" required="true"/></div>
                 <div class="col-6 col-md-4"><t:field name="floorPrice" label="products.floorPrice" type="number" min="0" step="0.01" inputmode="decimal" required="true" hint="products.floorHint"/></div>
+            </div>
+            <section class="border-top border-bottom pt-3 mb-3" aria-labelledby="stock-h">
+                <h3 class="h5 fw-semibold mb-1" id="stock-h"><fmt:message key="products.stockNow"/></h3>
+                <p class="form-text mt-0"><fmt:message key="products.stockNowText"/></p>
+                <t:field name="quantity" label="products.howMany" type="number" min="1" max="10000" inputmode="numeric" required="true"/>
+                <div data-expiry-for="OTHER">
+                    <t:printedDate typed="${form.expiryAt}"/>
+                    <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="product.expiryHint"/>
+                </div>
+                <div data-expiry-for="COOKED">
+                    <t:cookedTime target="f-exactAt"/>
+                    <t:field name="exactAt" label="product.expiryAt" type="datetime-local" required="true" hint="cooked.exactHint"/>
+                </div>
+            </section>
+            <div class="mb-3">
+                <label class="form-label" for="f-description"><fmt:message key="products.description"/> <span class="text-muted small">(<fmt:message key="common.optional"/>)</span></label>
+                <textarea class="form-control" id="f-description" name="description" rows="2" maxlength="500"><c:out value="${form.description}"/></textarea>
             </div>
             <fieldset class="mb-3">
                 <legend class="form-label mb-1"><fmt:message key="productPhoto.label"/> <span class="text-muted small fw-normal">(<fmt:message key="common.optional"/>)</span></legend>

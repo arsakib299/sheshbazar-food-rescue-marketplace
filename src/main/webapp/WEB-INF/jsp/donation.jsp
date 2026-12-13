@@ -34,7 +34,7 @@
                             <dd class="col-sm-8"><c:out value="${d.shop.address}"/>, <c:out value="${d.shop.area}"/><br>
                                 <a href="${ctx}/map/directions?id=${d.shopId}" target="_blank" rel="noopener noreferrer"><i class="bi bi-map" aria-hidden="true"></i> <fmt:message key="mail.directions"/></a></dd>
                             <c:if test="${not empty d.expiryAt}">
-                                <dt class="col-sm-4"><fmt:message key="donation.expiry"/></dt><dd class="col-sm-8">${sb:dateTime(d.expiryAt)}</dd>
+                                <dt class="col-sm-4"><fmt:message key="donation.expiry"/></dt><dd class="col-sm-8">${sb:fullDateTime(d.expiryAt)}</dd>
                             </c:if>
                             <c:if test="${view == 'ACCEPTED'}">
                                 <dt class="col-sm-4"><fmt:message key="donation.phone"/></dt><dd class="col-sm-8"><a href="tel:<c:out value='${d.sellerMobile}'/>"><c:out value="${d.sellerMobile}"/></a></dd>

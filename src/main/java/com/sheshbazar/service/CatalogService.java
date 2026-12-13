@@ -78,9 +78,16 @@ public class CatalogService {
     /**
      * Adds a product with an optional photo. The form is validated first, then the photo (type by content, size,
      * pixel limits), so nothing is saved unless both are valid; product and photo are stored in one transaction.
+     * The quantity and expiry are required too and become the first batch, "B-1".
      */
     public Product addProduct(long sellerId, Map<String, String> form, byte[] photo) {
-        Product p = validProduct(sellerId, form);
+        FormValidator v = new FormValidator();
+        Product p = validProduct(v, sellerId, form);
+        Instant now = p.getCreatedAt();
+        int quantity = v.required("quantity", form.get("quantity"), 10).isEmpty() ? 0
+                : v.intRange("quantity", form.get("quantity"), 1, 10_000);
+        Instant expiry = expiry(v, p.getFoodType(), form, now);
+        v.throwIfInvalid();
         ImageProcessor.Result image = photo == null ? null : ImageProcessor.process(photo, ImageProcessor.PRODUCT);
         return tx.inTransaction(() -> {
             products.insert(p);
@@ -88,12 +95,14 @@ public class CatalogService {
                 images.save(ProductImage.upload(p.getId(), image.contentType(), image.data(), p.getCreatedAt()));
                 p.setImageVersion(p.getCreatedAt().toEpochMilli());
             }
+            Batch first = new Batch(p.getId(), "B-1", quantity, expiry, now);
+            batches.insert(first);
+            p.addBatch(first);
             return p;
         });
     }
 
-    private Product validProduct(long sellerId, Map<String, String> form) {
-        FormValidator v = new FormValidator();
+    private Product validProduct(FormValidator v, long sellerId, Map<String, String> form) {
         Product p = new Product();
         p.setShopId(shopId(sellerId));
         p.setName(v.required("name", form.get("name"), 120));
@@ -113,9 +122,9 @@ public class CatalogService {
         Money floor = v.money("floorPrice", form.get("floorPrice"), true);
         if (original != null && floor != null && original.isLessThan(floor)) {
             v.reject("floorPrice", "validation.floorAbovePrice");
+        } else if (original != null && floor != null) {
+            p.setPricing(original, floor);
         }
-        v.throwIfInvalid();
-        p.setPricing(original, floor);
         p.setCreatedAt(clock.instant());
         return p;
     }
@@ -224,7 +233,21 @@ public class CatalogService {
         String number = v.required("batchNumber", form.get("batchNumber"), 40);
         int qty = v.intRange("quantity", form.get("quantity"), 1, 10_000);
         Instant now = clock.instant();
-        boolean cooked = product.getFoodType() == FoodType.COOKED;
+        Instant expiry = expiry(v, product.getFoodType(), form, now);
+        if (!number.isEmpty() && batches.existsNumber(product.getId(), number)) {
+            v.reject("batchNumber", "validation.batchNumberTaken");
+        }
+        v.throwIfInvalid();
+        Batch batch = new Batch(product.getId(), number, qty, expiry, now);
+        batches.insert(batch);
+        batch.setProductName(product.getName());
+        batch.setFoodType(product.getFoodType());
+        return batch;
+    }
+
+    /** The expiry of new stock: worked out for cooked items, otherwise as printed on the pack. */
+    private static Instant expiry(FormValidator v, FoodType type, Map<String, String> form, Instant now) {
+        boolean cooked = type == FoodType.COOKED;
         boolean workedOut = cooked && usesCookingTime(form);
         Instant expiry = workedOut ? cookedExpiry(v, form, now) : v.dateTime("expiryAt", form.get("expiryAt"));
         if (cooked && !workedOut && expiry != null && expiry.isAfter(now.plus(CookedStorage.LONGEST))) {
@@ -236,15 +259,7 @@ public class CatalogService {
         if (expiry != null && expiry.isAfter(now.plus(Duration.ofDays(730)))) {
             v.reject("expiryAt", "validation.range");
         }
-        if (!number.isEmpty() && batches.existsNumber(product.getId(), number)) {
-            v.reject("batchNumber", "validation.batchNumberTaken");
-        }
-        v.throwIfInvalid();
-        Batch batch = new Batch(product.getId(), number, qty, expiry, now);
-        batches.insert(batch);
-        batch.setProductName(product.getName());
-        batch.setFoodType(product.getFoodType());
-        return batch;
+        return expiry;
     }
 
     /** Removes a batch from sale (State: -> REMOVED) and hides its listing. */

@@ -17,7 +17,7 @@
             <p class="text-muted mb-0">
                 <c:choose>
                     <c:when test="${l.rescueBox}"><fmt:message key="deal.box"/></c:when>
-                    <c:otherwise><fmt:message key="product.batch"/> <c:out value="${l.batch.batchNumber}"/> · <fmt:message key="product.expires"/> ${sb:dateTime(l.batch.expiryAt)}</c:otherwise>
+                    <c:otherwise><fmt:message key="product.batch"/> <c:out value="${l.batch.batchNumber}"/> · <fmt:message key="product.expires"/> ${sb:fullDateTime(l.batch.expiryAt)}</c:otherwise>
                 </c:choose>
             </p>
             </div>

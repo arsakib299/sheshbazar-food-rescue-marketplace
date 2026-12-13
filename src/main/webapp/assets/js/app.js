@@ -105,7 +105,7 @@
             hidden.type = 'hidden'; hidden.name = btn.name; hidden.value = btn.value;
             form.appendChild(hidden);
           }
-          setTimeout(function () { btn.disabled = true; btn.classList.add('is-loading'); }, 0);
+          setTimeout(function () { if (e.defaultPrevented) { return; } btn.disabled = true; btn.classList.add('is-loading'); }, 0); // another check may have stopped it
         }
       }
       var target = form.getAttribute('data-skeleton-target');
@@ -334,6 +334,7 @@
     var nonFood = ['PERSONAL_CARE', 'HOUSEHOLD'];
     function diets() {
       form.querySelectorAll('[data-food-only]').forEach(function (el) { el.hidden = type.value === 'NON_FOOD'; });
+      form.querySelectorAll('[data-expiry-for]').forEach(function (el) { el.hidden = (el.dataset.expiryFor === 'COOKED') !== (type.value === 'COOKED'); });
     }
     cat.addEventListener('change', function () {
       if (nonFood.indexOf(cat.value) >= 0) { type.value = 'NON_FOOD'; } else if (type.value === 'NON_FOOD') { type.value = ''; }
@@ -342,6 +343,25 @@
     type.addEventListener('change', diets);
     diets();
   });
+
+  /* ---------- Time left and clock time in words, for the expiry fields ---------- */
+  var lang = document.documentElement.lang === 'bn' ? 'bn-BD' : 'en-GB';
+  function count(n, unit) { return n.toLocaleString(lang, { style: 'unit', unit: unit, unitDisplay: 'long' }); }
+  /** "12 days 4 hours", or below a day "4 hours 10 minutes". */
+  function timeLeft(ms) {
+    var min = Math.max(0, Math.floor(ms / 60000));
+    var big = min >= 1440 ? [Math.floor(min / 1440), 'day', Math.floor(min % 1440 / 60), 'hour'] : [Math.floor(min / 60), 'hour', min % 60, 'minute'];
+    return [big[0] && count(big[0], big[1]), (big[2] || !big[0]) && count(big[2], big[3])].filter(Boolean).join(' ');
+  }
+  /** "9:45 PM", or in Bangla with the part of the day: "রাত ৯:৪৫". */
+  function clock(ms) {
+    var d = new Date(ms + 6 * 3600000);
+    var h = d.getUTCHours();
+    var m = d.getUTCMinutes();
+    var text = (h % 12 || 12).toLocaleString(lang) + ':' + m.toLocaleString(lang, { minimumIntegerDigits: 2 });
+    if (lang === 'en-GB') { return text + (h < 12 ? ' AM' : ' PM'); }
+    return (h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত') + ' ' + text;
+  }
 
   /* ---------- Expiry date as printed on the pack ("25/12/26", "25DEC26", "12/2026"): no counting, no calendar ---------- */
   document.querySelectorAll('[data-printed-date]').forEach(function (box) {
@@ -386,7 +406,16 @@
       }
       return null;
     }
-    function show(text, good) { out.textContent = text; out.className = 'mb-1 mt-1 fw-semibold ' + (good ? 'text-brand' : 'text-danger'); }
+    function show(text, good, below) {
+      out.textContent = text;
+      out.className = 'mb-1 mt-1 fw-semibold ' + (good ? 'text-brand' : 'text-danger');
+      if (below) {
+        var line = document.createElement('span');
+        line.className = 'd-block small fw-normal text-muted';
+        line.textContent = below;
+        out.appendChild(line);
+      }
+    }
     function update(finished) {
       target.value = ''; // never keep an earlier date while the new one is unclear
       var text = input.value.trim();
@@ -400,19 +429,20 @@
       if (days < 0) { show(t.tPast, false); return; }
       if (days > 729) { show(t.tFar, false); return; }
       target.value = p.y + '-' + two(p.m) + '-' + two(day) + 'T23:59';
-      var lang = document.documentElement.lang === 'bn' ? 'bn-BD' : 'en-GB';
+      var end = when.getTime() + (23 * 60 + 59 - 360) * 60000; // 11:59 PM in Bangladesh
       var name = when.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-      show(name + ' · ' + (days ? t.tLeft.replace('#', days.toLocaleString(lang)) : t.tToday) + (p.d ? '' : ' · ' + t.tMonth), true);
+      show(t.tLeft.replace('#', timeLeft(end - appNow())), true, name + ', ' + clock(end) + (p.d ? '' : ' · ' + t.tMonth));
     }
     var keep = field.querySelector('.is-invalid') && target.value;
     if (keep) { return; } // the exact time was used and needs a correction: leave that field on screen
     box.hidden = false;
     field.hidden = true;
     target.value = '';
+    if (t.typed) { input.value = t.typed.slice(0, 10).split('-').reverse().join('/'); update(true); }
     input.addEventListener('input', function () { update(false); });
     input.addEventListener('blur', function () { update(true); });
     input.form.addEventListener('submit', function (e) {
-      if (field.hidden && !target.value) { e.preventDefault(); update(true); if (!out.textContent) { show(t.tUnclear, false); } input.focus(); }
+      if (field.hidden && !target.value && !box.closest('[data-expiry-for][hidden]')) { e.preventDefault(); update(true); if (!out.textContent) { show(input.value.trim() ? t.tUnclear : t.tEmpty, false); } input.focus(); }
     });
     if (window.location.hash === '#add-batch') { // arrived from the barcode scanner
       var first = input.form.querySelector('[name="batchNumber"]');
@@ -445,21 +475,8 @@
       if (cooked > now) { show(t.tFuture, false); return; }
       var until = cooked + HOURS[kept.value] * 3600000 + adjust.querySelector('select').value * 60000;
       if (until <= now + 3600000) { show(t.tLate, false); return; }
-      var lang = document.documentElement.lang === 'bn' ? 'bn-BD' : 'en-GB';
       var day = new Date(until).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' });
-      var min = Math.floor((until - now) / 60000);
-      var left = num(Math.floor(min / 60)) + ' ' + t.tHour + (min < 1440 && min % 60 ? ' ' + num(min % 60) + ' ' + t.tMin : '');
-      show(t.tUntil.replace('#', day + ', ' + clock(until)) + ' · ' + t.tLeft.replace('#', left), true);
-      function num(n) { return n.toLocaleString(lang); }
-      /** "9:45 PM", or in Bangla with the part of the day: "রাত ৯:৪৫". */
-      function clock(ms) {
-        var d = new Date(ms + 6 * 3600000);
-        var h = d.getUTCHours();
-        var m = d.getUTCMinutes();
-        var text = num(h % 12 || 12) + ':' + (m < 10 ? num(0) : '') + num(m);
-        if (lang === 'en-GB') { return text + (h < 12 ? ' AM' : ' PM'); }
-        return (h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত') + ' ' + text;
-      }
+      show(t.tUntil.replace('#', day + ', ' + clock(until)) + ' · ' + t.tLeft.replace('#', timeLeft(until - now)), true);
     }
     box.addEventListener('input', update);
     box.addEventListener('change', update);
@@ -507,7 +524,10 @@
         fill(form, 'unit', p.unit);
         fill(form, 'category', p.category);
         fill(form, 'foodType', p.foodType);
-        say(p.source === 'OPEN_FACTS' ? t.tFacts : p.source === 'SHOPS' ? t.tFilled : t.tNone);
+        var note = form.querySelector('[data-scan-note]'); // the box above is off screen once the form is in view
+        note.textContent = p.source === 'OPEN_FACTS' ? t.tFacts : p.source === 'SHOPS' ? t.tFilled : t.tNone;
+        note.hidden = false;
+        say(note.textContent);
         var next = form.querySelector(p.name ? '[name="originalPrice"]' : '[name="name"]');
         next.scrollIntoView({ block: 'center' });
         next.focus({ preventScroll: true });

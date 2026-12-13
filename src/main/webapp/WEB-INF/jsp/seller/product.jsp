@@ -42,10 +42,10 @@
                                             <span class="sb-badge tone-${state.tone}"><fmt:message key="expiry.${state}"/></span>
                                             <c:if test="${b.status != 'ACTIVE'}"><t:status value="${b.status}" prefix="status.batch"/></c:if>
                                             <div class="small text-muted"><fmt:message key="product.qtyOf"><fmt:param value="${b.quantity}"/><fmt:param value="${b.initialQuantity}"/></fmt:message>
-                                                · <fmt:message key="product.expires"/> ${sb:dateTime(b.expiryAt)}</div>
+                                                · <fmt:message key="product.expires"/> ${sb:fullDateTime(b.expiryAt)}</div>
                                         </div>
                                         <div class="d-flex align-items-start gap-2">
-                                            <c:if test="${b.status == 'ACTIVE' or b.status == 'PAUSED'}"><t:countdown end="${b.expiryAt}"/></c:if>
+                                            <c:if test="${b.status == 'ACTIVE' or b.status == 'PAUSED'}"><t:countdown end="${b.expiryAt}" noDate="true"/></c:if>
                                         </div>
                                     </div>
                                     <c:choose>

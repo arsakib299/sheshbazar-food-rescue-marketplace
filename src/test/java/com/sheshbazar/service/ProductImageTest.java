@@ -47,6 +47,7 @@ class ProductImageTest {
 
     private final Map<Long, Product> products = new HashMap<>();
     private final Map<Long, ProductImage> images = new HashMap<>();
+    private final List<com.sheshbazar.model.Batch> stock = new ArrayList<>();
     private CatalogService service;
 
     @SuppressWarnings("unchecked")
@@ -92,6 +93,10 @@ class ProductImageTest {
         });
         BatchRepository batches = fake(BatchRepository.class, (p, m, a) -> switch (m.getName()) {
             case "findByShop" -> List.of();
+            case "insert" -> {
+                stock.add((com.sheshbazar.model.Batch) a[0]);
+                yield m.getReturnType() == long.class ? (Object) 1L : null;
+            }
             default -> throw new UnsupportedOperationException(m.getName());
         });
         Shop shop = new Shop();
@@ -146,6 +151,8 @@ class ProductImageTest {
         f.put("unit", "1 piece");
         f.put("originalPrice", "40");
         f.put("floorPrice", "15");
+        f.put("quantity", "12");
+        f.put("expiryAt", "2026-11-25T23:59");
         return f;
     }
 
@@ -165,6 +172,38 @@ class ProductImageTest {
         assertEquals(1200, img.getWidth());
         assertEquals(800, img.getHeight());
         assertNull(stored.credit(), "a seller's own upload has no attribution");
+    }
+
+    @Test
+    void stockGivenWithTheProductIsSavedAsItsFirstBatch() {
+        Product p = service.addProduct(SELLER, form(), null);
+        assertEquals(1, p.getBatches().size());
+        assertEquals(p.getId(), stock.get(0).getProductId());
+        assertEquals(Instant.parse("2026-11-25T17:59:00Z"), stock.get(0).getExpiryAt());
+    }
+
+    @Test
+    void productWithoutQuantityOrValidExpiryIsRefused() {
+        int before = products.size();
+        Map<String, String> f = form();
+        f.put("expiryAt", "");
+        assertTrue(stockErrors(f).containsKey("expiryAt"));
+        f.put("expiryAt", "2026-11-20T23:59");
+        assertTrue(stockErrors(f).containsKey("expiryAt"));
+        f.put("expiryAt", "2026-11-25T23:59");
+        f.put("quantity", "");
+        assertTrue(stockErrors(f).containsKey("quantity"));
+        f.put("category", "MEALS");
+        f.put("foodType", "COOKED");
+        f.put("quantity", "5");
+        f.put("cookedAt", "2026-11-21T11:00");
+        assertTrue(stockErrors(f).containsKey("keptAs"));
+        assertEquals(before, products.size());
+        assertTrue(stock.isEmpty());
+    }
+
+    private Map<String, String> stockErrors(Map<String, String> f) {
+        return assertThrows(ValidationException.class, () -> service.addProduct(SELLER, f, null)).getFieldErrors();
     }
 
     @Test

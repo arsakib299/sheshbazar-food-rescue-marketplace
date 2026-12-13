@@ -74,7 +74,7 @@
                 <dd><c:out value="${l.shop.address}"/> <span class="text-muted">(<c:out value="${l.shop.zoneName}"/>)</span></dd>
                 <c:if test="${not l.rescueBox}">
                     <dt><i class="bi bi-calendar-check" aria-hidden="true"></i> <fmt:message key="listingPage.bestBefore"/></dt>
-                    <dd>${sb:dateTime(l.batch.expiryAt)} · <fmt:message key="foodType.${l.foodType}"/></dd>
+                    <dd>${sb:fullDateTime(l.batch.expiryAt)} · <fmt:message key="foodType.${l.foodType}"/></dd>
                 </c:if>
                 <dt><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> <fmt:message key="listingPage.cancellation"/></dt>
                 <dd class="mb-0"><fmt:message key="listingPage.cancellationText"/></dd>

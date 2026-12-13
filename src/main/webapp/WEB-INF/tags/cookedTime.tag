@@ -1,5 +1,6 @@
 <%@ tag description="Cooked items: cooking time and storage give the expiry (worked out again on the server, so it also works without JS)" pageEncoding="UTF-8" %>
 <%@ attribute name="noErrors" required="false" type="java.lang.Boolean" %>
+<%@ attribute name="target" required="false" description="id of the exact-time field" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -7,7 +8,7 @@
 <c:set var="adjust" value="${noErrors ? '' : requestScope.form.keptAdjust}"/>
 <c:set var="adjustErr" value="${noErrors ? null : requestScope.errors.keptAdjust}"/>
 <c:set var="keptErr" value="${noErrors ? null : requestScope.errors.keptAs}"/>
-<div data-cooked="f-expiryAt" data-t-until="<fmt:message key='cooked.until'/>" data-t-left="<fmt:message key='cooked.left'/>" data-t-hour="<fmt:message key='cooked.hour'/>" data-t-min="<fmt:message key='cooked.min'/>"
+<div data-cooked="${empty target ? 'f-expiryAt' : target}" data-t-until="<fmt:message key='cooked.until'/>" data-t-left="<fmt:message key='cooked.left'/>"
      data-t-late="<fmt:message key='cooked.late'/>" data-t-future="<fmt:message key='cooked.future'/>">
     <t:field name="cookedAt" label="cooked.when" type="datetime-local" required="true" noErrors="${noErrors}"
              value="${not empty requestScope.form.cookedAt and not noErrors ? requestScope.form.cookedAt : requestScope.cookedNow}"/>
