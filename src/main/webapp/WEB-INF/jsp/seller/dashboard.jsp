@@ -99,7 +99,7 @@
             <h3 class="h5 mt-4"><fmt:message key="sellerDash.holdsEnding"/></h3>
             <c:forEach items="${dash.holdsEnding}" var="o">
                 <div class="action-row">
-                    <div><strong><fmt:message key="order.number"><fmt:param value="${o.id}"/></fmt:message></strong>
+                    <div><strong><fmt:message key="order.number"><fmt:param value="${o.id.toString()}"/></fmt:message></strong>
                         <span class="small text-muted"> · <c:out value="${o.customerName}"/> · ${o.itemCount} <fmt:message key="common.qty"/></span></div>
                     <t:countdown end="${o.holdExpiresAt}"/>
                 </div>

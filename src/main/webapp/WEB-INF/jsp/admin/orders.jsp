@@ -35,7 +35,7 @@
                                 <td>
                                     <c:if test="${o.status == 'HELD' or o.status == 'CONFIRMED'}">
                                         <form method="post" action="${ctx}/admin/orders" class="d-flex gap-1 align-items-center"
-                                              data-confirm="<fmt:message key='adminOrders.cancelConfirm'><fmt:param value='${o.id}'/></fmt:message>">
+                                              data-confirm="<fmt:message key='adminOrders.cancelConfirm'><fmt:param value='${o.id.toString()}'/></fmt:message>">
                                             <t:csrf/>
                                             <input type="hidden" name="orderId" value="${o.id}">
                                             <label class="visually-hidden" for="f-reason-${o.id}"><fmt:message key="adminOrders.reason"/></label>

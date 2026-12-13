@@ -21,7 +21,7 @@
         <c:forEach items="${issues}" var="i">
             <section class="sb-card sb-card-body ${i.status == 'OPEN' ? 'next-panel' : ''}" aria-labelledby="is-${i.id}">
                 <div class="d-flex justify-content-between gap-2 flex-wrap mb-2">
-                    <h2 class="h5 mb-0" id="is-${i.id}"><fmt:message key="order.number"><fmt:param value="${i.orderId}"/></fmt:message> <span class="fw-normal text-muted">· <c:out value="${i.customerName}"/></span></h2>
+                    <h2 class="h5 mb-0" id="is-${i.id}"><fmt:message key="order.number"><fmt:param value="${i.orderId.toString()}"/></fmt:message> <span class="fw-normal text-muted">· <c:out value="${i.customerName}"/></span></h2>
                     <t:status value="${i.status}" prefix="status.issue"/>
                 </div>
                 <t:issueBody issue="${i}"/>

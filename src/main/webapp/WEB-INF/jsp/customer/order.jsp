@@ -4,11 +4,11 @@
     <nav aria-label="breadcrumb" class="mt-2">
         <ol class="breadcrumb small mb-0">
             <li class="breadcrumb-item"><a href="${ctx}/customer/orders"><fmt:message key="nav.orders"/></a></li>
-            <li class="breadcrumb-item active" aria-current="page"><fmt:message key="order.number"><fmt:param value="${o.id}"/></fmt:message></li>
+            <li class="breadcrumb-item active" aria-current="page"><fmt:message key="order.number"><fmt:param value="${o.id.toString()}"/></fmt:message></li>
         </ol>
     </nav>
     <div class="page-head">
-        <h1><fmt:message key="order.number"><fmt:param value="${o.id}"/></fmt:message></h1>
+        <h1><fmt:message key="order.number"><fmt:param value="${o.id.toString()}"/></fmt:message></h1>
         <t:status value="${o.status}" prefix="status.order"/>
     </div>
 

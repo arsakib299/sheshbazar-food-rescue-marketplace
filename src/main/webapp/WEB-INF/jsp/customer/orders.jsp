@@ -12,7 +12,7 @@
                         <div class="d-flex justify-content-between gap-2 flex-wrap">
                             <div class="min-w-0">
                                 <strong><c:out value="${o.shopName}"/></strong>
-                                <div class="small text-muted"><fmt:message key="order.number"><fmt:param value="${o.id}"/></fmt:message> · ${sb:dateTime(o.createdAt)}</div>
+                                <div class="small text-muted"><fmt:message key="order.number"><fmt:param value="${o.id.toString()}"/></fmt:message> · ${sb:dateTime(o.createdAt)}</div>
                                 <div class="small"><c:forEach items="${o.items}" var="i" varStatus="st">${i.quantity} × <c:out value="${i.title}"/><c:if test="${not st.last}">, </c:if></c:forEach></div>
                                 <c:set var="anyPhoto" value="${false}"/>
                                 <c:forEach items="${o.items}" var="i"><c:if test="${i.hasImage}"><c:set var="anyPhoto" value="${true}"/></c:if></c:forEach>
