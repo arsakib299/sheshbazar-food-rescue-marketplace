@@ -121,7 +121,7 @@ public class BarcodeService {
             unit = unit.replaceAll("\\s*[e\u212e]$", ""); // the "estimated" sign printed after the weight
         }
         return new Found(Source.OPEN_FACTS, 0, cut(name.trim(), 120), unit == null || unit.isBlank() ? null : cut(unit.trim(), 40),
-                food ? category(json) : ProductCategory.PERSONAL_CARE, food ? FoodType.PACKAGED : FoodType.NON_FOOD);
+                food ? category(json) : ProductCategory.OTHER, food ? FoodType.PACKAGED : FoodType.NON_FOOD);
     }
 
     private static ProductCategory category(String json) {

@@ -109,9 +109,9 @@ public class CatalogService {
         p.setDescription(v.optional("description", form.get("description"), 500));
         p.setDietaryTags(v.dietaryTags("diet", form.get("dietaryTags")));
         p.setCategory(v.enumValue("category", ProductCategory.class, form.get("category")));
-        p.setFoodType(v.enumValue("foodType", FoodType.class, form.get("foodType")));
+        p.setFoodType(v.enumValue("foodType", FoodType.class, ProductCategory.itemType(p.getCategory(), form.get("foodType"))));
         if (p.getCategory() != null && p.getFoodType() != null && !p.getCategory().fits(p.getFoodType())) {
-            v.reject("foodType", "validation.typeMismatch");
+            v.reject("foodType", "validation.choice");
         }
         if (p.getFoodType() == FoodType.NON_FOOD) {
             p.setDietaryTags(com.sheshbazar.model.DietaryTags.NONE); // diets and allergens are about food
@@ -205,6 +205,22 @@ public class CatalogService {
         return !"EXACT".equals(kept) && (kept != null && !kept.isBlank() || form.get("cookedAt") != null);
     }
 
+    /** The shop typed for how many more hours the item stays good. */
+    static boolean usesOwnHours(Map<String, String> form) {
+        return "EXACT".equals(form.get("keptAs")) && form.get("keptHours") != null;
+    }
+
+    /** That many hours from now; null (with a message on the form) when the number is missing or out of range. */
+    static Instant ownHours(FormValidator v, Map<String, String> form, Instant now) {
+        String typed = form.get("keptHours").trim();
+        if (!typed.matches("\\d{1,3}") || Integer.parseInt(typed) < CookedStorage.FEWEST_HOURS
+                || Integer.parseInt(typed) > CookedStorage.LONGEST.toHours()) {
+            v.reject("keptHours", "cooked.hoursRange");
+            return null;
+        }
+        return now.plus(Duration.ofHours(Integer.parseInt(typed)));
+    }
+
     /** Cooking time plus the safe time for that storage, and the shop's own small change; null (with a message on the form) when it cannot be sold. */
     static Instant cookedExpiry(FormValidator v, Map<String, String> form, Instant now) {
         CookedStorage kept = v.enumValue("keptAs", CookedStorage.class, form.get("keptAs"));
@@ -248,6 +264,9 @@ public class CatalogService {
     /** The expiry of new stock: worked out for cooked items, otherwise as printed on the pack. */
     private static Instant expiry(FormValidator v, FoodType type, Map<String, String> form, Instant now) {
         boolean cooked = type == FoodType.COOKED;
+        if (cooked && usesOwnHours(form)) {
+            return ownHours(v, form, now);
+        }
         boolean workedOut = cooked && usesCookingTime(form);
         Instant expiry = workedOut ? cookedExpiry(v, form, now) : v.dateTime("expiryAt", form.get("expiryAt"));
         if (cooked && !workedOut && expiry != null && expiry.isAfter(now.plus(CookedStorage.LONGEST))) {

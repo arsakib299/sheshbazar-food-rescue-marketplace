@@ -71,4 +71,18 @@ class CookedExpiryTest {
         assertFalse(CatalogService.usesCookingTime(Map.of("expiryAt", "2026-12-14T13:00")));
         assertTrue(CatalogService.usesCookingTime(Map.of("cookedAt", "2026-12-13T13:00", "keptAs", "")));
     }
+
+    @Test
+    void shopCanTypeTheHoursItself() {
+        FormValidator v = new FormValidator();
+        assertEquals(NOW.plus(Duration.ofHours(10)), CatalogService.ownHours(v, Map.of("keptAs", "EXACT", "keptHours", "10"), NOW));
+        assertEquals(NOW.plus(Duration.ofHours(72)), CatalogService.ownHours(v, Map.of("keptAs", "EXACT", "keptHours", " 72 "), NOW));
+        v.throwIfInvalid();
+        for (String bad : new String[]{"", "1", "73", "-5", "2.5", "x"}) {
+            FormValidator w = new FormValidator();
+            CatalogService.ownHours(w, Map.of("keptAs", "EXACT", "keptHours", bad), NOW);
+            assertEquals("cooked.hoursRange", assertThrows(ValidationException.class, w::throwIfInvalid).getFieldErrors().get("keptHours"), bad);
+        }
+        assertFalse(CatalogService.usesOwnHours(Map.of("keptAs", "ROOM", "keptHours", "")));
+    }
 }

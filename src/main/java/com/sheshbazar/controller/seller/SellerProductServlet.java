@@ -57,7 +57,7 @@ public class SellerProductServlet extends BaseServlet {
         }
         req.setAttribute("cookedNow", TimeUtil.toLocalInput(app().clock().instant()));
         req.setAttribute("categories", ProductCategory.values());
-        req.setAttribute("foodTypes", FoodType.values());
+        req.setAttribute("foodTypes", FoodType.CHOICES);
         render(req, resp, VIEW);
     }
 
@@ -71,7 +71,7 @@ public class SellerProductServlet extends BaseServlet {
             switch (action == null ? "" : action) {
                 case "addBatch" -> {
                     Batch b = app().catalogService().addBatch(sellerId, productId,
-                            form(req, "batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust"));
+                            form(req, "batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust", "keptHours"));
                     flash(req, "success", "flash.batchAdded", b.getBatchNumber());
                 }
                 case "publish" -> {
@@ -117,7 +117,7 @@ public class SellerProductServlet extends BaseServlet {
             redirect(req, resp, back);
         } catch (ValidationException e) {
             req.setAttribute("errors", e.getFieldErrors());
-            req.setAttribute("form", form(req, "batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust", "pickupStart", "pickupEnd"));
+            req.setAttribute("form", form(req, "batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust", "keptHours", "pickupStart", "pickupEnd"));
             req.setAttribute("failedAction", action);
             req.setAttribute("typedBarcode", req.getParameter("barcode"));
             req.setAttribute("dietCsv", dietParam(req));

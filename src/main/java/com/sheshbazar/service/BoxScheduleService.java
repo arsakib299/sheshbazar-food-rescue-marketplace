@@ -2,6 +2,7 @@ package com.sheshbazar.service;
 
 import com.sheshbazar.exception.NotFoundException;
 import com.sheshbazar.model.Money;
+import com.sheshbazar.model.ProductCategory;
 import com.sheshbazar.repository.BoxScheduleRepository;
 import com.sheshbazar.repository.BoxScheduleRepository.Schedule;
 import com.sheshbazar.util.TimeUtil;
@@ -49,7 +50,8 @@ public class BoxScheduleService {
         ZonedDateTime start = TimeUtil.parseLocalInput(form.get("pickupStart")).orElseThrow().atZone(TimeUtil.DHAKA);
         ZonedDateTime end = TimeUtil.parseLocalInput(form.get("pickupEnd")).orElseThrow().atZone(TimeUtil.DHAKA);
         String description = form.get("description") == null || form.get("description").isBlank() ? null : form.get("description").trim();
-        schedules.insert(new Schedule(0, shopId, form.get("title").trim(), description, form.get("category"), form.get("foodType"),
+        schedules.insert(new Schedule(0, shopId, form.get("title").trim(), description, form.get("category"),
+                ProductCategory.itemType(ProductCategory.valueOf(form.get("category")), form.get("foodType")),
                 Money.of(form.get("boxPrice").trim()), Money.of(form.get("minValue").trim()), Integer.parseInt(form.get("count").trim()),
                 start.toLocalTime().withSecond(0).withNano(0), end.toLocalTime().withSecond(0).withNano(0), true,
                 start.toLocalDate(), com.sheshbazar.model.DietaryTags.fromParams(

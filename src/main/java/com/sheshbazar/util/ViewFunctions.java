@@ -145,27 +145,34 @@ public final class ViewFunctions {
         return now != null && end != null && Duration.between(now, end).compareTo(Duration.ofDays(10)) > 0;
     }
 
-    /**
-     * How long an item stays good, as customers read it: "30 December 2026 (17 days 4 hours left)" when that is more
-     * than 10 days away, otherwise "2 days 4 hours left" or "5 hours 49 minutes left".
-     */
-    public static String expiry(Instant now, Instant end, String lang) {
+    /** How long an item stays good, as customers read it: "17 days 4 hours left" or "5 hours 49 minutes left"; app.js keeps it running. */
+    public static String left(Instant now, Instant end, String lang) {
         if (now == null || end == null || !end.isAfter(now)) {
             return "";
         }
-        boolean bn = "bn".equals(lang);
         Duration left = Duration.between(now, end);
         long days = left.toDays();
         String big = days > 0 ? count(days, "day", "দিন", lang) : left.toHours() > 0 ? count(left.toHours(), "hour", "ঘণ্টা", lang) : "";
         long rest = days > 0 ? left.toHoursPart() : left.toMinutesPart();
         String small = rest == 0 && !big.isEmpty() ? "" : days > 0 ? count(rest, "hour", "ঘণ্টা", lang) : count(rest, "minute", "মিনিট", lang);
         String text = (big + " " + small).trim();
-        text = bn ? "আর " + text : text + " left";
-        if (!far(now, end)) {
+        return "bn".equals(lang) ? "আর " + text : text + " left";
+    }
+
+    /** The same text with Bangla digits on Bangla pages. */
+    public static String digits(String text, String lang) {
+        if (text == null || !"bn".equals(lang)) {
             return text;
         }
+        StringBuilder out = new StringBuilder(text.length());
+        text.chars().forEach(c -> out.append((char) (c >= '0' && c <= '9' ? c - '0' + '০' : c)));
+        return out.toString();
+    }
+
+    /** "30 December 2026", shown next to the time left when that is more than 10 days. */
+    public static String day(Instant end, String lang) {
         java.time.LocalDate day = end.atZone(TimeUtil.DHAKA).toLocalDate();
-        return (bn ? bangla(day.getDayOfMonth()) : String.valueOf(day.getDayOfMonth())) + " "
-                + month(java.time.YearMonth.from(day), lang) + " (" + text + ")";
+        return ("bn".equals(lang) ? bangla(day.getDayOfMonth()) : String.valueOf(day.getDayOfMonth())) + " "
+                + month(java.time.YearMonth.from(day), lang);
     }
 }

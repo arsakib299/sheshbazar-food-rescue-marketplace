@@ -102,7 +102,7 @@ CREATE TABLE products (
     name            VARCHAR(120) NOT NULL,
     description     VARCHAR(500) NULL,
     dietary_tags    VARCHAR(300) NULL,
-    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES','PERSONAL_CARE','HOUSEHOLD') NOT NULL,
+    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES','OTHER') NOT NULL,
     food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE','NON_FOOD') NOT NULL,
     unit            VARCHAR(40) NOT NULL,
     original_price  DECIMAL(10,2) NOT NULL,
@@ -157,7 +157,7 @@ CREATE TABLE listings (
     title           VARCHAR(120) NOT NULL,
     description     VARCHAR(500) NULL,
     dietary_tags    VARCHAR(300) NULL,
-    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES','PERSONAL_CARE','HOUSEHOLD') NOT NULL,
+    category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES','OTHER') NOT NULL,
     food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE','NON_FOOD') NOT NULL,
     -- For RESCUE_BOX: original_price = declared minimum value, floor_price = fixed box price.
     original_price  DECIMAL(10,2) NOT NULL,

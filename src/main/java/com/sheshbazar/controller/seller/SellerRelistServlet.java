@@ -21,7 +21,7 @@ import java.util.Map;
 @WebServlet("/seller/relist")
 public class SellerRelistServlet extends BaseServlet {
     private static final String VIEW = "seller/relist";
-    private static final String[] FIELDS = {"batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust", "pickupStart", "pickupEnd"};
+    private static final String[] FIELDS = {"batchNumber", "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust", "keptHours", "pickupStart", "pickupEnd"};
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

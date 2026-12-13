@@ -28,7 +28,7 @@ import java.util.Map;
 public class SellerProductsServlet extends BaseServlet {
     private static final String VIEW = "seller/products";
     private static final String[] FIELDS = {"name", "description", "category", "foodType", "unit", "originalPrice", "floorPrice", "barcode",
-            "quantity", "expiryAt", "exactAt", "cookedAt", "keptAs", "keptAdjust"};
+            "quantity", "expiryAt", "cookedAt", "keptAs", "keptAdjust", "keptHours"};
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -38,7 +38,7 @@ public class SellerProductsServlet extends BaseServlet {
     private void show(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("products", app().catalogService().productsWithBatches(currentUser(req).getId()));
         req.setAttribute("categories", ProductCategory.values());
-        req.setAttribute("foodTypes", FoodType.values());
+        req.setAttribute("foodTypes", FoodType.CHOICES);
         req.setAttribute("cookedNow", TimeUtil.toLocalInput(app().clock().instant()));
         req.setAttribute("buffer", app().settingsService().stopSellingBuffer());
         req.setAttribute("maxImageMb", ImageProcessor.MAX_UPLOAD_BYTES / (1024 * 1024));
@@ -50,22 +50,12 @@ public class SellerProductsServlet extends BaseServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Map<String, String> values = form(req, FIELDS);
         values.put("dietaryTags", dietParam(req));
-        // Cooked items have their own "set the time myself" field, because both kinds of expiry are on this form.
-        boolean cooked = FoodType.COOKED.name().equals(values.get("foodType"));
-        Map<String, String> product = new HashMap<>(values);
-        if (cooked) {
-            product.put("expiryAt", values.get("exactAt"));
-        }
         try {
-            Product p = app().catalogService().addProduct(currentUser(req).getId(), product, uploadedPhoto(req, false));
+            Product p = app().catalogService().addProduct(currentUser(req).getId(), values, uploadedPhoto(req, false));
             flash(req, "success", "flash.productAdded", p.getName());
             redirect(req, resp, "/seller/product?id=" + p.getId());
         } catch (ValidationException e) {
-            Map<String, String> errors = new HashMap<>(e.getFieldErrors());
-            if (cooked && errors.containsKey("expiryAt")) {
-                errors.put("exactAt", errors.remove("expiryAt"));
-            }
-            invalid(req, resp, values, errors, Flash.of("danger", "error.validation"));
+            invalid(req, resp, values, e.getFieldErrors(), Flash.of("danger", "error.validation"));
         } catch (BusinessException e) {
             if (!e.getMessageKey().startsWith("error.image.")) {
                 throw e;

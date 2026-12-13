@@ -66,22 +66,23 @@
             <t:field name="name" label="products.name" required="true" maxlength="120"/>
             <t:field name="barcode" label="barcode.label" inputmode="numeric" maxlength="18" hint="barcode.hint"/>
             <div class="row">
-                <div class="col-md-6 mb-3">
+                <div class="col-md mb-3">
                     <label class="form-label" for="f-category"><fmt:message key="products.category"/> <span class="text-danger" aria-hidden="true">*</span></label>
-                    <select class="form-select ${not empty errors.category ? 'is-invalid' : ''}" id="f-category" name="category" required>
+                    <select class="form-select ${not empty errors.category ? 'is-invalid' : ''}" id="f-category" name="category" required aria-describedby="h-category">
                         <option value=""><fmt:message key="common.choose"/></option>
                         <c:forEach items="${categories}" var="cat">
                             <option value="${cat}" ${form.category == cat.name() ? 'selected' : ''}><fmt:message key="category.${cat}"/></option>
                         </c:forEach>
                     </select>
+                    <div class="form-text" id="h-category"><fmt:message key="products.notAllowed"/></div>
                     <t:fieldError name="category"/>
                 </div>
-                <div class="col-md-6 mb-3">
+                <div class="col-md mb-3">
                     <label class="form-label" for="f-foodType"><fmt:message key="products.foodType"/> <span class="text-danger" aria-hidden="true">*</span></label>
                     <select class="form-select ${not empty errors.foodType ? 'is-invalid' : ''}" id="f-foodType" name="foodType" required aria-describedby="h-foodType">
                         <option value=""><fmt:message key="common.choose"/></option>
                         <c:forEach items="${foodTypes}" var="ft">
-                            <option value="${ft}" ${form.foodType == ft.name() ? 'selected' : ''}><fmt:message key="foodType.${ft}"/></option>
+                            <option value="${ft}" <c:if test="${ft == 'COOKED'}">data-fresh="<fmt:message key='foodType.fresh'/>" data-name="<fmt:message key='foodType.COOKED'/>"</c:if> ${form.foodType == ft.name() ? 'selected' : ''}><fmt:message key="foodType.${ft}"/></option>
                         </c:forEach>
                     </select>
                     <div class="form-text" id="h-foodType"><fmt:message key="products.foodTypeHint"/></div>
@@ -102,8 +103,7 @@
                     <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="product.expiryHint"/>
                 </div>
                 <div data-expiry-for="COOKED">
-                    <t:cookedTime target="f-exactAt"/>
-                    <t:field name="exactAt" label="product.expiryAt" type="datetime-local" required="true" hint="cooked.exactHint"/>
+                    <t:cookedTime/>
                 </div>
             </section>
             <div class="mb-3">

@@ -138,9 +138,9 @@ public class ChangeRequestService {
         proposed.put("name", v.required("name", form.get("name"), 120));
         proposed.put("description", v.optional("description", form.get("description"), 500));
         ProductCategory category = v.enumValue("category", ProductCategory.class, form.get("category"));
-        FoodType foodType = v.enumValue("foodType", FoodType.class, form.get("foodType"));
+        FoodType foodType = v.enumValue("foodType", FoodType.class, ProductCategory.itemType(category, form.get("foodType")));
         if (category != null && foodType != null && !category.fits(foodType)) {
-            v.reject("foodType", "validation.typeMismatch");
+            v.reject("foodType", "validation.choice");
         }
         proposed.put("unit", v.required("unit", form.get("unit"), 40));
         Money original = v.money("originalPrice", form.get("originalPrice"), false);

@@ -13,6 +13,10 @@
   function appNow() { return Date.now() + clockSkew; }
 
   /* ---------- Countdowns ---------- */
+  /** Bangla digits on Bangla pages, as in the rest of the text. */
+  function pageDigits(text) {
+    return document.documentElement.lang === 'bn' ? text.replace(/\d/g, function (n) { return String.fromCharCode(0x9e6 + +n); }) : text;
+  }
   function formatRemaining(ms) {
     var totalMin = Math.floor(ms / 60000);
     var days = Math.floor(totalMin / 1440);
@@ -46,7 +50,7 @@
           if (btn) { btn.disabled = true; btn.setAttribute('aria-disabled', 'true'); }
         }
       } else {
-        label.textContent = formatRemaining(left);
+        label.textContent = pageDigits(formatRemaining(left));
       }
       if (!el.hasAttribute('data-no-tone')) {
         el.classList.remove('tone-success', 'tone-warning', 'tone-danger', 'tone-ended');
@@ -326,32 +330,64 @@
     show();
   });
 
-  /* ---------- Items that are not food: pick the matching type and hide diets and allergens ---------- */
+  /* ---------- Item type: the category answers it, except for snacks and drinks (freshly made or packaged?) ---------- */
   document.querySelectorAll('select[name="category"]').forEach(function (cat) {
     var form = cat.form;
     var type = form && form.querySelector('select[name="foodType"]');
     if (!type) { return; }
-    var nonFood = ['PERSONAL_CARE', 'HOUSEHOLD'];
-    function diets() {
-      form.querySelectorAll('[data-food-only]').forEach(function (el) { el.hidden = type.value === 'NON_FOOD'; });
+    var usual = { BAKERY: 'BAKERY', SWEETS: 'BAKERY', MEALS: 'COOKED', GROCERY: 'PACKAGED', DAIRY: 'PACKAGED', PRODUCE: 'PRODUCE' };
+    var ask = ['SNACKS', 'BEVERAGES'];
+    var all = Array.prototype.slice.call(type.options);
+    function refresh() {
+      var asked = ask.indexOf(cat.value) >= 0;
+      var other = cat.value === 'OTHER';
+      var value = other ? '' : type.value;
+      // Options are taken out, not hidden: phones show hidden options anyway.
+      all.forEach(function (o) {
+        if (!asked || !o.value || o.dataset.fresh || o.value === 'PACKAGED' || o.value === value) { type.appendChild(o); } else { o.remove(); }
+        if (o.dataset.fresh) { o.textContent = asked ? o.dataset.fresh : o.dataset.name; }
+      });
+      type.value = value;
+      type.closest('.mb-3').hidden = !asked;
+      form.querySelectorAll('[data-food-only]').forEach(function (el) { el.hidden = other; });
       form.querySelectorAll('[data-expiry-for]').forEach(function (el) { el.hidden = (el.dataset.expiryFor === 'COOKED') !== (type.value === 'COOKED'); });
     }
-    cat.addEventListener('change', function () {
-      if (nonFood.indexOf(cat.value) >= 0) { type.value = 'NON_FOOD'; } else if (type.value === 'NON_FOOD') { type.value = ''; }
-      diets();
-    });
-    type.addEventListener('change', diets);
-    diets();
+    cat.addEventListener('change', function () { type.value = usual[cat.value] || ''; refresh(); });
+    type.addEventListener('change', refresh);
+    refresh();
   });
 
   /* ---------- Time left and clock time in words, for the expiry fields ---------- */
   var lang = document.documentElement.lang === 'bn' ? 'bn-BD' : 'en-GB';
   function count(n, unit) { return n.toLocaleString(lang, { style: 'unit', unit: unit, unitDisplay: 'long' }); }
-  /** "12 days 4 hours", or below a day "4 hours 10 minutes". */
-  function timeLeft(ms) {
-    var min = Math.max(0, Math.floor(ms / 60000));
-    var big = min >= 1440 ? [Math.floor(min / 1440), 'day', Math.floor(min % 1440 / 60), 'hour'] : [Math.floor(min / 60), 'hour', min % 60, 'minute'];
-    return [big[0] && count(big[0], big[1]), (big[2] || !big[0]) && count(big[2], big[3])].filter(Boolean).join(' ');
+  /** "12 days 4 hours", or below a day "4 hours 10 minutes"; with seconds, every part down to the seconds. */
+  function timeLeft(ms, seconds) {
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    var parts = [[Math.floor(sec / 86400), 'day'], [Math.floor(sec % 86400 / 3600), 'hour'], [Math.floor(sec % 3600 / 60), 'minute'], [sec % 60, 'second']];
+    while (parts.length > 1 && !parts[0][0] && (seconds || parts[0][1] !== 'minute')) { parts.shift(); }
+    return parts.slice(0, seconds ? 4 : 2).filter(function (p, i) { return seconds || !i || p[0]; })
+      .filter(function (p) { return seconds || p[1] !== 'second'; })
+      .map(function (p) { return count(p[0], p[1]); }).join(' ');
+  }
+  /** Keeps every [data-left-until] text running: "17 days 4 hours left" on cards, down to the second on the item page and in forms. */
+  function runLeft() {
+    document.querySelectorAll('[data-left-until]').forEach(function (el) {
+      var text = timeLeft(el.dataset.leftUntil - appNow(), 'seconds' in el.dataset);
+      text = el.dataset.tLeft ? el.dataset.tLeft.replace('#', text) : lang === 'bn-BD' ? 'আর ' + text : text + ' left';
+      if (el.textContent !== text) { el.textContent = text; }
+    });
+  }
+  runLeft();
+  setInterval(runLeft, 1000);
+  /** A running "time left" for a form message. Screen readers get the date next to it, not every second. */
+  function running(until, template) {
+    var el = document.createElement('span');
+    el.className = 'running';
+    el.setAttribute('aria-hidden', 'true');
+    el.dataset.leftUntil = until;
+    el.dataset.seconds = '';
+    el.dataset.tLeft = template;
+    return el;
   }
   /** "9:45 PM", or in Bangla with the part of the day: "রাত ৯:৪৫". */
   function clock(ms) {
@@ -363,22 +399,83 @@
     return (h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত') + ' ' + text;
   }
 
-  /* ---------- Expiry date as printed on the pack ("25/12/26", "25DEC26", "12/2026"): no counting, no calendar ---------- */
+  /* ---------- Date and time as two plain lists instead of the browser's date box, which shows the month first on many computers ---------- */
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  /** Bangla digits as 0 to 9. */
+  function digits(text) { return text.replace(/[০-৯]/g, function (c) { return String(c.charCodeAt(0) - 0x9e6); }); }
+  /** Midnight of the day in Bangladesh, some days from today, as a UTC date. */
+  function dayFromToday(plus) {
+    var d = new Date(appNow() + 6 * 3600000);
+    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + plus));
+  }
+  /** Adds every half hour to a time list, and the given time too when it lies between. */
+  function fillTimes(select, extra) {
+    var times = [];
+    for (var m = 0; m < 1440; m += 30) { times.push(two(Math.floor(m / 60)) + ':' + two(m % 60)); }
+    if (extra && times.indexOf(extra) < 0) { times.push(extra); times.sort(); }
+    times.forEach(function (v) {
+      select.add(new Option(clock(Date.parse('2026-01-01T' + v + ':00+06:00')), v));
+    });
+  }
+  /** Replaces a date-and-time field by a list of days (today, tomorrow ...) and a list of times; the field itself keeps the value. */
+  function splitDateTime(field, from, to, t) {
+    var row = document.createElement('div');
+    var day = document.createElement('select');
+    var time = document.createElement('select');
+    var relative = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+    var old = field.value.split('T');
+    row.className = 'when-row';
+    [day, time].forEach(function (select) {
+      var col = document.createElement('div');
+      select.className = 'form-select' + (field.classList.contains('is-invalid') ? ' is-invalid' : '');
+      if (field.getAttribute('aria-describedby')) { select.setAttribute('aria-describedby', field.getAttribute('aria-describedby')); }
+      col.appendChild(select);
+      row.appendChild(col);
+    });
+    for (var i = from; i <= to; i++) {
+      var d = dayFromToday(i);
+      var word = relative.format(i, 'day');
+      var date = d.toLocaleDateString(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      day.add(new Option(Math.abs(i) < 2 ? word.charAt(0).toUpperCase() + word.slice(1) + ', ' + date
+        : d.toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' }) + ', ' + date, d.toISOString().slice(0, 10)));
+    }
+    if (old[0] && !Array.prototype.some.call(day.options, function (o) { return o.value === old[0]; })) {
+      day.add(new Option(old[0].split('-').reverse().join('/'), old[0]), 0);
+    }
+    day.value = old[0] || dayFromToday(0).toISOString().slice(0, 10);
+    time.add(new Option(t.tChoose, ''));
+    fillTimes(time, (old[1] || '').slice(0, 5));
+    time.value = (old[1] || '').slice(0, 5);
+    day.id = field.id + '-day';
+    time.setAttribute('aria-label', t.tTime);
+    var label = document.querySelector('label[for="' + field.id + '"]');
+    if (label) { label.htmlFor = day.id; }
+    field.hidden = true;
+    field.insertAdjacentElement('afterend', row);
+    row.addEventListener('change', function () {
+      field.value = time.value ? day.value + 'T' + time.value : '';
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
+  /* ---------- Expiry: a date as printed on the pack ("25/12/26", "25DEC26", "12/2026") or a number of hours, chosen with a switch ---------- */
   document.querySelectorAll('[data-printed-date]').forEach(function (box) {
     var t = box.dataset;
     var target = document.getElementById(t.printedDate);
-    var input = box.querySelector('input');
+    var input = box.querySelector('#f-printed');
     var out = box.querySelector('#r-printed');
-    var exact = box.querySelector('[data-printed-exact]');
+    var hours = box.querySelector('#f-hours');
+    var byTime = box.querySelector('#by-time');
+    var calendar = box.querySelector('[data-printed-calendar]');
+    var open = box.querySelector('[data-printed-open]');
     if (!target) { return; }
     var field = target.closest('.mb-3');
     var MONTHS = [['jan', 'জানু'], ['feb', 'ফেব্রু'], ['mar', 'মার্চ'], ['apr', 'এপ্রি'], ['may', 'মে'], ['jun', 'জুন'], ['jul', 'জুলা'],
       ['aug', 'আগস্ট', 'অগাস্ট'], ['sep', 'সেপ্ট'], ['oct', 'অক্টো'], ['nov', 'নভে'], ['dec', 'ডিসে']];
-    function two(n) { return (n < 10 ? '0' : '') + n; }
     function full(y) { return y < 100 ? 2000 + y : y; }
     /** {y, m, d} with d = 0 for "month and year only", or null. Day comes before month, as printed in Bangladesh. */
     function read(text) {
-      var s = text.toLowerCase().replace(/মে(য়|য়)াদ/g, ' ').replace(/[০-৯]/g, function (c) { return String(c.charCodeAt(0) - 0x9e6); });
+      var s = digits(text).toLowerCase().replace(/মে(য়|য়)াদ/g, ' ');
       var word = 0;
       MONTHS.forEach(function (names, i) {
         names.forEach(function (n) {
@@ -416,7 +513,24 @@
         out.appendChild(line);
       }
     }
+    function showEnd(end, left, note) {
+      var day = new Date(end).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dhaka' });
+      show('', true, t.tUntil.replace('#', day + ', ' + clock(end)) + (note ? ' · ' + note : ''));
+      out.insertBefore(left, out.firstChild);
+      runLeft();
+    }
+    /** Hours from now; worked out again every minute and when the form is sent. */
+    function updateHours(finished) {
+      target.value = '';
+      var text = digits(hours.value).trim();
+      if (!text) { show('', true); return; }
+      if (!/^\d+$/.test(text) || +text < 2) { show(finished || !/^\d+$/.test(text) ? t.tHours : '', false); return; }
+      var end = Math.floor(appNow() / 60000) * 60000 + text * 3600000;
+      target.value = new Date(end + 6 * 3600000).toISOString().slice(0, 16);
+      showEnd(end, document.createTextNode(t.tLeft.replace('#', timeLeft(text * 3600000))));
+    }
     function update(finished) {
+      if (byTime.checked) { updateHours(finished); return; }
       target.value = ''; // never keep an earlier date while the new one is unclear
       var text = input.value.trim();
       if (!text) { show('', true); return; }
@@ -426,57 +540,100 @@
       if (!when || when.getUTCDate() !== day || when.getUTCMonth() !== p.m - 1) { show(finished ? t.tUnclear : '', false); return; }
       var now = new Date(+document.body.dataset.serverNow + 6 * 3600 * 1000); // today in Bangladesh
       var days = Math.round((when - Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) / 86400000);
-      if (days < 0) { show(t.tPast, false); return; }
+      var end = Date.parse(p.y + '-' + two(p.m) + '-' + two(day) + 'T23:59:00+06:00');
+      if (days < 0 || end <= appNow()) { show(t.tPast, false); return; }
       if (days > 729) { show(t.tFar, false); return; }
       target.value = p.y + '-' + two(p.m) + '-' + two(day) + 'T23:59';
-      var end = when.getTime() + (23 * 60 + 59 - 360) * 60000; // 11:59 PM in Bangladesh
-      var name = when.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-      show(t.tLeft.replace('#', timeLeft(end - appNow())), true, name + ', ' + clock(end) + (p.d ? '' : ' · ' + t.tMonth));
+      showEnd(end, running(end, t.tLeft), p.d ? '' : t.tMonth);
     }
-    var keep = field.querySelector('.is-invalid') && target.value;
-    if (keep) { return; } // the exact time was used and needs a correction: leave that field on screen
+    var error = field.querySelector('.invalid-feedback');
+    var typed = t.typed || (error ? target.value : ''); // shown again after a failed save
     box.hidden = false;
     field.hidden = true;
     target.value = '';
-    if (t.typed) { input.value = t.typed.slice(0, 10).split('-').reverse().join('/'); update(true); }
-    input.addEventListener('input', function () { update(false); });
+    function mode() {
+      box.querySelectorAll('[data-by]').forEach(function (part) { part.hidden = (part.dataset.by === 'TIME') !== byTime.checked; });
+    }
+    if (typed) {
+      byTime.checked = typed.slice(11, 16) !== '23:59';
+      if (byTime.checked) {
+        hours.value = Math.max(2, Math.round((Date.parse(typed.slice(0, 16) + ':00+06:00') - appNow()) / 3600000)) || '';
+      } else { input.value = typed.slice(0, 10).split('-').reverse().join('/'); }
+      update(true);
+    }
+    mode();
+    if (error) { box.appendChild(error); }
+    function changed(finished) {
+      if (error) { error.remove(); error = null; }
+      update(finished);
+    }
+    input.addEventListener('input', function () { changed(false); });
     input.addEventListener('blur', function () { update(true); });
+    hours.addEventListener('input', function () { changed(false); });
+    hours.addEventListener('blur', function () { update(true); });
+    box.querySelectorAll('[name="expiryBy"]').forEach(function (choice) {
+      choice.addEventListener('change', function () { mode(); changed(false); (byTime.checked ? hours : input).focus(); });
+    });
+    setInterval(function () { if (byTime.checked) { updateHours(false); } }, 60000);
+    if (calendar.showPicker) {
+      calendar.min = dayFromToday(0).toISOString().slice(0, 10);
+      calendar.max = dayFromToday(729).toISOString().slice(0, 10);
+      open.addEventListener('click', function () { calendar.value = target.value.slice(0, 10); calendar.showPicker(); });
+      calendar.addEventListener('change', function () {
+        if (calendar.value) { input.value = calendar.value.split('-').reverse().join('/'); changed(true); }
+      });
+    } else { open.hidden = true; }
     input.form.addEventListener('submit', function (e) {
-      if (field.hidden && !target.value && !box.closest('[data-expiry-for][hidden]')) { e.preventDefault(); update(true); if (!out.textContent) { show(input.value.trim() ? t.tUnclear : t.tEmpty, false); } input.focus(); }
+      if (box.closest('[data-expiry-for][hidden]')) { return; }
+      update(true);
+      if (target.value) { return; }
+      e.preventDefault();
+      var entry = byTime.checked ? hours : input;
+      if (!out.textContent) { show(byTime.checked ? t.tHours : entry.value.trim() ? t.tUnclear : t.tEmpty, false); }
+      entry.focus();
     });
     if (window.location.hash === '#add-batch') { // arrived from the barcode scanner
       var first = input.form.querySelector('[name="batchNumber"]');
       // After the page has settled: jumping to the #add-batch part of the page clears the focus.
       if (first && !first.value) { window.addEventListener('load', function () { setTimeout(function () { first.focus(); }, 50); }); }
     }
-    exact.addEventListener('click', function () { box.hidden = true; field.hidden = false; target.focus(); });
   });
 
   /* ---------- Cooked items: cooking time + storage show the safe time at once (the server works it out again) ---------- */
   document.querySelectorAll('[data-cooked]').forEach(function (box) {
     var t = box.dataset;
-    var target = document.getElementById(t.cooked);
-    var field = target.closest('.mb-3');
     var when = box.querySelector('[name="cookedAt"]');
     var whenField = when.closest('.mb-3');
     var adjust = box.querySelector('[data-cooked-adjust]');
+    var hoursField = box.querySelector('[data-cooked-hours]');
+    var hours = hoursField.querySelector('input');
     var out = box.querySelector('[data-cooked-result]');
     var HOURS = { ROOM: 4, FRIED: 6, FRIDGE: 24 }; // as in CookedStorage
+    splitDateTime(when, -1, 0, t);
     function show(text, good) { out.textContent = text; out.className = 'mb-0 fw-semibold ' + (good ? 'text-brand' : 'text-danger'); }
     function update() {
       var kept = box.querySelector('[name="keptAs"]:checked');
-      var exact = !!kept && kept.value === 'EXACT';
-      field.hidden = !exact;
-      whenField.hidden = exact;
-      adjust.hidden = !kept || exact;
+      var own = !!kept && kept.value === 'EXACT';
+      hoursField.hidden = !own;
+      whenField.hidden = own;
+      adjust.hidden = !kept || own;
+      var now = appNow();
       var cooked = Date.parse(when.value + ':00+06:00'); // the field is Bangladesh time
-      if (!kept || exact || isNaN(cooked)) { show('', true); return; }
-      var now = +document.body.dataset.serverNow + performance.now();
-      if (cooked > now) { show(t.tFuture, false); return; }
-      var until = cooked + HOURS[kept.value] * 3600000 + adjust.querySelector('select').value * 60000;
-      if (until <= now + 3600000) { show(t.tLate, false); return; }
+      var until;
+      if (own) {
+        if (!hours.value) { show('', true); return; }
+        if (!/^\d+$/.test(hours.value) || +hours.value < +hours.min || +hours.value > +hours.max) { show(t.tHours, false); return; }
+        until = now + hours.value * 3600000;
+      } else {
+        if (!kept || isNaN(cooked)) { show('', true); return; }
+        if (cooked > now) { show(t.tFuture, false); return; }
+        until = cooked + HOURS[kept.value] * 3600000 + adjust.querySelector('select').value * 60000;
+        if (until <= now + 3600000) { show(t.tLate, false); return; }
+      }
       var day = new Date(until).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dhaka' });
-      show(t.tUntil.replace('#', day + ', ' + clock(until)) + ' · ' + t.tLeft.replace('#', timeLeft(until - now)), true);
+      show(t.tUntil.replace('#', day + ', ' + clock(until)) + ' · ', true);
+      out.appendChild(own ? document.createTextNode(t.tLeft.replace('#', timeLeft(until - now + 1000))) : running(until, t.tLeft));
+      runLeft();
     }
     box.addEventListener('input', update);
     box.addEventListener('change', update);

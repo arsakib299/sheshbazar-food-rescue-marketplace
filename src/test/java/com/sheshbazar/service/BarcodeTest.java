@@ -34,14 +34,17 @@ class BarcodeTest {
         assertEquals(ProductCategory.GROCERY, f.category());
         assertEquals(FoodType.PACKAGED, f.type());
         assertEquals(BarcodeService.Source.NONE, BarcodeService.read("{\"status\":0}", true).source());
-        assertEquals(FoodType.NON_FOOD, BarcodeService.read("{\"product_name\":\"Shampoo\"}", false).type());
+        assertEquals(ProductCategory.OTHER, BarcodeService.read("{\"product_name\":\"Shampoo\"}", false).category());
     }
 
     @Test
     void categoryAndTypeMustAgree() {
-        assertTrue(ProductCategory.PERSONAL_CARE.fits(FoodType.NON_FOOD));
-        assertFalse(ProductCategory.HOUSEHOLD.fits(FoodType.PACKAGED));
+        assertTrue(ProductCategory.OTHER.fits(FoodType.NON_FOOD));
+        assertFalse(ProductCategory.OTHER.fits(FoodType.PACKAGED));
         assertFalse(ProductCategory.BAKERY.fits(FoodType.NON_FOOD));
+        assertFalse(FoodType.CHOICES.contains(FoodType.NON_FOOD));
+        assertEquals("NON_FOOD", ProductCategory.itemType(ProductCategory.OTHER, ""), "the seller is not asked");
+        assertEquals("BAKERY", ProductCategory.itemType(ProductCategory.SWEETS, "BAKERY"));
         for (FoodType t : FoodType.values()) {
             assertNotNull(FoodSafetyPolicyFactory.forType(t), t.name());
         }

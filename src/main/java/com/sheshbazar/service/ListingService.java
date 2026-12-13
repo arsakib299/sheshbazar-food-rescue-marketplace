@@ -162,8 +162,9 @@ public class ListingService {
             FoodSafetyPolicy policy = FoodSafetyPolicyFactory.forType(single.getFoodType());
             Instant sellUntil = policy.sellUntil(now, batch.getExpiryAt(), settings.stopSellingBuffer());
             if (!sellUntil.isAfter(now)) {
-                throw ValidationException.of(single.getFoodType() == FoodType.COOKED && CatalogService.usesCookingTime(form)
-                        ? "cookedAt" : "expiryAt", "validation.expiryTooSoon");
+                boolean cooked = single.getFoodType() == FoodType.COOKED;
+                throw ValidationException.of(cooked && CatalogService.usesOwnHours(form) ? "keptHours"
+                        : cooked && CatalogService.usesCookingTime(form) ? "cookedAt" : "expiryAt", "validation.expiryTooSoon");
             }
             PickupWindow pickup = parsePickupWindow(form, now, batch.getExpiryAt());
             SingleItemListing copy = new SingleItemListing(single); // Copy constructor
@@ -184,9 +185,9 @@ public class ListingService {
         String title = v.required("title", form.get("title"), 120);
         String description = v.optional("description", form.get("description"), 500);
         ProductCategory category = v.enumValue("category", ProductCategory.class, form.get("category"));
-        FoodType foodType = v.enumValue("foodType", FoodType.class, form.get("foodType"));
+        FoodType foodType = v.enumValue("foodType", FoodType.class, ProductCategory.itemType(category, form.get("foodType")));
         if (category != null && foodType != null && !category.fits(foodType)) {
-            v.reject("foodType", "validation.typeMismatch");
+            v.reject("foodType", "validation.choice");
         }
         Money price = v.money("boxPrice", form.get("boxPrice"), false);
         Money value = v.money("minValue", form.get("minValue"), false);

@@ -83,13 +83,23 @@
         <function-signature>java.lang.String km(java.lang.Double)</function-signature>
     </function>
     <function>
-        <name>expiry</name>
+        <name>left</name>
         <function-class>com.sheshbazar.util.ViewFunctions</function-class>
-        <function-signature>java.lang.String expiry(java.time.Instant, java.time.Instant, java.lang.String)</function-signature>
+        <function-signature>java.lang.String left(java.time.Instant, java.time.Instant, java.lang.String)</function-signature>
+    </function>
+    <function>
+        <name>day</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String day(java.time.Instant, java.lang.String)</function-signature>
     </function>
     <function>
         <name>far</name>
         <function-class>com.sheshbazar.util.ViewFunctions</function-class>
         <function-signature>boolean far(java.time.Instant, java.time.Instant)</function-signature>
+    </function>
+    <function>
+        <name>digits</name>
+        <function-class>com.sheshbazar.util.ViewFunctions</function-class>
+        <function-signature>java.lang.String digits(java.lang.String, java.lang.String)</function-signature>
     </function>
 </taglib>

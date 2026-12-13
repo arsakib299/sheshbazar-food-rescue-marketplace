@@ -13,6 +13,9 @@ import java.time.Instant;
 public enum CookedStorage {
     ROOM(4), FRIED(6), FRIDGE(24);
 
+    /** The fewest hours a shop can type in itself: selling stops one hour before the end. */
+    public static final int FEWEST_HOURS = 2;
+
     /** The latest expiry a shop can type in itself, counted from now. */
     public static final Duration LONGEST = Duration.ofHours(72);
 

@@ -24,9 +24,9 @@
                 </div>
                 <c:choose>
                     <c:when test="${template.foodType == 'COOKED'}"><t:cookedTime/></c:when>
-                    <c:otherwise><t:printedDate/></c:otherwise>
+                    <c:otherwise><t:printedDate typed="${form.expiryAt}"/>
+                        <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="product.expiryHint"/></c:otherwise>
                 </c:choose>
-                <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="${template.foodType == 'COOKED' ? 'cooked.exactHint' : 'product.expiryHint'}"/>
                 <div class="row">
                     <div class="col-sm-6"><t:field name="pickupStart" label="product.pickupStart" type="datetime-local" required="true"/></div>
                     <div class="col-sm-6"><t:field name="pickupEnd" label="product.pickupEnd" type="datetime-local" required="true" hint="product.pickupHint"/></div>

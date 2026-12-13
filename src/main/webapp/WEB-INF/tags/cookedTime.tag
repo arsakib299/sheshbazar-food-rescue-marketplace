@@ -1,6 +1,5 @@
 <%@ tag description="Cooked items: cooking time and storage give the expiry (worked out again on the server, so it also works without JS)" pageEncoding="UTF-8" %>
 <%@ attribute name="noErrors" required="false" type="java.lang.Boolean" %>
-<%@ attribute name="target" required="false" description="id of the exact-time field" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
@@ -8,8 +7,9 @@
 <c:set var="adjust" value="${noErrors ? '' : requestScope.form.keptAdjust}"/>
 <c:set var="adjustErr" value="${noErrors ? null : requestScope.errors.keptAdjust}"/>
 <c:set var="keptErr" value="${noErrors ? null : requestScope.errors.keptAs}"/>
-<div data-cooked="${empty target ? 'f-expiryAt' : target}" data-t-until="<fmt:message key='cooked.until'/>" data-t-left="<fmt:message key='cooked.left'/>"
-     data-t-late="<fmt:message key='cooked.late'/>" data-t-future="<fmt:message key='cooked.future'/>">
+<div data-cooked data-t-until="<fmt:message key='cooked.until'/>" data-t-left="<fmt:message key='cooked.left'/>"
+     data-t-late="<fmt:message key='cooked.late'/>" data-t-future="<fmt:message key='cooked.future'/>" data-t-hours="<fmt:message key='cooked.hoursRange'/>"
+     data-t-time="<fmt:message key='common.time'/>" data-t-choose="<fmt:message key='common.choose'/>">
     <t:field name="cookedAt" label="cooked.when" type="datetime-local" required="true" noErrors="${noErrors}"
              value="${not empty requestScope.form.cookedAt and not noErrors ? requestScope.form.cookedAt : requestScope.cookedNow}"/>
     <fieldset class="mb-3" <c:if test="${not empty keptErr}">aria-describedby="e-keptAs"</c:if>>
@@ -32,6 +32,7 @@
             <c:if test="${not empty adjustErr}"><div class="invalid-feedback"><fmt:message key="${adjustErr}"/></div></c:if>
             <div class="form-text" id="h-keptAdjust"><fmt:message key="cooked.adjust.hint"/></div>
         </div>
+        <div data-cooked-hours><t:field name="keptHours" label="cooked.hours" type="number" min="2" max="72" step="1" inputmode="numeric" required="true" noErrors="${noErrors}" cssClass="mb-2"/></div>
         <p class="mb-0 fw-semibold" data-cooked-result role="status" aria-live="polite"></p>
     </fieldset>
 </div>

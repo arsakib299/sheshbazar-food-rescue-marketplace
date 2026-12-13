@@ -39,7 +39,7 @@ public class SellerRescueBoxServlet extends BaseServlet {
 
     private void show(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("categories", ProductCategory.values());
-        req.setAttribute("foodTypes", FoodType.values());
+        req.setAttribute("foodTypes", FoodType.CHOICES);
         render(req, resp, VIEW);
     }
 

@@ -9,7 +9,7 @@
     <div class="page-head">
         <div>
             <h1><c:out value="${product.name}"/></h1>
-            <p class="text-muted mb-0"><c:out value="${product.unit}"/> · <fmt:message key="category.${product.category}"/> · <fmt:message key="foodType.${product.foodType}"/>
+            <p class="text-muted mb-0"><c:out value="${product.unit}"/> · <fmt:message key="category.${product.category}"/><c:if test="${product.foodType.food}"> · <fmt:message key="foodType.${product.foodType}"/></c:if>
                 · ${product.originalPrice} (<fmt:message key="products.floorShort"/> ${product.floorPrice})</p>
         </div>
         <form method="post" action="${ctx}/seller/product?id=${product.id}">
@@ -98,7 +98,7 @@
                             <t:fieldError name="description"/>
                         </div>
                         <div class="row">
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md mb-3">
                                 <label class="form-label" for="f-category"><fmt:message key="products.category"/> <span class="text-danger" aria-hidden="true">*</span></label>
                                 <select class="form-select ${not empty errors.category ? 'is-invalid' : ''}" id="f-category" name="category" required>
                                     <c:forEach items="${categories}" var="cat">
@@ -107,11 +107,12 @@
                                 </select>
                                 <t:fieldError name="category"/>
                             </div>
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md mb-3">
                                 <label class="form-label" for="f-foodType"><fmt:message key="products.foodType"/> <span class="text-danger" aria-hidden="true">*</span></label>
                                 <select class="form-select ${not empty errors.foodType ? 'is-invalid' : ''}" id="f-foodType" name="foodType" required>
+                                    <option value=""><fmt:message key="common.choose"/></option>
                                     <c:forEach items="${foodTypes}" var="ft">
-                                        <option value="${ft}" ${edit.foodType == ft.name() ? 'selected' : ''}><fmt:message key="foodType.${ft}"/></option>
+                                        <option value="${ft}" <c:if test="${ft == 'COOKED'}">data-fresh="<fmt:message key='foodType.fresh'/>" data-name="<fmt:message key='foodType.COOKED'/>"</c:if> ${edit.foodType == ft.name() ? 'selected' : ''}><fmt:message key="foodType.${ft}"/></option>
                                     </c:forEach>
                                 </select>
                                 <t:fieldError name="foodType"/>
@@ -190,10 +191,10 @@
                     <t:field name="quantity" label="product.quantity" type="number" min="1" max="10000" inputmode="numeric" required="true" noErrors="${failedAction != 'addBatch'}"/>
                     <c:choose>
                         <c:when test="${product.foodType == 'COOKED'}"><t:cookedTime noErrors="${failedAction != 'addBatch'}"/></c:when>
-                        <c:otherwise><t:printedDate/></c:otherwise>
+                        <c:otherwise><t:printedDate typed="${failedAction == 'addBatch' ? form.expiryAt : ''}"/>
+                            <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="product.expiryHint"
+                                     value="${failedAction == 'addBatch' ? form.expiryAt : defaultExpiry}" noErrors="${failedAction != 'addBatch'}"/></c:otherwise>
                     </c:choose>
-                    <t:field name="expiryAt" label="product.expiryAt" type="datetime-local" required="true" hint="${product.foodType == 'COOKED' ? 'cooked.exactHint' : 'product.expiryHint'}"
-                             value="${failedAction == 'addBatch' ? form.expiryAt : defaultExpiry}" noErrors="${failedAction != 'addBatch'}"/>
                     <button type="submit" class="btn btn-primary w-100"><fmt:message key="product.addBatchSubmit"/></button>
                 </form>
             </section>

@@ -85,7 +85,7 @@ site sleeps, so the first visit can take up to a minute to load.
 - **Push notifications** on the phone (optional), and **invite links** to bring friends.
 - **Report a problem** with a collected order within 48 hours, with a photo. The shop answers first; if that does not help, the admin decides.
 - **Trust score** (0 to 100) of each shop from ratings and unsolved problems of the last six months, with how it is calculated.
-- Items that are not food too (personal care, household).
+- Anything that is not food goes into one category, Others.
 - Order history, **Your Impact** tracker (money saved, items saved, completed orders) and reports about unsafe food or wrong expiry.
 
 **Sellers**
@@ -307,6 +307,6 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 - Demo product photos: Wikimedia Commons contributors, under CC BY, CC BY-SA and CC0 licences. Author, source and licence for every photo are in [db/product-images/manifest.tsv](db/product-images/manifest.tsv) and [CREDITS.md](db/product-images/CREDITS.md), and shown on each deal page.
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; maps by [Leaflet](https://leafletjs.com/).
 - Barcode reading on browsers without their own detector: [ZXing](https://github.com/zxing-js/library) (Apache License 2.0). Product names from barcodes: [Open Food Facts](https://openfoodfacts.org) and Open Beauty Facts contributors, under the Open Database License.
-- UI built with [Bootstrap](https://getbootstrap.com/) and [Bootstrap Icons](https://icons.getbootstrap.com/); fonts Inter and Hind Siliguri.
+- UI built with [Bootstrap](https://getbootstrap.com/) and [Bootstrap Icons](https://icons.getbootstrap.com/); fonts Inter and Hind Siliguri, with Bangla digits from Noto Sans Bengali (SIL Open Font License).
 
 **Licence**: the source code is released under the [MIT License](LICENSE). The demo product photos are **not** covered by it: they keep their own Creative Commons licences (see the credits above).

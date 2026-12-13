@@ -13,5 +13,5 @@
       title="<fmt:message key='countdown.title'/> ${sb:fullDateTime(end)}">
     <i class="bi bi-hourglass-split" aria-hidden="true"></i>
     <span class="${empty label ? 'visually-hidden' : 'fw-normal'}"><fmt:message key="${empty label ? 'countdown.left' : label}"/></span>
-    <span class="countdown-text">${sb:until(now, end)}</span>
+    <span class="countdown-text">${sb:digits(sb:until(now, end), lang)}</span>
 </span><c:if test="${far}"><span class="small text-muted">${sb:fullDateTime(end)}</span></span></c:if>
