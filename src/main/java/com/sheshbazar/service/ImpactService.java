@@ -9,12 +9,13 @@ import com.sheshbazar.repository.OrderRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.function.LongSupplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * The public "our impact" numbers: food items rescued, money customers saved, shops on board and an estimate of the
- * greenhouse gas avoided. Counted from completed pickups only, cached for ten minutes (the landing and home pages
+ * greenhouse gas avoided. Counted from completed pickups and collected donations only, cached for ten minutes (the landing and home pages
  * show them on every visit). Hidden until there is something worth showing.
  */
 public class ImpactService {
@@ -26,13 +27,15 @@ public class ImpactService {
 
     private final OrderRepository orders;
     private final ShopCounter shops;
+    private final LongSupplier donatedItems;
     private final Clock clock;
     private volatile Impact cached;
     private volatile Instant cachedAt = Instant.EPOCH;
 
-    public ImpactService(OrderRepository orders, ShopCounter shops, Clock clock) {
+    public ImpactService(OrderRepository orders, ShopCounter shops, LongSupplier donatedItems, Clock clock) {
         this.orders = orders;
         this.shops = shops;
+        this.donatedItems = donatedItems;
         this.clock = clock;
     }
 
@@ -41,7 +44,7 @@ public class ImpactService {
         Instant now = clock.instant();
         if (cached == null || now.isAfter(cachedAt.plus(CACHE))) {
             try {
-                cached = of(orders.platformSavings(), shops.verifiedShops());
+                cached = of(orders.platformSavings(), shops.verifiedShops(), donatedItems.getAsLong());
                 cachedAt = now;
             } catch (RuntimeException e) {
                 LOG.log(Level.WARNING, "Impact numbers could not be read", e);
@@ -51,11 +54,12 @@ public class ImpactService {
         return cached.show() ? cached : null;
     }
 
-    static Impact of(SavingsSummary s, long shopCount) {
-        return new Impact(s.getItemsRescued(), s.getSavings(), shopCount, Math.round(s.getItemsRescued() * KG_CO2E_PER_ITEM));
+    static Impact of(SavingsSummary s, long shopCount, long donated) {
+        long items = s.getItemsRescued() + donated;
+        return new Impact(items, s.getSavings(), shopCount, Math.round(items * KG_CO2E_PER_ITEM), donated);
     }
 
-    public record Impact(long items, Money saved, long shops, long kgCo2e) {
+    public record Impact(long items, Money saved, long shops, long kgCo2e, long donated) {
         public boolean show() {
             return items >= SHOW_FROM_ITEMS;
         }
@@ -70,6 +74,11 @@ public class ImpactService {
 
         public long getShops() {
             return shops;
+        }
+
+        /** How many of the items went to partner organisations for free. */
+        public long getDonated() {
+            return donated;
         }
 
         public long getKgCo2e() {

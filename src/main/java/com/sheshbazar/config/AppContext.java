@@ -119,6 +119,9 @@ public final class AppContext implements AutoCloseable {
     private final com.sheshbazar.service.PushService pushService;
     private final com.sheshbazar.service.ImpactService impactService;
     private final com.sheshbazar.service.ReferralService referralService;
+    private final com.sheshbazar.service.DonationMailer donationMailer;
+    private final com.sheshbazar.service.ShopMapService shopMapService;
+    private final com.sheshbazar.service.DonationService donationService;
     private final ReviewService reviewService;
     private final BoxScheduleService boxScheduleService;
     private final PasswordResetService passwordResetService;
@@ -224,14 +227,22 @@ public final class AppContext implements AutoCloseable {
         this.cartService = new CartService(listings, sellability, clock);
         this.geoService = new GeoService(zones, marketplaceService, config.geocoderUrl(), config.geocoderUserAgent(),
                 Clock.systemUTC());
-        this.orderService = new OrderService(listings, orders, users, shopService, new StockReserver(batches, listings),
+        StockReserver stockReserver = new StockReserver(batches, listings);
+        this.orderService = new OrderService(listings, orders, users, shopService, stockReserver,
                 sellability, settingsService, notifier, tx, clock);
         this.referralService = new com.sheshbazar.service.ReferralService(
                 new com.sheshbazar.repository.jdbc.JdbcReferralRepository(tx), shopService, audit, notifier, clock);
         orderService.setReferrals(referralService);
         this.customerAccountService = new CustomerAccountService(orderService, locationService);
+        this.shopMapService = new com.sheshbazar.service.ShopMapService(config.mapTileUrl(), config.siteUrl());
+        com.sheshbazar.repository.DonationRepository donations = new com.sheshbazar.repository.jdbc.JdbcDonationRepository(tx);
+        this.donationMailer = new com.sheshbazar.service.DonationMailer(emailSender, (d, o) -> config.siteUrl() + "/donation?t="
+                + actionTokens.create(com.sheshbazar.controller.DonationServlet.ACTION, o.id(),
+                        com.sheshbazar.controller.DonationServlet.VALID_FOR) + "&lang=" + d.getLang());
+        this.donationService = new com.sheshbazar.service.DonationService(donations, listingService, shopService,
+                stockReserver, settingsService, audit, notifier, donationMailer, tx, clock);
         this.impactService = new com.sheshbazar.service.ImpactService(orders,
-                new com.sheshbazar.service.ImpactService.JdbcShopCounter(tx), clock);
+                new com.sheshbazar.service.ImpactService.JdbcShopCounter(tx), () -> donations.totals().items(), clock);
         this.reportService = new ReportService(listings, new JdbcReportRepository(tx), users, audit, settingsService,
                 notifier, tx, clock);
         this.adminService = new AdminService(users, listings, orders, audit, notifier, tx, clock, orderService);
@@ -251,6 +262,7 @@ public final class AppContext implements AutoCloseable {
         List<BackgroundJobs.NamedJob> jobList = new ArrayList<>(List.of(
                 new BackgroundJobs.NamedJob("expiry-scan", expiryScan::scan),
                 new BackgroundJobs.NamedJob("hold-release", orderService::releaseExpiredHolds),
+                new BackgroundJobs.NamedJob("donation-release", donationService::runIfDue),
                 new BackgroundJobs.NamedJob("pickup-reminders", orderService::sendPickupReminders),
                 new BackgroundJobs.NamedJob("review-prompts", orderService::sendReviewPrompts),
                 new BackgroundJobs.NamedJob("weekly-reports", weeklyReportService::runIfDue),
@@ -384,6 +396,18 @@ public final class AppContext implements AutoCloseable {
 
     public BoxScheduleService boxScheduleService() {
         return boxScheduleService;
+    }
+
+    public com.sheshbazar.service.DonationService donationService() {
+        return donationService;
+    }
+
+    public com.sheshbazar.service.ShopMapService shopMapService() {
+        return shopMapService;
+    }
+
+    public com.sheshbazar.service.DonationMailer donationMailer() {
+        return donationMailer;
     }
 
     public ReviewService reviewService() {

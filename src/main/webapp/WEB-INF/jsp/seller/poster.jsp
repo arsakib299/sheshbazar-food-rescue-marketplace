@@ -15,7 +15,7 @@
             <div class="alert alert-warning d-flex gap-2" role="status"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
                 <span><fmt:message key="poster.notVerified"/></span></div>
         </c:if>
-        <p class="small text-muted"><i class="bi bi-lightbulb" aria-hidden="true"></i> <fmt:message key="poster.tip"/></p>
+        <p class="small text-muted"><fmt:message key="poster.tip"/></p>
     </div>
 
     <article class="poster" aria-label="<fmt:message key='poster.heading'/>">
@@ -23,7 +23,7 @@
             <img src="${ctx}/assets/img/favicon.svg" alt="" width="40" height="40">
             <span>SheshBazar <span class="poster-brand-bn">শেষবাজার</span></span>
         </header>
-        <p class="poster-kicker">বাড়তি খাবার, কম দামে<span>Good food at lower prices, before it goes to waste</span></p>
+        <p class="poster-kicker">বাড়তি পণ্য, কম দামে<span>Good items at lower prices, before they go to waste</span></p>
         <h2 class="poster-shop"><c:out value="${shop.name}"/></h2>
         <p class="poster-lead">আজকের ডিল দেখতে স্ক্যান করুন<span>Scan to see today's deals</span></p>
         <svg class="poster-qr" viewBox="0 0 ${qr.size} ${qr.size}" role="img" shape-rendering="crispEdges"
@@ -37,6 +37,6 @@
             <li><span class="poster-step-no">২</span><strong>অনলাইনে রিজার্ভ করুন</strong><span>Reserve online</span></li>
             <li><span class="poster-step-no">৩</span><strong>দোকানে এসে নিন, এখানে টাকা দিন</strong><span>Collect &amp; pay at the counter</span></li>
         </ol>
-        <p class="poster-foot">একসাথে খাবার নষ্ট কমাই · Less food waste, together</p>
+        <p class="poster-foot">একসাথে অপচয় কমাই · Less waste, together</p>
     </article>
 </t:page>

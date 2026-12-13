@@ -2,12 +2,13 @@
    displays push notifications. Pages are never cached (prices, stock and pickup codes must always be live); only
    the offline page and its stylesheet are kept. */
 'use strict';
-var CACHE = 'sb-offline-v2';
+var CACHE = 'sb-offline-v3';
 var OFFLINE = '/offline.html';
+var OFFLINE_ASSETS = ['/assets/css/sheshbazar.css', '/assets/img/icon-192.png'];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll([OFFLINE, '/assets/css/sheshbazar.css', '/assets/img/icon-192.png']);
+    return c.addAll([OFFLINE].concat(OFFLINE_ASSETS));
   }));
   self.skipWaiting();
 });
@@ -19,7 +20,14 @@ self.addEventListener('activate', function (event) {
 });
 
 self.addEventListener('fetch', function (event) {
-  if (event.request.mode !== 'navigate') { return; }
+  if (event.request.mode !== 'navigate') {
+    // The offline page's own stylesheet and logo (asked for without ?v=...) come from the cache when the network fails.
+    var url = new URL(event.request.url);
+    if (url.origin === self.location.origin && !url.search && OFFLINE_ASSETS.indexOf(url.pathname) >= 0) {
+      event.respondWith(fetch(event.request).catch(function () { return caches.match(url.pathname); }));
+    }
+    return;
+  }
   event.respondWith(fetch(event.request).catch(function () { return caches.match(OFFLINE); }));
 });
 

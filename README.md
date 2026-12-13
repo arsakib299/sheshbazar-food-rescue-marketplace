@@ -89,6 +89,7 @@ site sleeps, so the first visit can take up to a minute to load.
 - Registration with e-mail verification; publishing unlocks after admin approval.
 - **Earnings**: a 30-day sales chart, monthly sales, the platform commission (default 10%) and the commission to pay SheshBazar at the end of the month.
 - New-order e-mails (without the pickup code, which the customer shows at pickup).
+- **Diet and allergens**: tick the common ones or type your own (e.g. sesame); a typed "peanut" also counts as nuts for the customers' allergy filter.
 - Products with many batches, each with its own quantity and expiry; expired batches disappear automatically.
 - Expiry alerts (3 days, 1 day, 12 h, 6 h), sent once per batch and threshold.
 - **Hybrid discounts**: the system suggests, the seller accepts, adjusts, rejects or sets a custom percentage or amount; the minimum price is never crossed.
@@ -96,6 +97,7 @@ site sleeps, so the first visit can take up to a minute to load.
 - **My Shop**: logo and cover photo, opening hours, map preview, profile and password change, notifications. Optional **product photos**.
 - **New-shop checklist** on the dashboard (logo, hours, first product, first deal, phone alerts, shop poster) and a printable **QR poster** for the counter.
 - **Edit products any time** (name, price, unit, description). For a verified shop, changes to the details it was verified with (shop name, type, address, owner name) go to the admin for approval, with an optional note.
+- **Donate unsold food**: offer the remaining stock to a partner organisation of your choice; if it declines or does not answer within 30 minutes, the others are asked automatically and the first to accept receives it. They answer from a signed link in their e-mail (no account) and collect with a 6-digit code, always before the food-safety limit. If nobody accepts or comes, the items go back on sale.
 - **Weekly report** e-mail with the shop's sales and rescued food.
 
 **Admins** (separate login URL)
@@ -103,6 +105,7 @@ site sleeps, so the first visit can take up to a minute to load.
 - Listing moderation (three customer reports pause a listing), customer management, order monitoring (cancel an open order with a reason) and platform metrics.
 - **Revenue**: commission rate, commission today / this month / all time, what each shop still owes and "Mark paid" when a shop settles.
 - **Change requests**: approve or reject (with an optional reason) a verified shop's request to change its name, type, address or owner name; the seller is notified.
+- **Partner organisations**: add, edit or pause the NGOs and orphanages that receive donations, and see what was donated.
 - **Growth**: 12-week charts of new customers, new shops, orders and rescued items, and verified shops that have gone quiet.
 - **Problem alerts by e-mail**: a crashed page, a failed background job, an unexpected restart, or a failed / missing daily database backup.
 - Change the admin's own password from the dashboard.
@@ -287,7 +290,6 @@ Secrets never belong in Git: `db.properties`, `.env`, local credential files, ke
 **Roadmap**
 - SMS notifications (the `Notifier` interface is ready for an SMS implementation).
 - bKash and Nagad payments as new `PaymentMethod` implementations.
-- NGO accounts and donations for unsold food.
 - Seller trust score.
 - A native mobile app on the same services.
 

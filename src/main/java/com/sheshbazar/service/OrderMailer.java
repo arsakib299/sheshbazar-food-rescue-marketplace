@@ -52,7 +52,7 @@ public class OrderMailer {
     /** Subject, text and HTML for the customer, in their language (no network; unit-tested). */
     static String[] customerMail(Order o, Locale locale, String orderUrl) {
         ResourceBundle b = ResourceBundle.getBundle("messages", locale == null ? Locale.ENGLISH : locale);
-        String window = TimeUtil.formatWindow(o.getPickupWindow().getStart(), o.getPickupWindow().getEnd());
+        String window = TimeUtil.formatWindow(o.getPickupWindow().getStart(), o.getPickupWindow().getEnd()).replace(" \u2013 ", " - ");
         String payment = b.getString("payment." + o.getPaymentType().name());
         String due = o.getPaymentType() == PaymentType.CASH_ON_PICKUP
                 ? MessageFormat.format(b.getString("mail.order.payAtPickup"), o.getTotal().format())
@@ -77,29 +77,35 @@ public class OrderMailer {
                 .append(payment).append(". ").append(due).append("\n\n")
                 .append(b.getString("mail.order.show")).append("\n").append(orderUrl).append("\n");
 
-        String html = "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1f2937\">"
-                + "<h2 style=\"color:#1b6f41;margin:0 0 12px\">SheshBazar</h2>"
-                + "<p>" + esc(MessageFormat.format(b.getString("mail.order.intro"), o.getShopName())) + "</p>"
-                + "<p style=\"margin:16px 0 4px;color:#6b7280\">" + esc(b.getString("mail.order.code")) + "</p>"
-                + "<p style=\"font-size:34px;font-weight:bold;letter-spacing:6px;margin:0 0 16px\">" + o.getPickupCode() + "</p>"
-                + "<p style=\"margin:4px 0\"><strong>" + esc(b.getString("mail.order.where")) + ":</strong> "
-                + esc(o.getShopName()) + ", " + esc(nz(o.getShopAddress())) + "</p>"
-                + "<p style=\"margin:4px 0 16px\"><strong>" + esc(b.getString("mail.order.when")) + ":</strong> " + esc(window) + "</p>"
-                + "<table style=\"border-collapse:collapse;font-size:15px;width:100%\">" + rows
-                + "<tr><td style=\"padding:8px 12px 4px 0;border-top:1px solid #e5e7eb\"><strong>" + esc(b.getString("mail.order.total"))
-                + "</strong></td><td style=\"padding:8px 0 4px;border-top:1px solid #e5e7eb;text-align:right\"><strong>"
+        String site = MailLayout.siteOf(orderUrl, "/customer/order");
+        String directions = site == null ? null : MailLayout.directions(site, o.getShopId());
+        if (directions != null) {
+            text.append("\n").append(b.getString("mail.directions")).append(":\n").append(directions).append("\n");
+        }
+        String html = MailLayout.open(b.getString("mail.order.title"))
+                + MailLayout.p(MessageFormat.format(b.getString("mail.order.intro"), o.getShopName()))
+                + MailLayout.code(b.getString("mail.order.code"), o.getPickupCode())
+                + MailLayout.tableOpen()
+                + MailLayout.row(b.getString("mail.order.where"), o.getShopName() + ", " + nz(o.getShopAddress()))
+                + MailLayout.row(b.getString("mail.order.when"), window)
+                + "</table>"
+                + "<table role=\"presentation\" style=\"border-collapse:collapse;font-size:15px;width:100%;margin:0 0 12px\">" + rows
+                + "<tr><td style=\"padding:8px 12px 4px 0;border-top:1px solid #e3dfd3\"><strong>" + esc(b.getString("mail.order.total"))
+                + "</strong></td><td style=\"padding:8px 0 4px;border-top:1px solid #e3dfd3;text-align:right\"><strong>"
                 + o.getTotal().format() + "</strong></td></tr></table>"
-                + "<p style=\"color:#1b6f41;margin:4px 0 16px\">" + esc(saved) + "</p>"
-                + "<p style=\"margin:4px 0\">" + esc(payment) + ". " + esc(due) + "</p>"
-                + "<p style=\"margin:20px 0\"><a href=\"" + esc(orderUrl) + "\" style=\"background:#1b6f41;color:#fff;padding:10px 18px;"
-                + "border-radius:8px;text-decoration:none;font-weight:bold\">" + esc(b.getString("mail.order.open")) + "</a></p>"
-                + "<p style=\"color:#6b7280;font-size:13px\">" + esc(b.getString("mail.order.show")) + "</p></div>";
+                + MailLayout.p(payment + ": " + due)
+                + MailLayout.p(saved)
+                + MailLayout.buttons(MailLayout.button(orderUrl, b.getString("mail.order.open"), true),
+                        directions == null ? "" : MailLayout.button(directions, b.getString("mail.directions"), false))
+                + (site == null ? "" : MailLayout.map(site, o.getShopId(), MessageFormat.format(b.getString("mail.mapAlt"), o.getShopName())))
+                + MailLayout.small(b.getString("mail.order.show"))
+                + MailLayout.close(esc(b.getString("mail.order.why")));
         return new String[] {subject, text.toString(), html};
     }
 
     /** Subject, text and HTML for the seller: what to prepare, never the pickup code (no network; unit-tested). */
     static String[] sellerMail(Order o, String sellerUrl) {
-        String window = TimeUtil.formatWindow(o.getPickupWindow().getStart(), o.getPickupWindow().getEnd());
+        String window = TimeUtil.formatWindow(o.getPickupWindow().getStart(), o.getPickupWindow().getEnd()).replace(" \u2013 ", " - ");
         String collect = o.getPaymentType() == PaymentType.CASH_ON_PICKUP
                 ? "Collect " + o.getTotal().format() + " in cash at pickup."
                 : "Paid online (" + o.getTotal().format() + "); collect nothing at pickup.";
@@ -113,16 +119,14 @@ public class OrderMailer {
         text.append("\nPickup: ").append(window).append("\nCustomer: ").append(nz(o.getCustomerName())).append("\n")
                 .append(collect).append("\nAsk for the 6-digit pickup code and enter it on Pickups to complete the order.\n")
                 .append(sellerUrl).append("\n");
-        String html = "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1f2937\">"
-                + "<h2 style=\"color:#1b6f41;margin:0 0 12px\">SheshBazar</h2>"
-                + "<p>A customer has confirmed an order at <strong>" + esc(o.getShopName()) + "</strong>.</p>"
-                + "<ul style=\"font-size:15px\">" + rows + "</ul>"
-                + "<p style=\"margin:4px 0\"><strong>Pickup:</strong> " + esc(window) + "</p>"
-                + "<p style=\"margin:4px 0\"><strong>Customer:</strong> " + esc(nz(o.getCustomerName())) + "</p>"
-                + "<p style=\"margin:4px 0 16px\">" + esc(collect) + "</p>"
-                + "<p>Ask for the 6-digit pickup code and enter it on Pickups to complete the order.</p>"
-                + "<p style=\"margin:20px 0\"><a href=\"" + esc(sellerUrl) + "\" style=\"background:#1b6f41;color:#fff;padding:10px 18px;"
-                + "border-radius:8px;text-decoration:none;font-weight:bold\">Open Pickups</a></p></div>";
+        String html = MailLayout.open("New order #" + o.getId())
+                + MailLayout.p("A customer has confirmed an order at " + o.getShopName() + ". Please prepare the following items:")
+                + "<ul style=\"font-size:15px;margin:0 0 16px;padding-left:20px\">" + rows + "</ul>"
+                + MailLayout.tableOpen() + MailLayout.row("Pickup", window) + MailLayout.row("Customer", nz(o.getCustomerName()))
+                + MailLayout.row("Payment", collect) + "</table>"
+                + MailLayout.p("At pickup, ask for the 6-digit code and enter it on the Pickups page to complete the order.")
+                + MailLayout.buttons(MailLayout.button(sellerUrl, "Open Pickups", true))
+                + MailLayout.close("You receive this e-mail because your shop sells on SheshBazar.");
         return new String[] {subject, text.toString(), html};
     }
 

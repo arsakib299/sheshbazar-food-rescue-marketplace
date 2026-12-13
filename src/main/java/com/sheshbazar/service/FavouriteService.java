@@ -138,16 +138,14 @@ public class FavouriteService {
                 + dealUrl + "\n\n"
                 + "You get this because you saved " + shopName + " as a favourite. Manage favourites: " + favouritesUrl + "\n"
                 + "Stop these e-mails / এমন ইমেইল বন্ধ করুন: " + unsubscribeUrl + "\n";
-        String html = "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1f2937\">"
-                + "<h2 style=\"color:#1b6f41;margin:0 0 12px\">SheshBazar</h2>"
-                + "<p style=\"font-size:16px;margin:0 0 4px\"><strong>" + esc(shopName) + "</strong> just listed a new deal:</p>"
-                + "<p style=\"font-size:16px;margin:0 0 16px\"><strong>" + esc(shopName) + "</strong>-এ নতুন ডিল এসেছে:</p>"
-                + "<p style=\"font-size:22px;font-weight:bold;margin:0 0 20px\">" + esc(dealTitle) + "</p>"
-                + "<p style=\"margin:0 0 24px\"><a href=\"" + esc(dealUrl) + "\" style=\"background:#1b6f41;color:#fff;padding:10px 18px;"
-                + "border-radius:8px;text-decoration:none;font-weight:bold\">See the deal / ডিলটি দেখুন</a></p>"
-                + "<p style=\"color:#6b7280;font-size:12px;margin:0\">You get this because you saved " + esc(shopName)
-                + " as a favourite. <a href=\"" + esc(favouritesUrl) + "\" style=\"color:#6b7280\">Manage favourites</a> · "
-                + "<a href=\"" + esc(unsubscribeUrl) + "\" style=\"color:#6b7280\">Stop these e-mails / এমন ইমেইল বন্ধ করুন</a></p></div>";
+        String html = MailLayout.open("New deal at " + shopName)
+                + "<p style=\"margin:0 0 4px\"><strong>" + esc(shopName) + "</strong> has listed a new deal:</p>"
+                + "<p style=\"margin:0 0 14px\"><strong>" + esc(shopName) + "</strong>-এ নতুন ডিল এসেছে:</p>"
+                + "<p style=\"font-size:20px;font-weight:bold;margin:0 0 18px\">" + esc(dealTitle) + "</p>"
+                + MailLayout.buttons(MailLayout.button(dealUrl, "See the deal / ডিলটি দেখুন", true))
+                + MailLayout.close("You receive this e-mail because you saved " + esc(shopName)
+                        + " as a favourite. <a href=\"" + esc(favouritesUrl) + "\" style=\"color:#5f6b64\">Manage favourites</a> · "
+                        + "<a href=\"" + esc(unsubscribeUrl) + "\" style=\"color:#5f6b64\">Stop these e-mails / এমন ইমেইল বন্ধ করুন</a>");
         return new String[] {subject, text, html};
     }
 

@@ -1,6 +1,7 @@
 package com.sheshbazar.service;
 
 import com.sheshbazar.exception.InsufficientStockException;
+import com.sheshbazar.model.Donation;
 import com.sheshbazar.model.Listing;
 import com.sheshbazar.model.OrderItem;
 import com.sheshbazar.model.SingleItemListing;
@@ -35,6 +36,15 @@ public class StockReserver {
             batches.restoreStock(item.getBatchId(), item.getQuantity());
         } else {
             listings.restoreBoxes(item.getListingId(), item.getQuantity());
+        }
+    }
+
+    /** A donation that was not collected returns to where it came from. */
+    public void release(Donation donation) {
+        if (donation.getBatchId() != null) {
+            batches.restoreStock(donation.getBatchId(), donation.getQuantity());
+        } else {
+            listings.restoreBoxes(donation.getListingId(), donation.getQuantity());
         }
     }
 }

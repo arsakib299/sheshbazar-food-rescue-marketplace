@@ -7,7 +7,7 @@
     </div>
 
     <section aria-labelledby="sav-h">
-        <h2 class="h4" id="sav-h"><i class="bi bi-piggy-bank text-accent" aria-hidden="true"></i> <fmt:message key="account.savings"/></h2>
+        <h2 class="h4" id="sav-h"><fmt:message key="account.savings"/></h2>
         <div class="row g-3">
             <div class="col-12 col-md-4"><div class="stat-tile"><div class="stat-label"><fmt:message key="account.saved"/></div><div class="stat-value">${account.savings.savings}</div></div></div>
             <div class="col-6 col-md-4"><div class="stat-tile"><div class="stat-label"><fmt:message key="account.rescued"/></div><div class="stat-value">${account.savings.itemsRescued}</div></div></div>

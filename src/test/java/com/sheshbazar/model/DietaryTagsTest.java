@@ -47,6 +47,48 @@ class DietaryTagsTest {
         assertFalse(DietaryTags.fromParams(new String[] {"MILK"}).isFreeFrom(DietaryTag.MILK));
     }
 
+    private static DietaryTags typed(String... values) {
+        return DietaryTags.fromParams(values);
+    }
+
+    @Test
+    void sellersCanAddTheirOwnEntries() {
+        DietaryTags t = typed("MILK", "+  sesame ", "+Sesame", "+মধু", "+<b>x</b>");
+        assertEquals(List.of("Sesame", "মধু", "B x /b"), t.getOwn(), "tidied, no duplicates, no markup");
+        assertEquals("MILK,+Sesame,+মধু,+B x /b", t.toDb());
+        assertEquals(t, DietaryTags.fromDb(t.toDb()));
+        assertFalse(typed("+Sesame").isEmpty());
+        assertFalse(typed("+Sesame").isFreeFrom(DietaryTag.NUTS), "says nothing about nuts");
+        assertTrue(typed("+ ").isEmpty());
+    }
+
+    @Test
+    void typedStandardAllergensAreTickedToo() {
+        assertEquals("MILK", typed("+milk").toDb());
+        assertEquals("FISH,+চিংড়ি", typed("+চিংড়ি").toDb());
+        assertEquals("NUTS,+Peanut butter", typed("+peanut butter").toDb(), "not dairy");
+        assertEquals("MILK,+Cream cheese", typed("+cream cheese").toDb());
+        assertEquals("+Coconut milk", typed("+coconut milk").toDb());
+        assertEquals("diet.error.veganAnimal",
+                assertThrows(IllegalArgumentException.class, () -> typed("VEGAN", "+Ghee")).getMessage());
+    }
+
+    @Test
+    void ownEntriesHaveLimitsThatFitTheColumn() {
+        assertEquals("diet.error.noAllergens",
+                assertThrows(IllegalArgumentException.class, () -> typed("NO_ALLERGENS", "+Sesame")).getMessage());
+        assertEquals("diet.error.ownTooLong",
+                assertThrows(IllegalArgumentException.class, () -> typed("+" + "a".repeat(25))).getMessage());
+        String[] many = new String[9];
+        for (int i = 0; i < 9; i++) {
+            many[i] = "+" + "x".repeat(23) + i;
+        }
+        assertEquals("diet.error.ownTooMany", assertThrows(IllegalArgumentException.class, () -> typed(many)).getMessage());
+        String[] full = java.util.Arrays.copyOf(many, 16);
+        System.arraycopy(new String[] {"VEGETARIAN", "HALAL", "NUTS", "MILK", "EGG", "GLUTEN", "SOY", "SOY"}, 0, full, 8, 8);
+        assertTrue(typed(full).toDb().length() <= 300);
+    }
+
     @Test
     void searchIgnoresFiltersOfTheWrongKind() {
         SearchCriteria c = new SearchCriteria(null, null, null, null, null, null, null, 20, DietaryTag.NUTS, DietaryTag.HALAL);

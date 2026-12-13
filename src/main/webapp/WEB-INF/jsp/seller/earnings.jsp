@@ -9,7 +9,7 @@
     </div>
 
     <c:if test="${invite.freeNow and st.currentMonth}">
-        <div class="alert alert-success d-flex gap-2 align-items-start" role="status"><i class="bi bi-stars" aria-hidden="true"></i>
+        <div class="alert alert-success d-flex gap-2 align-items-start" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i>
             <span><fmt:message key="invite.freeNow"/></span></div>
     </c:if>
     <div class="row g-3">

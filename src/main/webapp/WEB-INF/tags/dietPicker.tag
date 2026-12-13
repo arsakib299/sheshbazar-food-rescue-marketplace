@@ -25,6 +25,24 @@
                 <label class="form-check-label" for="diet-${t}${idSuffix}"><fmt:message key="diet.${t}"/></label>
             </div>
         </c:forEach>
+        <%-- Entries the seller typed: ticked; untick and save to remove. --%>
+        <c:forEach items="${fn:split(selected, ',')}" var="o" varStatus="s">
+            <c:if test="${fn:startsWith(o, '+') and fn:length(o) > 1}">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="diet" value="<c:out value='${o}'/>" id="diet-own-${s.index}${idSuffix}" checked>
+                    <label class="form-check-label" for="diet-own-${s.index}${idSuffix}"><c:out value="${fn:substring(o, 1, -1)}"/></label>
+                </div>
+            </c:if>
+        </c:forEach>
+    </div>
+    <div class="diet-own mt-3" data-diet-own>
+        <label class="form-label small mb-1" for="diet-other${idSuffix}"><fmt:message key="diet.own"/></label>
+        <div class="d-flex gap-2">
+            <input class="form-control" type="text" id="diet-other${idSuffix}" name="dietOther" maxlength="200" autocomplete="off"
+                   placeholder="<fmt:message key='diet.ownExample'/>" aria-describedby="diet-own-hint${idSuffix}">
+            <button class="btn btn-outline-primary text-nowrap" type="button" hidden><fmt:message key="diet.ownAdd"/></button>
+        </div>
+        <div class="form-text" id="diet-own-hint${idSuffix}"><fmt:message key="diet.ownHint"/></div>
     </div>
     <c:if test="${not empty err}"><div class="invalid-feedback d-block" id="diet-err${idSuffix}"><fmt:message key="${err}"/></div></c:if>
 </fieldset>

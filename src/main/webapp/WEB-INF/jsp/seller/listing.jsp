@@ -47,11 +47,11 @@
 
             <c:if test="${not l.rescueBox and open}">
                 <section class="sb-card sb-card-body mt-4 next-panel" aria-labelledby="disc-h">
-                    <h2 class="h4" id="disc-h"><i class="bi bi-percent text-accent" aria-hidden="true"></i> <fmt:message key="listing.discountHeading"/></h2>
+                    <h2 class="h4" id="disc-h"><fmt:message key="listing.discountHeading"/></h2>
                     <c:choose>
                         <c:when test="${sug.present}">
                             <div class="sb-promo mb-3">
-                                <i class="bi bi-lightbulb" aria-hidden="true"></i>
+                                <i class="bi bi-tag" aria-hidden="true"></i>
                                 <div>
                                     <strong><fmt:message key="listing.suggests"><fmt:param value="${sug.percent}"/></fmt:message></strong>
                                     <div class="small"><fmt:message key="listing.suggestReason"><fmt:param value="${sb:duration(l.batch.remainingAt(now))}"/></fmt:message>
@@ -167,6 +167,13 @@
                             <button class="btn btn-link text-danger w-100" name="action" value="remove"><fmt:message key="listing.remove"/></button>
                         </form>
                     </div>
+                </section>
+            </c:if>
+            <c:if test="${donate.possible}">
+                <section class="sb-card sb-card-body ${open ? 'mt-4' : 'mb-4'}" aria-labelledby="donate-h">
+                    <h2 class="h5" id="donate-h"><fmt:message key="donate.cardHeading"/></h2>
+                    <p class="small text-muted"><fmt:message key="donate.cardText"/></p>
+                    <a class="btn btn-outline-primary w-100" href="${ctx}/seller/donate?listing=${l.id}"><fmt:message key="donate.cardButton"/></a>
                 </section>
             </c:if>
             <c:if test="${not open and not l.rescueBox}">

@@ -38,7 +38,7 @@ class OrderMailerTest {
             assertTrue(part.contains("Ruchi Kitchen") && part.contains("Road 2, Dhanmondi"));
             assertTrue(part.contains("Chicken Roll") && part.contains("৳108"));   // 2 x 54
             assertTrue(part.contains("৳72"), "saved 2 x 36");
-            assertTrue(part.contains("Pay ৳108 in cash"));
+            assertTrue(part.contains("pay ৳108 in cash"));
             assertTrue(part.contains("customer/order?id=42"));
         }
     }

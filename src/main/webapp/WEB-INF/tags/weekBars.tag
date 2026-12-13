@@ -16,7 +16,7 @@
         <c:forEach items="${series.points}" var="p">
             <c:set var="tip"><fmt:message key="growth.weekOf"><fmt:param value="${p.label}"/></fmt:message>: ${p.value}</c:set>
             <div class="week-bar ${p.current ? 'current' : ''}" role="listitem" tabindex="0" data-tip="${tip}" aria-label="${tip}">
-                <span class="week-bar-fill" style="height: ${p.heightPercent}%"></span>
+                <%-- height as an SVG attribute: the security policy blocks inline styles --%><svg class="week-bar-fill" height="${p.heightPercent}%" aria-hidden="true"></svg>
             </div>
         </c:forEach>
     </div>

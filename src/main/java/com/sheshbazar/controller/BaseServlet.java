@@ -211,10 +211,27 @@ public abstract class BaseServlet extends HttpServlet {
         return values;
     }
 
-    /** The ticked dietary-tag boxes (name="diet") as one comma-separated value for the form map. */
+    /**
+     * The ticked dietary-tag boxes (name="diet") as one comma-separated value for the form map, plus anything still in
+     * the "add your own" box (name="dietOther"): it counts even if the seller saved without pressing Add.
+     */
     protected String dietParam(HttpServletRequest req) {
-        String[] values = req.getParameterValues("diet");
-        return values == null ? "" : String.join(",", values);
+        java.util.List<String> values = new java.util.ArrayList<>();
+        String[] ticked = req.getParameterValues("diet");
+        if (ticked != null) {
+            for (String t : ticked) {
+                values.add(t.replace(',', ' '));
+            }
+        }
+        String other = req.getParameter("dietOther");
+        if (other != null) {
+            for (String part : other.split("[,;\n\u060C]")) {
+                if (!part.isBlank()) {
+                    values.add(com.sheshbazar.model.DietaryTags.OWN + part.trim());
+                }
+            }
+        }
+        return String.join(",", values);
     }
 
     protected Optional<Long> optionalLong(HttpServletRequest req, String name) {

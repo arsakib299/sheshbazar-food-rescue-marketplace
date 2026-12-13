@@ -68,25 +68,20 @@ public class AdminAlertService {
                 + "Mobile: " + seller.getMobile() + "\n\n"
                 + "Approve (shows the details and asks you to confirm; works for 7 days): " + approveUrl + "\n"
                 + "Admin panel (to reject or ask for more details): " + reviewUrl + "\n";
-        String html = "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1f2937\">"
-                + "<h2 style=\"color:#1b6f41;margin:0 0 12px\">SheshBazar</h2>"
-                + "<p>A new shop has registered, verified its e-mail address and is waiting for your approval.</p>"
-                + "<table style=\"border-collapse:collapse;font-size:15px\">"
-                + row("Shop", shop.getName()) + row("Category", category) + row("Address", shop.getAddress())
-                + row("Area", place) + row("Owner", seller.getFullName()) + row("E-mail", seller.getEmail())
-                + row("Mobile", seller.getMobile())
+        String html = MailLayout.open("New seller ready for approval")
+                + MailLayout.p("A new shop has registered, verified its e-mail address and is waiting for your approval.")
+                + MailLayout.tableOpen()
+                + MailLayout.row("Shop", shop.getName()) + MailLayout.row("Category", category)
+                + MailLayout.row("Address", shop.getAddress()) + MailLayout.row("Area", place)
+                + MailLayout.row("Owner", seller.getFullName()) + MailLayout.row("E-mail", seller.getEmail())
+                + MailLayout.row("Mobile", seller.getMobile())
                 + "</table>"
-                + "<p style=\"margin-top:20px\"><a href=\"" + escape(approveUrl) + "\" style=\"background:#1b6f41;"
-                + "color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold\">Approve seller</a>"
-                + " &nbsp; <a href=\"" + escape(reviewUrl) + "\" style=\"color:#1b6f41\">Open in the admin panel</a></p>"
-                + "<p style=\"color:#6b7280;font-size:13px\">The approve page shows these details again and asks you to"
-                + " confirm. The link works for 7 days. To reject or ask for more details, use the admin panel.</p></div>";
+                + MailLayout.buttons(MailLayout.button(approveUrl, "Approve seller", true),
+                        MailLayout.button(reviewUrl, "Open in the admin panel", false))
+                + MailLayout.small("The approval page shows these details again and asks you to confirm. The link works for"
+                        + " 7 days. To reject the shop or ask for more details, use the admin panel.")
+                + MailLayout.close("You receive this e-mail as the SheshBazar administrator.");
         return new String[] {subject, text, html};
-    }
-
-    private static String row(String label, String value) {
-        return "<tr><td style=\"padding:4px 12px 4px 0;color:#6b7280\">" + label
-                + "</td><td style=\"padding:4px 0\"><strong>" + escape(value) + "</strong></td></tr>";
     }
 
     private static String label(String enumName) {
@@ -101,10 +96,5 @@ public class AdminAlertService {
         boolean hasA = a != null && !a.isBlank();
         boolean hasB = b != null && !b.isBlank();
         return hasA && hasB ? a + ", " + b : hasA ? a : hasB ? b : "";
-    }
-
-    private static String escape(String s) {
-        return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-                .replace("\"", "&quot;");
     }
 }

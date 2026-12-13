@@ -37,7 +37,7 @@
         <p class="small text-muted"><fmt:message key="growth.quietSub"/></p>
         <c:choose>
             <c:when test="${empty growth.quietShops}">
-                <p class="small"><i class="bi bi-emoji-smile text-brand" aria-hidden="true"></i> <fmt:message key="growth.quietNone"/></p>
+                <p class="small"><fmt:message key="growth.quietNone"/></p>
             </c:when>
             <c:otherwise>
                 <div class="sb-card"><div class="table-responsive">

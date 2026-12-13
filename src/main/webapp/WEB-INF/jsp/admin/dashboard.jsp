@@ -1,7 +1,10 @@
 <t:page title="adminDash.title" active="dashboard">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <div class="page-head"><h1><fmt:message key="adminDash.heading"/></h1>
-        <a class="btn btn-sm btn-soft" href="${ctx}/admin/growth"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><fmt:message key="growth.link"/></a></div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-sm btn-soft" href="${ctx}/admin/ngos"><i class="bi bi-box2-heart" aria-hidden="true"></i><fmt:message key="ngos.link"/></a>
+            <a class="btn btn-sm btn-soft" href="${ctx}/admin/growth"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><fmt:message key="growth.link"/></a>
+        </div></div>
 
     <c:if test="${m.pendingSellers > 0 or m.moderationQueue > 0 or pendingChanges > 0}">
         <section class="sb-card sb-card-body next-panel mb-4" aria-labelledby="todo-h">
@@ -36,7 +39,7 @@
         <div class="col-6 col-lg-3"><div class="stat-tile"><i class="bi bi-receipt" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.orders"/></div><div class="stat-value">${m.orders}</div>
             <div class="small text-muted"><fmt:message key="metric.completed"><fmt:param value="${m.rescued.completedOrders}"/></fmt:message></div></div></div>
         <div class="col-6 col-lg-6"><div class="stat-tile"><i class="bi bi-basket" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.rescued"/></div><div class="stat-value">${m.rescued.itemsRescued}</div></div></div>
-        <div class="col-6 col-lg-6"><div class="stat-tile"><i class="bi bi-piggy-bank" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.savings"/></div><div class="stat-value">${m.rescued.savings}</div></div></div>
+        <div class="col-6 col-lg-6"><div class="stat-tile"><i class="bi bi-cash-stack" aria-hidden="true"></i><div class="stat-label"><fmt:message key="metric.savings"/></div><div class="stat-value">${m.rescued.savings}</div></div></div>
     </div>
     <p class="small text-muted mt-3"><fmt:message key="metric.note"/></p>
 

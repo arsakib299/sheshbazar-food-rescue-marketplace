@@ -13,13 +13,13 @@
         <section class="sb-card sb-card-body mb-4 onboarding" aria-labelledby="onb-h">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                 <div>
-                    <h2 class="h4 mb-1" id="onb-h"><i class="bi bi-rocket-takeoff text-accent" aria-hidden="true"></i> <fmt:message key="onboarding.heading"/></h2>
+                    <h2 class="h4 mb-1" id="onb-h"><fmt:message key="onboarding.heading"/></h2>
                     <p class="small text-muted mb-0"><fmt:message key="onboarding.sub"/></p>
                 </div>
                 <span class="onboarding-count"><fmt:message key="onboarding.progress"><fmt:param value="${checklist.done}"/><fmt:param value="${checklist.total}"/></fmt:message></span>
             </div>
             <div class="onboarding-bar mt-3" role="progressbar" aria-labelledby="onb-h" aria-valuemin="0" aria-valuemax="${checklist.total}" aria-valuenow="${checklist.done}">
-                <span style="width: ${checklist.percent}%"></span>
+                <%-- width as an SVG attribute: the security policy blocks inline styles --%><svg width="${checklist.percent}%" aria-hidden="true"></svg>
             </div>
             <ol class="onboarding-steps list-unstyled mb-0 mt-3">
                 <c:forEach items="${checklist.steps}" var="s">
@@ -47,9 +47,9 @@
     </div>
 
     <section class="sb-card sb-card-body mt-3 next-panel ${dash.allClear ? 'calm' : ''}" aria-labelledby="today-h">
-        <h2 class="h3" id="today-h"><i class="bi bi-list-check text-accent" aria-hidden="true"></i> <fmt:message key="sellerDash.today"/></h2>
+        <h2 class="h3" id="today-h"><fmt:message key="sellerDash.today"/></h2>
         <c:if test="${dash.allClear}">
-            <p class="text-muted mb-0"><i class="bi bi-emoji-smile" aria-hidden="true"></i> <fmt:message key="sellerDash.allClear"/></p>
+            <p class="text-muted mb-0"><fmt:message key="sellerDash.allClear"/></p>
         </c:if>
 
         <c:if test="${not empty dash.awaitingPickup}">

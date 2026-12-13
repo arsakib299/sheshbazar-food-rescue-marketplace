@@ -8,8 +8,7 @@
 <%@ taglib prefix="sb" uri="https://sheshbazar.local/functions" %>
 <c:set var="shareText"><fmt:message key="${seller ? 'invite.shareSeller' : 'invite.shareCustomer'}"/></c:set>
 <section class="sb-card sb-card-body mt-4" id="invite" aria-labelledby="invite-h">
-    <h2 class="h5" id="invite-h"><i class="bi bi-gift text-accent" aria-hidden="true"></i>
-        <fmt:message key="${seller ? 'invite.sellerHeading' : 'invite.heading'}"/></h2>
+    <h2 class="h5" id="invite-h"><fmt:message key="${seller ? 'invite.sellerHeading' : 'invite.heading'}"/></h2>
     <p class="mb-2"><fmt:message key="${seller ? 'invite.sellerText' : 'invite.text'}"/></p>
     <label class="form-label small fw-semibold" for="invite-link"><fmt:message key="invite.yourLink"/></label>
     <div class="input-group mb-2">
@@ -32,7 +31,7 @@
         <c:choose>
             <c:when test="${empty invite.freeMonths}"><p class="small text-muted mt-2 mb-0"><fmt:message key="invite.noFreeMonths"/></p></c:when>
             <c:otherwise>
-                <p class="mt-2 mb-0"><i class="bi bi-stars text-accent" aria-hidden="true"></i> <fmt:message key="invite.freeMonths"/>
+                <p class="mt-2 mb-0"><fmt:message key="invite.freeMonths"/>
                     <c:forEach items="${invite.freeMonths}" var="m" varStatus="s"><span class="sb-badge tone-success">${sb:month(m, lang)}</span><c:if test="${not s.last}"> </c:if></c:forEach></p>
             </c:otherwise>
         </c:choose>

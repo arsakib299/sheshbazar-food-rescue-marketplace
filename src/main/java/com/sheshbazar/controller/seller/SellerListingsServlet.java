@@ -8,6 +8,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 /** All of the seller's listings with status, stock, price and quick actions. */
 @WebServlet("/seller/listings")
@@ -16,6 +18,9 @@ public class SellerListingsServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("listings", app().listingService().listingsForSeller(currentUser(req).getId()));
+        Map<Long, Boolean> canDonate = new HashMap<>();
+        app().donationService().donatable(currentUser(req).getId()).forEach(p -> canDonate.put(p.listing().getId(), true));
+        req.setAttribute("canDonate", canDonate);
         req.setAttribute("schedules", app().boxScheduleService().list(currentUser(req).getId()));
         render(req, resp, "seller/listings");
     }

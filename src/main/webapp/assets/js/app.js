@@ -314,6 +314,60 @@
     });
   });
 
+  /* ---------- Donation form: the line above the button names the chosen organisation ---------- */
+  document.querySelectorAll('[data-donate-to]').forEach(function (out) {
+    var form = out.closest('form');
+    function show() {
+      var chosen = form.querySelector('input[name="ngoId"]:checked');
+      out.textContent = chosen ? chosen.getAttribute('data-name') : '';
+      out.parentNode.hidden = !chosen;
+    }
+    form.addEventListener('change', show);
+    show();
+  });
+
+  /* ---------- Diet picker: typed "Contains" entries become ticked boxes (without JS the text itself is saved) ---------- */
+  document.querySelectorAll('[data-diet-own]').forEach(function (box) {
+    var input = box.querySelector('input');
+    var btn = box.querySelector('button');
+    var list = box.previousElementSibling;
+    var count = 0;
+    btn.hidden = false;
+    function add() {
+      input.value.split(/[,;\u060C]/).forEach(function (part) {
+        var text = part.replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!text) { return; }
+        text = text.charAt(0).toUpperCase() + text.slice(1);
+        var same = Array.prototype.find.call(list.querySelectorAll('.form-check'), function (row) {
+          return row.textContent.trim().toLowerCase() === text.toLowerCase();
+        });
+        if (same) { same.querySelector('input').checked = true; return; }
+        var row = document.createElement('div');
+        row.className = 'form-check';
+        var check = document.createElement('input');
+        check.className = 'form-check-input';
+        check.type = 'checkbox';
+        check.name = 'diet';
+        check.value = '+' + text;
+        check.checked = true;
+        check.id = input.id + '-new-' + (count += 1);
+        var label = document.createElement('label');
+        label.className = 'form-check-label';
+        label.htmlFor = check.id;
+        label.textContent = text;
+        row.appendChild(check);
+        row.appendChild(label);
+        list.appendChild(row);
+      });
+      input.value = '';
+      input.focus();
+    }
+    btn.addEventListener('click', add);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (input.value.trim()) { add(); } }
+    });
+  });
+
   /* ---------- Show / hide password (every password field rendered by t:field) ---------- */
   document.querySelectorAll('[data-pw-toggle]').forEach(function (btn) {
     var input = document.getElementById(btn.getAttribute('data-pw-toggle'));

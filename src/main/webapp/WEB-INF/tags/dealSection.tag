@@ -1,7 +1,6 @@
 <%@ tag description="Home page section: heading, see-all link and a grid of deal cards" pageEncoding="UTF-8" %>
 <%@ attribute name="id" required="true" %>
 <%@ attribute name="title" required="true" description="i18n key" %>
-<%@ attribute name="icon" required="true" %>
 <%@ attribute name="items" required="true" type="java.util.List" %>
 <%@ attribute name="more" required="false" description="relative URL of the full list" %>
 <%@ attribute name="emptyKey" required="false" description="i18n key shown when there are no items" %>
@@ -11,7 +10,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <section aria-labelledby="${id}">
     <div class="sb-section-title">
-        <h2 id="${id}"><i class="bi bi-${icon} text-accent" aria-hidden="true"></i> <fmt:message key="${title}"/></h2>
+        <h2 id="${id}"><fmt:message key="${title}"/></h2>
         <c:if test="${not empty more and not empty items}"><a href="${pageContext.request.contextPath}${more}"><fmt:message key="home.seeAll"/> <i class="bi bi-chevron-right" aria-hidden="true"></i></a></c:if>
     </div>
     <c:choose>

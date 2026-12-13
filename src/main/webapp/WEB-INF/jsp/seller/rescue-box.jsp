@@ -8,7 +8,7 @@
     </nav>
     <div class="row justify-content-center">
         <div class="col-12 col-lg-8">
-            <h1 class="mt-2"><i class="bi bi-gift text-accent" aria-hidden="true"></i> <fmt:message key="box.heading"/></h1>
+            <h1 class="mt-2"><fmt:message key="box.heading"/></h1>
             <p class="text-muted"><fmt:message key="box.sub"/></p>
             <form method="post" action="${ctx}/seller/rescue-box" class="sb-card sb-card-body" novalidate>
                 <t:csrf/>

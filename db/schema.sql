@@ -101,7 +101,7 @@ CREATE TABLE products (
     shop_id         BIGINT NOT NULL,
     name            VARCHAR(120) NOT NULL,
     description     VARCHAR(500) NULL,
-    dietary_tags    VARCHAR(120) NULL,
+    dietary_tags    VARCHAR(300) NULL,
     category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES') NOT NULL,
     food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE') NOT NULL,
     unit            VARCHAR(40) NOT NULL,
@@ -153,7 +153,7 @@ CREATE TABLE listings (
     batch_id        BIGINT NULL,
     title           VARCHAR(120) NOT NULL,
     description     VARCHAR(500) NULL,
-    dietary_tags    VARCHAR(120) NULL,
+    dietary_tags    VARCHAR(300) NULL,
     category        ENUM('BAKERY','MEALS','SWEETS','GROCERY','DAIRY','PRODUCE','SNACKS','BEVERAGES') NOT NULL,
     food_type       ENUM('COOKED','BAKERY','PACKAGED','PRODUCE') NOT NULL,
     -- For RESCUE_BOX: original_price = declared minimum value, floor_price = fixed box price.
@@ -336,7 +336,7 @@ CREATE TABLE box_schedules (
     shop_id          BIGINT NOT NULL,
     title            VARCHAR(120) NOT NULL,
     description      VARCHAR(500) NULL,
-    dietary_tags     VARCHAR(120) NULL,
+    dietary_tags     VARCHAR(300) NULL,
     category         VARCHAR(20) NOT NULL,
     food_type        VARCHAR(20) NOT NULL,
     box_price        DECIMAL(10,2) NOT NULL,
@@ -432,4 +432,67 @@ CREATE TABLE push_subscriptions (
     UNIQUE KEY uk_push_endpoint (endpoint),
     KEY idx_push_user (user_id),
     CONSTRAINT fk_push_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- V19: partner organisations and donated food.
+CREATE TABLE ngos (
+    id          BIGINT PRIMARY KEY AUTO_INCREMENT,
+    name        VARCHAR(120) NOT NULL,
+    kind        ENUM('NGO','ORPHANAGE','KITCHEN','SHELTER','RELIGIOUS') NOT NULL DEFAULT 'NGO',
+    about       VARCHAR(200) NOT NULL DEFAULT '',  -- who they help, shown to the seller before donating
+    address     VARCHAR(255) NOT NULL DEFAULT '',
+    contact     VARCHAR(100) NOT NULL,         -- person who agreed to receive the offers
+    email       VARCHAR(150) NOT NULL,         -- offers go here; a *.test address is never e-mailed
+    mobile      VARCHAR(20)  NOT NULL,
+    zone_id     BIGINT NOT NULL,               -- nearest pickup zone, used to sort partners by distance
+    lang        CHAR(2) NOT NULL DEFAULT 'bn', -- language suggested to the seller
+    active      BOOLEAN NOT NULL DEFAULT TRUE,
+    demo        BOOLEAN NOT NULL DEFAULT FALSE,  -- for trying the feature: only demo shops see it
+    created_at  DATETIME(3) NOT NULL,
+    UNIQUE KEY uk_ngos_email (email),
+    CONSTRAINT fk_ngos_zone FOREIGN KEY (zone_id) REFERENCES zones(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE donations (
+    id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+    shop_id       BIGINT NOT NULL,
+    ngo_id        BIGINT NULL,                 -- the organisation that accepted; NULL until one does
+    listing_id    BIGINT NOT NULL,
+    batch_id      BIGINT NULL,                 -- NULL for a Rescue Box
+    title         VARCHAR(120) NOT NULL,
+    quantity      INT NOT NULL,
+    unit_value    DECIMAL(10,2) NOT NULL,      -- regular price at the time, for the totals
+    note          VARCHAR(300) NULL,
+    lang          CHAR(2) NOT NULL DEFAULT 'bn',  -- language the seller chose for the messages
+    status        ENUM('OFFERED','ACCEPTED','COLLECTED','DECLINED','CANCELLED','EXPIRED','MISSED') NOT NULL DEFAULT 'OFFERED',
+    pickup_code   CHAR(6) NOT NULL,
+    respond_by    DATETIME(3) NOT NULL,        -- unanswered after this: back on sale
+    collect_by    DATETIME(3) NOT NULL,        -- always before the food-safety limit
+    created_at    DATETIME(3) NOT NULL,
+    responded_at  DATETIME(3) NULL,
+    closed_at     DATETIME(3) NULL,
+    KEY idx_donations_shop (shop_id, created_at),
+    KEY idx_donations_status (status, respond_by),
+    KEY idx_donations_ngo (ngo_id),
+    CONSTRAINT fk_donations_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+    CONSTRAINT fk_donations_ngo FOREIGN KEY (ngo_id) REFERENCES ngos(id),
+    CONSTRAINT fk_donations_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+    CONSTRAINT chk_donations_quantity CHECK (quantity > 0)
+) ENGINE=InnoDB;
+
+-- Who is asked, and when. The seller's first choice is asked at once; the others only when it declines or does not
+-- answer in time (opens_at). From then on the first to accept receives the items.
+CREATE TABLE donation_offers (
+    id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+    donation_id   BIGINT NOT NULL,
+    ngo_id        BIGINT NOT NULL,
+    answer        ENUM('WAITING','ACCEPTED','DECLINED') NOT NULL DEFAULT 'WAITING',
+    answered_at   DATETIME(3) NULL,
+    opens_at      DATETIME(3) NOT NULL,
+    sent          BOOLEAN NOT NULL DEFAULT FALSE,   -- the offer e-mail has gone out
+    KEY idx_donation_offers_due (sent, opens_at),
+    UNIQUE KEY uk_donation_offers (donation_id, ngo_id),
+    KEY idx_donation_offers_ngo (ngo_id),
+    CONSTRAINT fk_donation_offers_donation FOREIGN KEY (donation_id) REFERENCES donations(id) ON DELETE CASCADE,
+    CONSTRAINT fk_donation_offers_ngo FOREIGN KEY (ngo_id) REFERENCES ngos(id)
 ) ENGINE=InnoDB;

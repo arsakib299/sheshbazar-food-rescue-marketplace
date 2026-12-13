@@ -1,10 +1,12 @@
 <t:page title="listings.title" active="listings">
     <c:set var="ctx" value="${pageContext.request.contextPath}"/>
     <div class="page-head">
-        <h1><fmt:message key="listings.heading"/></h1>
+        <div><h1><fmt:message key="listings.heading"/></h1>
+            <p class="text-muted small mb-0"><fmt:message key="listings.sub"/></p></div>
         <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-soft" href="${ctx}/seller/donations"><i class="bi bi-box2-heart" aria-hidden="true"></i><fmt:message key="donations.title"/></a>
             <a class="btn btn-outline-primary" href="${ctx}/seller/rescue-box"><i class="bi bi-gift" aria-hidden="true"></i><fmt:message key="listings.newBox"/></a>
-            <a class="btn btn-primary" href="${ctx}/seller/products"><i class="bi bi-megaphone" aria-hidden="true"></i><fmt:message key="listings.publishBatch"/></a>
+            <a class="btn btn-primary" href="${ctx}/seller/products"><i class="bi bi-plus-lg" aria-hidden="true"></i><fmt:message key="listings.publishBatch"/></a>
         </div>
     </div>
     <c:choose>
@@ -46,6 +48,7 @@
                                 <td>${l.stock}</td>
                                 <td><c:if test="${l.status == 'ACTIVE' or l.status == 'PAUSED'}"><t:countdown end="${l.endsAt}"/></c:if></td>
                                 <td class="text-end nowrap">
+                                    <c:if test="${canDonate[l.id]}"><a class="btn btn-sm btn-outline-primary" href="${ctx}/seller/donate?listing=${l.id}"><fmt:message key="donate.short"/></a></c:if>
                                     <a class="btn btn-sm btn-soft" href="${ctx}/seller/listing?id=${l.id}"><fmt:message key="listings.manage"/></a>
                                 </td>
                             </tr>

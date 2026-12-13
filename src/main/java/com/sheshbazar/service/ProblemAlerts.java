@@ -159,10 +159,9 @@ public class ProblemAlerts {
             text.append("\nThe Render logs have the full details (dashboard > sheshbazar > Logs, around the time above).\n");
         }
         String subject = "[" + siteName + "] " + title;
-        String html = "<div style=\"font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#1f2937\">"
-                + "<h2 style=\"color:#b42318;margin:0 0 12px\">" + escape(title) + "</h2>"
+        String html = MailLayout.open(title)
                 + "<pre style=\"white-space:pre-wrap;font-size:13px;background:#f6f6f4;padding:12px;border-radius:8px\">"
-                + escape(text.toString()) + "</pre></div>";
+                + escape(text.toString()) + "</pre>" + MailLayout.close("You receive this e-mail as the SheshBazar administrator.");
         return new String[] {subject, text.toString(), html};
     }
 

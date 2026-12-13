@@ -20,6 +20,7 @@ public class SellerListingServlet extends BaseServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setAttribute("detail", app().discountService().detail(currentUser(req).getId(), requiredId(req, "id")));
+        req.setAttribute("donate", app().donationService().plan(currentUser(req).getId(), requiredId(req, "id")));
         render(req, resp, VIEW);
     }
 
@@ -45,6 +46,7 @@ public class SellerListingServlet extends BaseServlet {
             req.setAttribute("failedAction", action);
             req.setAttribute(FLASH, Flash.of("danger", "error.validation"));
             req.setAttribute("detail", app().discountService().detail(sellerId, listingId));
+            req.setAttribute("donate", app().donationService().plan(sellerId, listingId));
             resp.setStatus(422);
             render(req, resp, VIEW);
         } catch (BusinessException e) {

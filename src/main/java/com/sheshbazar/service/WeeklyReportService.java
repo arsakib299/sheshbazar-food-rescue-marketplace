@@ -134,7 +134,7 @@ public class WeeklyReportService {
 
         String[][] rows = {
                 {"Orders collected", "সংগ্রহ হওয়া অর্ডার", String.valueOf(w.orders())},
-                {"Food rescued", "বাঁচানো খাবার", w.items() + " item(s) · ~" + co2 + " kg CO₂e"},
+                {"Items rescued", "বাঁচানো পণ্য", w.items() + " item(s) · ~" + co2 + " kg CO₂e"},
                 {"Sales", "বিক্রি", w.gross().format() + (trend.isEmpty() ? "" : " (" + trend + ")")},
                 {"Commission", "কমিশন", w.commission().format()},
                 {"You keep", "আপনার আয়", w.net().format()},
@@ -144,7 +144,7 @@ public class WeeklyReportService {
         String nudgeBn;
         if (liveDeals == 0) {
             nudgeEn = "You have no live deals right now. List today's surplus so customers nearby can find it.";
-            nudgeBn = "এখন আপনার কোনো চালু ডিল নেই। আজকের বাড়তি খাবার তুলে দিন, কাছের ক্রেতারা খুঁজে পাবেন।";
+            nudgeBn = "এখন আপনার কোনো চালু ডিল নেই। আজকের বাড়তি পণ্য তুলে দিন, কাছের ক্রেতারা খুঁজে পাবেন।";
         } else {
             nudgeEn = "You have " + liveDeals + " live deal(s) right now.";
             nudgeBn = "এখন আপনার " + liveDeals + "টি ডিল চালু আছে।";
@@ -168,9 +168,7 @@ public class WeeklyReportService {
         text.append("\nStop this weekly e-mail / এই সাপ্তাহিক ইমেইল বন্ধ করুন: ").append(unsubscribeUrl).append('\n');
 
         StringBuilder html = new StringBuilder();
-        html.append("<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1f2937\">")
-                .append("<h2 style=\"color:#1b6f41;margin:0 0 4px\">SheshBazar</h2>")
-                .append("<p style=\"margin:0 0 2px;font-size:18px\"><strong>Weekly report · সাপ্তাহিক রিপোর্ট</strong></p>")
+        html.append(MailLayout.open("Weekly report · সাপ্তাহিক রিপোর্ট"))
                 .append("<p style=\"margin:0 0 16px;color:#6b7280\">").append(esc(shop)).append(" · ").append(esc(range)).append("</p>")
                 .append("<table style=\"width:100%;border-collapse:collapse;margin:0 0 16px\">");
         for (String[] row : rows) {
@@ -189,9 +187,8 @@ public class WeeklyReportService {
             html.append(button(newDealUrl, "List a deal / ডিল দিন", true)).append(' ');
         }
         html.append(button(earningsUrl, "See earnings / আয় দেখুন", liveDeals != 0)).append("</p>")
-                .append("<p style=\"color:#6b7280;font-size:12px;margin:0\">You get this every Monday as a SheshBazar seller. ")
-                .append("<a href=\"").append(esc(unsubscribeUrl)).append("\" style=\"color:#6b7280\">")
-                .append("Stop this weekly e-mail / এই সাপ্তাহিক ইমেইল বন্ধ করুন</a></p></div>");
+                .append(MailLayout.close("You receive this e-mail every Monday as a SheshBazar seller. <a href=\"" + esc(unsubscribeUrl)
+                        + "\" style=\"color:#5f6b64\">Stop this weekly e-mail / এই সাপ্তাহিক ইমেইল বন্ধ করুন</a>"));
         return new String[] {subject, text.toString(), html.toString()};
     }
 
@@ -209,9 +206,7 @@ public class WeeklyReportService {
     }
 
     private static String button(String url, String label, boolean primary) {
-        return "<a href=\"" + esc(url) + "\" style=\"display:inline-block;margin:0 6px 6px 0;padding:10px 18px;border-radius:8px;"
-                + "text-decoration:none;font-weight:bold;" + (primary ? "background:#1b6f41;color:#fff" : "border:1px solid #1b6f41;color:#1b6f41")
-                + "\">" + esc(label) + "</a>";
+        return MailLayout.button(url, label, primary);
     }
 
     private static String esc(String s) {
